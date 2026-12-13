@@ -875,7 +875,7 @@ addEventListener('scroll',esconderTip,true);
 /* ============ login ============ */
 function vLogin(){const m=S.recuperar?'nova':(S.lgModo||'entrar');const msg=S.lgMsg?`<p class="${S.lgErro?'err':'warn'}">${esc(S.lgMsg)}</p>`:'';
   const tit={entrar:'Entrar',criar:'Criar acesso',esqueci:'Recuperar senha',nova:S.convite?'Crie sua senha':'Definir nova senha'}[m];
-  return `<div class="card" style="max-width:420px;margin:30px auto"><h1>${tit}</h1>${m==='nova'&&S.convite?'<p class="note">Bem-vindo ao sistema do Ateliê do Tênis. Escolha uma senha com pelo menos 8 caracteres para entrar daqui em diante.</p>':''}${msg}<form id="lgForm" data-m="${m}">
+  return `<div class="card" style="max-width:420px;margin:30px auto"><h1>${tit}</h1>${m==='nova'&&S.convite?'<p class="note">Bem-vindo ao sistema do Ateliê do Tênis. Escolha uma senha com pelo menos 8 caracteres, com letras e números, para entrar daqui em diante.</p>':''}${msg}<form id="lgForm" data-m="${m}">
    ${m==='criar'?'<label>Seu nome<input id="lgNome" autocomplete="name" required></label>':''}
    ${m!=='nova'?'<label style="margin-top:8px">E-mail<input id="lgEmail" type="email" autocomplete="email" required></label>':''}
    ${m!=='esqueci'?`<label style="margin-top:8px">${m==='nova'?'Nova senha':'Senha'}<input id="lgSenha" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}" minlength="8" required></label>`:''}
@@ -883,7 +883,7 @@ function vLogin(){const m=S.recuperar?'nova':(S.lgModo||'entrar');const msg=S.lg
    <p><button class="btn p" style="width:100%" type="submit">${tit}</button></p></form>
    ${m==='nova'?'':`<div class="row" style="justify-content:space-between">${m!=='entrar'?'<button class="btn s" data-act="lgModo" data-m="entrar">Voltar para entrar</button>':'<span class="note">Acesso liberado pelo responsável.</span>'}${m!=='esqueci'?'<button class="btn s" data-act="lgModo" data-m="esqueci">Esqueci a senha</button>':''}</div>`}
    ${m==='criar'?'<p class="note">Depois de criar, confirme pelo link enviado ao seu e-mail. O responsável libera a sua função no sistema.</p>':''}</div>`}
-const msgErro=e=>{const m=e?.message||'';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/different from the old|should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos antes de entrar.';if(/already registered/i.test(m))return 'Este e-mail já tem acesso. Use "Esqueci a senha" se precisar.';if(/at least|Password should/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos.';return 'Não foi possível concluir: '+m};
+const msgErro=e=>{const m=e?.message||'';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/different from the old|should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos antes de entrar.';if(/already registered/i.test(m))return 'Este e-mail já tem acesso. Use "Esqueci a senha" se precisar.';if(/at least|Password should/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres, com letras e números.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos.';return 'Não foi possível concluir: '+m};
 async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').trim();const volta=location.origin+location.pathname;S.lgErro=false;
   try{
     if(act==='entrar'){const {error}=await sb.auth.signInWithPassword({email:g('lgEmail'),password:$('#lgSenha').value});if(error)throw error}
@@ -897,7 +897,7 @@ function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snM
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
    <label>Senha atual<input id="snAtual" type="password" autocomplete="current-password" required></label>
-   <label style="margin-top:8px">Nova senha (mínimo 8 caracteres)<input id="snNova" type="password" autocomplete="new-password" minlength="8" required></label>
+   <label style="margin-top:8px">Nova senha (mínimo 8 caracteres, com letras e números)<input id="snNova" type="password" autocomplete="new-password" minlength="8" required></label>
    <label style="margin-top:8px">Repita a nova senha<input id="snNova2" type="password" autocomplete="new-password" minlength="8" required></label>
    <p><button class="btn p" type="submit">Salvar nova senha</button></p></form>
    ${S.modal?.forcar?'<p class="row"><button class="btn s" id="sair2">Sair</button></p>':'<p class="note">Esqueceu a senha atual? Clique em Sair e use "Esqueci a senha" na tela de entrada.</p>'}`}
