@@ -101,7 +101,21 @@ function viewsDoPapel(){const p=papel();return {
 const ICON={painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
  financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
- mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'};
+ mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
+const GRUPOS=[['Operação',['painel','nova','ordens','producao','caixa']],['Gestão',['relatorios','financeiro','notas']],['Sistema',['config']]];
+function navGrupos(vs,v,extra=''){const nome=Object.fromEntries(vs);const usados=new Set();let h='';
+  const item=k=>`<a href="#${k}" class="sd-i${k===v?' on':''}" title="${esc(nome[k])}"${k===v?' aria-current="page"':''}${extra}>${ico(k)}<span>${esc(nome[k])}</span></a>`;
+  GRUPOS.forEach(([g,ks])=>{const its=vs.map(x=>x[0]).filter(k=>ks.includes(k));if(!its.length)return;its.forEach(k=>usados.add(k));h+=`<div class="sd-g">${g}</div>`+its.map(item).join('')});
+  const resto=vs.map(x=>x[0]).filter(k=>!usados.has(k));if(resto.length)h+=resto.map(item).join('');return h}
+function navConta(){const p=papel();const b=(act,ic,n)=>`<button type="button" class="sd-i" data-act="${act}" title="${n}">${ico(ic)}<span>${n}</span></button>`;
+  return `<div class="sd-g">Conta</div>${p==='dono'?b('abrirAvisos','avisos','Avisos do dia'):''}${b('abrirNotif','sino','Notificações')}${b('minhaSenha','senha','Minha senha')}${b('sair','sair','Sair')}`}
+function renderSide(vs,v){const s=$('#side');if(!s)return;const p=papel();const ok=!!(S.uid&&p&&!S.login&&!S.recuperar);s.hidden=!ok;document.body.classList.toggle('comside',ok);if(!ok)return;
+  const eu=S.usu?.[S.uid];
+  s.innerHTML=`<div class="sd-top"><img src="logo.jpg" alt="Ateliê do Tênis"><button type="button" class="sd-x" data-act="sideMini" title="Recolher ou expandir o menu" aria-label="Recolher ou expandir o menu"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.seta}</svg></button></div>
+  <div class="sd-g" style="padding-top:4px">Tema</div><div class="sd-tema">${seletorTema()}</div>
+  <nav class="sd-nav">${navGrupos(vs,v)}${navConta()}</nav>
+  <div class="sd-eu"><b>${esc(eu?.nome||'')}</b><span>${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</span></div>`}
+try{if(localStorage.getItem('atelie-side')==='mini')document.body.classList.add('sidemini')}catch(e){}
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||ICON.mais}</svg>`;
 const BNAV={dono:['painel','ordens','nova','producao'],atendente:['painel','ordens','nova','caixa'],central:['producao','painel','ordens'],contador:['financeiro','relatorios','notas']};
 function renderBnav(vs,v){const b=$('#bnav');if(!b)return;const p=papel();if(!S.uid||!p||S.login||S.recuperar){b.hidden=true;document.body.classList.remove('combnav');return}
@@ -150,10 +164,9 @@ function htmlAvisos(){const l=S.avisosLista;if(!l)return '<h2>Avisos</h2><p clas
   const sel=S.avisoSel&&l.find(a=>a.id===S.avisoSel)||l[0];
   return `<h2>Avisos</h2><div class="row" style="margin:6px 0 12px">${l.slice(0,10).map(a=>`<button class="btn s ${a.id===sel.id?'p':''}" data-act="verAviso" data-id="${a.id}">${a.tipo==='semanal'?'Semana · ':''}${br(a.data)}</button>`).join('')}</div>
   <div class="card aviso-html">${sel.html||esc(sel.titulo)}</div>`}
-function htmlMais(){const vs=viewsDoPapel();const p=papel();const prim=BNAV[p]||[];const resto=vs.filter(([k])=>!prim.includes(k));const eu=S.usu?.[S.uid];
+function htmlMais(){const vs=viewsDoPapel();const p=papel();const eu=S.usu?.[S.uid];
   return `<h2>Menu</h2><p class="note">${esc(eu?.nome||'')} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p>
-  <div class="maisgrid">${resto.map(([k,n])=>`<a href="#${k}" class="maisit${k===S.view?' on':''}" data-act="fecharMais">${ico(k)}<span>${esc(n)}</span></a>`).join('')}</div>
-  <div class="row" style="margin-top:16px">${p==='dono'?'<button class="btn" data-act="abrirAvisos">Avisos</button>':''}<button class="btn" data-act="abrirNotif">Notificações</button><button class="btn" id="minhaConta2">Minha senha</button><button class="btn" id="sair3">Sair</button></div>`}
+  <div class="mais-lista"><div class="sd-g">Tema</div><div class="sd-tema" style="padding:0">${seletorTema()}</div>${navGrupos(vs,S.view,' data-act="fecharMais"')}${navConta()}</div>`}
 function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
   const p=papel();
   // cabeçalho
@@ -163,7 +176,7 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||!papel();$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
   let v=(location.hash||'').slice(1);if(!vs.some(x=>x[0]===v))v=vs[0]?.[0]||null;S.view=v;
-  $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);
+  $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);renderSide(vs,v);
   const app=$('#app');
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
   document.body.classList.toggle('tela-login',!!(S.login||S.recuperar));
@@ -202,12 +215,22 @@ function acaoRapida(x){const fl=fluxo(x.u);const nx=fl[fl.indexOf(x.it.etapa)+1]
   return h}
 function rotuloAcao(de,para,u){if(de==='recebido'&&para==='enviado')return'Enviar à central';if(de==='enviado'&&para==='servico')return'Recebido, iniciar';if(para==='pronto')return u?.local?'Pronto p/ retirada':'Concluir';if(para==='devolvido')return'Chegou no box';if(para==='servico')return'Iniciar serviço';return etapaNome(para,u)}
 const FILTROS=[['urgentes','Urgentes','Atrasados + vencem hoje + vencem no próximo dia útil e ainda não estão prontos. É a lista de trabalho do dia.'],['atrasado','Atrasados','Prazo de entrega já passou e o par ainda não está pronto para o cliente.'],['hoje','Vencem hoje','Prazo de entrega é hoje e o par ainda não está pronto para o cliente.'],['amanha','Próximo dia útil','Prazo de entrega é o próximo dia em que a unidade abre. Foco da produção para não atrasar.'],['semAviso','Prontos sem aviso','Pares prontos para o cliente que ainda não receberam o aviso de pronto pelo WhatsApp. Clique em Avisar cliente.'],['pronto','Prontos p/ retirada','Pares prontos e disponíveis no box, esperando o cliente buscar. Use "Avisar cliente" para mandar o WhatsApp.'],['todos','Em andamento','Todos os pares que ainda não foram entregues ao cliente.']];
+function estChip(c){c=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#f7c531';const n=parseInt(c.slice(1),16);const L=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return `background:${c};color:${L>0.6?'#13213f':'#fff'};text-shadow:none;box-shadow:0 0 0 1px rgba(127,140,170,.35)`}
+function acoesRapidas(){const p=papel();const vs=Object.fromEntries(viewsDoPapel());const a=[];
+  const ln=(h,ic,n)=>`<a class="acao" href="#${h}">${ico(ic)}${n}</a>`;
+  if(vs.nova)a.push(ln('nova','nova','Nova OS'));
+  if(p!=='contador')a.push(`<button type="button" class="acao" data-act="focarBusca">${ico('busca')}Buscar OS ou lacre</button>`);
+  if(vs.producao)a.push(ln('producao','producao',p==='atendente'?'Envios e devoluções':'Produção'));
+  if(vs.caixa)a.push(ln('caixa','caixa','Caixa do dia'));
+  if(p==='dono')a.push(`<button type="button" class="acao" data-act="abrirAvisos">${ico('avisos')}Avisos do dia</button>`);
+  if(vs.relatorios&&p==='dono')a.push(ln('relatorios','relatorios','Relatórios'));
+  return a.length?`<div class="acoes"><div class="cap">O que você pode fazer</div><div class="lst">${a.join('')}</div></div>`:''}
 function vPainel(){
   const xs=itensAbertos();const g={atrasado:[],hoje:[],amanha:[],depois:[],pronto:[]};xs.forEach(x=>g[classe(x)].push(x));
   g.urgentes=[...g.atrasado,...g.hoje,...g.amanha];g.todos=xs;g.semAviso=g.pronto.filter(x=>!avisado(x.o,x.it,x.u));
   let f=S.painelF;if(!f){f=g.urgentes.length?'urgentes':g.pronto.length?'pronto':'todos'}
   const f0=filtroUnid();const u=f0&&f0!=='todas'?S.unid[f0]:boxesAtivos()[0];const h=hoje();const showU=f0==='todas';
-  const lista=g[f];const cor={urgentes:'y',atrasado:'red',hoje:'',amanha:'n',semAviso:'',pronto:'',todos:''};
+  const lista=g[f];const cor={urgentes:'y',atrasado:'red',hoje:'o',amanha:'n',semAviso:'b',pronto:'g',todos:''};
   // hoje
   const osHoje=Object.values(S.os).filter(o=>o.entradaYmd===h&&o.status!=='cancelada'&&(showU||o.unidade===f0));
   const recHoje=lancamentos(d=>d===h,f0).reduce((a,l)=>a+l.valor,0);
@@ -216,7 +239,7 @@ function vPainel(){
   const etapas={};xs.forEach(x=>{const k=prontoCliente(x.it,x.u)?'cliente':x.it.etapa;etapas[k]=(etapas[k]||0)+1});
   const parados=g.pronto.map(x=>({...x,d:diasEntre(readyDate(x.it,x.u)||h,h)})).filter(x=>x.d>=3).sort((a,b)=>b.d-a.d);
   const maxE=Math.max(1,...Object.values(etapas));
-  return `${alertaEspaco()}<div class="row" style="justify-content:space-between;align-items:baseline"><h1 style="margin:0">Painel</h1><span class="row" style="gap:10px"><span class="note">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}</span>${papel()==='dono'?'<button class="btn s" data-act="abrirAvisos">Avisos do dia</button>':''}</span></div>
+  return `${alertaEspaco()}<div><h1 style="margin:0">${papel()==='central'?'Prazos':'Painel'}</h1><p class="pg-sub">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}. O que precisa de atenção nas lojas.</p></div>${acoesRapidas()}
   <div class="kgrid">${FILTROS.map(([k,n,t])=>`<div role="button" tabindex="0" class="kpi ${cor[k]} ${f===k?'sel':''}" data-act="painelF" data-f="${k}"><span>${n}${Q(t)}</span><b>${g[k].length}</b></div>`).join('')}</div>
   <div class="dash"><div class="card" style="margin:0"><h2>${esc(FILTROS.find(x=>x[0]===f)[1])} <span class="note">${lista.length} par(es)</span></h2>
    ${lista.length?`<table class="stack kc"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th><th>Entrega</th>${showU?'<th>Unidade</th>':''}<th>Ação</th></tr></thead><tbody>${lista.map(x=>{const c=classe(x);
@@ -564,7 +587,7 @@ function grupoBox(lista,etapa){
   const por={};lista.forEach(x=>{(por[x.o.unidade]=por[x.o.unidade]||[]).push(x)});
   const nx={recebido:'enviado',enviado:'servico',pronto:'devolvido'}[etapa];
   return Object.entries(por).sort((a,b)=>(S.unid[a[0]]?.ordem||0)-(S.unid[b[0]]?.ordem||0)).map(([un,l])=>{const u=S.unid[un];const pode=nx&&l.every(x=>podeMover(etapa,nx,x.u));
-    return `<div class="grp"><div class="row" style="justify-content:space-between"><b><span class="etqchip" style="background:${esc(u?.cor||'#f7c531')}">${esc(siglaDe(u))}</span>${etapa==='pronto'?'Para: ':etapa==='recebido'?'No: ':'De: '}${esc(u?.nome||un)}</b><span class="chip">${l.length} par(es)</span></div>
+    return `<div class="grp"><div class="row" style="justify-content:space-between"><b><span class="etqchip" style="${estChip(u?.cor)}">${esc(siglaDe(u))}</span>${etapa==='pronto'?'Para: ':etapa==='recebido'?'No: ':'De: '}${esc(u?.nome||un)}</b><span class="chip">${l.length} par(es)</span></div>
     <div class="row" style="margin:6px 0 8px">${pode&&l.length>1?`<button class="btn s p" data-act="lote" data-un="${esc(un)}" data-e="${etapa}">${esc(rotuloAcao(etapa,nx,u))}: todos</button>`:''}${S.dl&&etapa!=='enviado'?`<button class="btn s" data-act="romaneio" data-un="${esc(un)}" data-e="${etapa}">Romaneio</button>`:''}</div>
     ${l.map(cardProd).join('')}</div>`}).join('')}
 function vProducao(){
@@ -727,15 +750,15 @@ async function importarNFs(files){
 
 /* ============ CONFIGURAÇÕES ============ */
 const CFG_SEC=[
- ['servicos','🧼','Serviços, preços e prazos','servico preco prazo categoria lavagem conserto pintura tingimento acessorio'],
- ['marcas','🏷️','Marcas','marca tenis sapatenis'],
- ['unidades','🏬','Unidades e calendário','loja box central horario feriado sigla etiqueta cor cnpj endereco'],
- ['pagamentos','💳','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
- ['mensagens','💬','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente'],
- ['usuarios','👥','Usuários','usuario acesso funcao atendente dono contador central'],
- ['geral','⚙️','Dados gerais','nome condicoes os termo garantia'],
- ['notif','🔔','Notificações','push aviso 7h30 resumo semanal celular computador'],
- ['uso','🗄️','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
+ ['servicos','lavar','Serviços, preços e prazos','servico preco prazo categoria lavagem conserto pintura tingimento acessorio'],
+ ['marcas','marca','Marcas','marca tenis sapatenis'],
+ ['unidades','loja','Unidades e calendário','loja box central horario feriado sigla etiqueta cor cnpj endereco'],
+ ['pagamentos','caixa','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
+ ['mensagens','msg','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente'],
+ ['usuarios','usu','Usuários','usuario acesso funcao atendente dono contador central'],
+ ['geral','config','Dados gerais','nome condicoes os termo garantia'],
+ ['notif','sino','Notificações','push aviso 7h30 resumo semanal celular computador'],
+ ['uso','banco','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
 function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x.ativo!==false);
   switch(k){
    case'servicos':return `${at.length} serviço(s) ativo(s) em ${new Set(at.map(x=>x.cat)).size} categoria(s)`;
@@ -751,7 +774,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
 function cfgNotifSec(){return `<div class="card"><p>Os donos recebem às 7h30 (segunda a sábado) o resumo do dia e, às segundas, o resumo da semana. Cada aparelho é ativado uma vez.</p><div class="row"><button class="btn p" data-act="abrirNotif">Ativar ou testar neste aparelho</button><button class="btn" data-act="abrirAvisos">Ver os últimos avisos</button></div></div>`}
 function cardsUnidades(){const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const h=fromYmd(hoje()).getDay();
   return `<p class="cfg-cap">Unidades</p><p class="note" style="margin:-4px 0 10px">As lojas e a central de produção. Clique numa unidade para abrir o cadastro.</p><div class="cfg-cards">${u.map(x=>{const ab=x.horario?.[h];const ativa=x.ativa!==false;
-   return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="background:${esc(x.cor||'#f7c531')}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de produção':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
+   return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="${estChip(x.cor)}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de produção':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
 function vConfig(){const ab=S.cfgAbertos||(S.cfgAbertos=new Set());const q=semAc((S.cfgQ||'').trim());
   const secs=CFG_SEC.filter(([k,,t,kw])=>!q||semAc(t+' '+kw+' '+resumoCfg(k).replace(/<[^>]+>/g,'')).includes(q));
   const render={servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,notif:cfgNotifSec,uso:cfgUso};
@@ -759,7 +782,7 @@ function vConfig(){const ab=S.cfgAbertos||(S.cfgAbertos=new Set());const q=semAc
   <div class="cfg-busca"><input id="cfgQ" type="search" placeholder="Buscar nas configurações: preço, feriado, taxa, usuário, marca…" value="${esc(S.cfgQ||'')}" autocomplete="off"><button class="btn s" data-act="cfgTudo" data-v="1">Abrir tudo</button><button class="btn s" data-act="cfgTudo" data-v="0">Fechar tudo</button></div>
   ${q?'':cardsUnidades()}
   <div class="cfg-lista">${secs.map(([k,ic,t])=>{const o=ab.has(k)||(q&&secs.length===1);
-   return `<section class="cfg-sec ${o?'on':''}" data-sec="${k}"><button class="cfg-h" data-act="cfgSec" data-k="${k}" aria-expanded="${o}"><span class="cfg-ic" aria-hidden="true">${ic}</span><span class="cfg-tx"><b>${t}</b><span>${resumoCfg(k)}</span></span><span class="cfg-ch" aria-hidden="true">▶</span></button>${o?`<div class="cfg-body">${render[k]()}</div>`:''}</section>`}).join('')||'<p class="empty">Nada encontrado nas configurações.</p>'}</div>`}
+   return `<section class="cfg-sec ${o?'on':''}" data-sec="${k}"><button class="cfg-h" data-act="cfgSec" data-k="${k}" aria-expanded="${o}"><span class="cfg-ic" aria-hidden="true">${ico(ic)}</span><span class="cfg-tx"><b>${t}</b><span>${resumoCfg(k)}</span></span><span class="cfg-ch" aria-hidden="true"></span></button>${o?`<div class="cfg-body">${render[k]()}</div>`:''}</section>`}).join('')||'<p class="empty">Nada encontrado nas configurações.</p>'}</div>`}
 function cfgServ(){const l=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const cats=[...new Set(l.map(s=>s.cat))];
   const optCats=sel=>cats.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
   return `<div class="card"><p class="note">Preço vigente pela data. Para mudar um preço, informe o novo valor e a data a partir da qual vale: as OS antigas mantêm o preço da época. Prazo em dias úteis, contado pelo calendário de cada unidade. Para trocar um serviço de categoria, mude a categoria na linha e salve.</p>
@@ -942,6 +965,10 @@ document.addEventListener('click',async e=>{
    case'abrirAvisos':abrirAvisos();break;
    case'tema':{const t=a.dataset.t;document.documentElement.dataset.theme=t;try{localStorage.setItem('atelie-tema',t)}catch(e){}renderAll();renderModal();break}
    case'verSenha':{const inp=$('#'+a.dataset.id);if(inp){const v=inp.type==='password';inp.type=v?'text':'password';a.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');a.classList.toggle('on',v)}break}
+   case'sideMini':{const m=!document.body.classList.contains('sidemini');document.body.classList.toggle('sidemini',m);try{localStorage.setItem('atelie-side',m?'mini':'')}catch(e){}break}
+   case'minhaSenha':S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50);break;
+   case'sair':window.SB?.auth.signOut().then(()=>location.reload());break;
+   case'focarBusca':{const b=$('#busca');if(b){b.focus();b.scrollIntoView({block:'center'})}break}
    case'abrirMais':S.modal={t:'mais'};renderModal();break;
    case'fecharMais':S.modal=null;renderModal();break;
    case'audAcessos':S.audQ=S.audQ==='acesso/'?'':'acesso/';S.audLista=null;renderAll();carregarAud();break;
