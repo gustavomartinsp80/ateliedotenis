@@ -150,7 +150,7 @@ function toast(t,ms=3200){const el=$('#toast');el.textContent=t;el.hidden=false;
 
 /* ============ estado ============ */
 const S={db:null,user:null,dl:null,assets:null,uid:null,isOwner:false,
-  cfg:null,unid:{},serv:{},usu:{},os:{},desp:{},vend:{},fech:{},ready:{},
+  cfg:null,unid:{},serv:{},usu:{},marcas:{},os:{},desp:{},vend:{},fech:{},ready:{},
   unitSel:'todas',view:null,modal:null,pending:false,nf:null,lastSaved:null,
   cfgTab:'servicos',finMes:mesAtual(),caixaDia:hoje(),ordQ:'',ordSt:'abertas',payForm:{},entregaWarn:false,names:{},pn:{}};
 try{S.unitSel=localStorage.getItem('at_unit')||'todas'}catch(e){}
@@ -344,6 +344,10 @@ function vRelatorios(){
 
 /* ============ NOVA OS ============ */
 function centralPadrao(un){const u=S.unid[un];return temCentral()&&u?.tipo!=='central'&&!!u?.enviarPadrao}
+const slugMarca=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
+const listaMarcas=()=>Object.values(S.marcas||{}).filter(m=>m.ativo!==false).map(m=>m.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+function marcaCanonica(txt){const t=(txt||'').trim();if(!t)return '';const m=Object.values(S.marcas||{}).find(x=>slugMarca(x.nome)===slugMarca(t));return m?m.nome:t}
+async function garantirMarca(nome){const sl=slugMarca(nome);if(!nome||!sl||S.marcas?.[sl])return;try{await S.db.doc('marcas/'+sl).set({nome,ativo:true,criadoPor:S.uid,em:new Date().toISOString()})}catch(e){console.warn('marca',e)}}
 function novoItem(un){return {id:rid(),tipo:'Tênis',cor:'',tam:'',marca:'',lacre:'',servicos:[],obs:'',fotos:[],central:centralPadrao(un??S.nf?.unidade)}}
 function iniciarNova(){const p=papel();let un=p==='atendente'?minhaUnidade():(S.unitSel!=='todas'&&S.unid[S.unitSel]?.tipo!=='central'?S.unitSel:boxesAtivos()[0]?.id);
   S.nf={unidade:un||'',nome:'',tel:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',forma:'pix',nfPrecisa:false,doc:'',erro:''}}
@@ -361,8 +365,9 @@ function vNova(){
    <label>WhatsApp do cliente (com DDD)<input data-nf="tel" inputmode="tel" value="${esc(n.tel)}" placeholder="85 9 0000-0000"></label>
    <label>Nome do cliente<input data-nf="nome" value="${esc(n.nome)}" autocomplete="off"></label>
   </div><p class="note" id="cliHint"></p></div>
+  <datalist id="dlMarcas">${listaMarcas().map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
   <div id="itens">${n.itens.map((it,i)=>htmlItemNova(it,i)).join('')}</div>
-  <p><button class="btn" data-act="addItem">+ Adicionar outro par</button></p>
+  <p class="row"><button class="btn p" data-act="addItem">+ Adicionar outro tênis / par</button><span class="note">${n.itens.length} ${n.itens.length>1?'pares':'par'} nesta OS · ${n.itens.reduce((a,it)=>a+it.servicos.length,0)} serviço(s)</span></p>
   <div class="card"><div class="grid">
    <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-nf="palmilha" style="width:22px;min-height:22px"${n.palmilha?' checked':''}> Deixou palmilha</label>
    <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-nf="cadarco" style="width:22px;min-height:22px"${n.cadarco?' checked':''}> Deixou cadarço</label>
@@ -387,10 +392,10 @@ function htmlItemNova(it,i){
    <label>Item<select data-it="tipo" data-i="${i}">${TIPOS.map(t=>`<option${it.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
-   <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}"></label>
+   <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" list="dlMarcas" autocomplete="off" placeholder="digite ou escolha"></label>
    <label>Lacre / etiqueta nº<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" placeholder="gerado ao salvar"></label>
   </div>
-  <div style="margin-top:8px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${s.sla||0}d</button>`}).join('')}</details>`).join('')}</div>
+  <p class="note" style="margin:8px 0 0">Serviços deste par: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${s.sla||0}d</button>`}).join('')}</details>`).join('')}</div>
   ${it.servicos.filter(s=>s.manual).map(s=>`<label style="margin-top:6px">Valor de "${esc(s.nome)}" (sem preço na tabela)<input data-man="${esc(s.sid)}" data-i="${i}" inputmode="decimal" value="${esc(s.valorTxt||'')}" placeholder="0,00"></label>`).join('')}
   <div class="grid" style="margin-top:8px"><label>Observação do par<input data-it="obs" data-i="${i}" value="${esc(it.obs)}"></label>
   ${S.assets?`<label>Fotos do par<input type="file" accept="image/*" capture="environment" multiple data-foto="${i}"></label>`:''}</div>
@@ -414,7 +419,7 @@ async function salvarNova(){
   try{
     const u=S.unid[n.unidade];const num=await proximoNumero(n.unidade);const numFmt=`${siglaDe(u)?siglaDe(u)+'-':''}${String(num).padStart(4,'0')}`;const id=`${n.unidade}-${num}`;
     const agora=new Date().toISOString();const base=hoje();
-    const itens=n.itens.map((it,i)=>({id:it.id,tipo:it.tipo,cor:it.cor.trim(),tam:it.tam.trim(),marca:it.marca.trim(),lacre:it.lacre.trim()||`${numFmt}-${i+1}`,obs:it.obs.trim(),fotos:it.fotos,central:!!it.central,
+    const itens=n.itens.map((it,i)=>({id:it.id,tipo:it.tipo,cor:it.cor.trim(),tam:it.tam.trim(),marca:marcaCanonica(it.marca),lacre:it.lacre.trim()||`${numFmt}-${i+1}`,obs:it.obs.trim(),fotos:it.fotos,central:!!it.central,
       servicos:it.servicos.map(s=>({sid:s.sid,nome:s.nome,cat:s.cat,preco:linhaValor(s),sla:s.sla||0})),etapa:'recebido',prev:prevItem(it,n.unidade,base),hist:[{e:'recebido',em:agora,por:S.uid}]}));
     const tx=taxaPorId(n.forma);
     const pagamentos=pg>0?[{id:rid(),forma:tx.id,nomeForma:tx.nome,pct:tx.pct,valor:pg,taxa:Math.round(pg*tx.pct/100),em:agora,por:S.uid,momento:'entrada'}]:[];
@@ -422,6 +427,7 @@ async function salvarNova(){
       itens,subtotal:t.sub,desconto:t.d,motivoDesc:t.d?n.motivo.trim():'',total:t.total,pagamentos,status:'aberta',palmilha:n.palmilha,cadarco:n.cadarco,obs:n.obs.trim(),
       nf:{precisa:n.nfPrecisa,status:n.nfPrecisa?'pendente':'nao',numero:'',doc:n.nfPrecisa?n.doc.trim():''},criadoPor:S.uid,envios:[]};
     const ok=await w('os/'+id,doc);S.salvando=false;
+    if(ok)[...new Set(itens.map(x=>x.marca).filter(Boolean))].forEach(garantirMarca);
     if(!ok){refreshNova();return}
     S.os[id]={id,...doc};S.lastSaved=id;iniciarNova();refreshNova();abrirOS(id,true);
   }catch(e){console.error(e);S.salvando=false;n.erro='Não consegui gerar o número da OS agora. Tente salvar de novo.';refreshNova()}}
@@ -745,8 +751,8 @@ async function importarNFs(files){
 
 /* ============ CONFIGURAÇÕES ============ */
 function vConfig(){const t=S.cfgTab;
-  const tabs=[['servicos','Serviços, preços e prazos'],['unidades','Unidades e calendário'],['pagamentos','Formas de pagamento'],['mensagens','Mensagens do WhatsApp'],['usuarios','Usuários'],['geral','Dados gerais'],['uso','Espaço e auditoria']];
-  return `<h1>Configurações</h1><div class="subtabs">${tabs.map(([k,n])=>`<button class="btn s ${k===t?'p':''}" data-act="cfgTab" data-t="${k}">${n}</button>`).join('')}</div>`+({servicos:cfgServ,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,uso:cfgUso}[t])()}
+  const tabs=[['servicos','Serviços, preços e prazos'],['marcas','Marcas'],['unidades','Unidades e calendário'],['pagamentos','Formas de pagamento'],['mensagens','Mensagens do WhatsApp'],['usuarios','Usuários'],['geral','Dados gerais'],['uso','Espaço e auditoria']];
+  return `<h1>Configurações</h1><div class="subtabs">${tabs.map(([k,n])=>`<button class="btn s ${k===t?'p':''}" data-act="cfgTab" data-t="${k}">${n}</button>`).join('')}</div>`+({servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,uso:cfgUso}[t])()}
 function cfgServ(){const l=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const cats=[...new Set(l.map(s=>s.cat))];
   const optCats=sel=>cats.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
   return `<div class="card"><p class="note">Preço vigente pela data. Para mudar um preço, informe o novo valor e a data a partir da qual vale: as OS antigas mantêm o preço da época. Prazo em dias úteis, contado pelo calendário de cada unidade. Para trocar um serviço de categoria, mude a categoria na linha e salve.</p>
@@ -829,6 +835,11 @@ async function limparFotos(){const dias=S.limpDias||90;const cand=Object.values(
   const paths=cand.flatMap(o=>o.itens.flatMap(it=>it.fotos||[]));if(!paths.length)return;
   try{await window.AtelieDB.apagarArquivos(paths);for(const o of cand){const itens=clone(o.itens).map(it=>({...it,fotos:[],fotosApagadas:(it.fotos||[]).length||it.fotosApagadas||0}));await w('os/'+o.id,{itens},'update')}
     toast(`${paths.length} foto(s) apagadas.`);S.limpConf=false;carregarUso()}catch(e){toast('Falha ao apagar fotos.')}}
+function cfgMarcas(){const l=Object.entries(S.marcas||{}).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR'));const at=l.filter(([,m])=>m.ativo!==false),ina=l.filter(([,m])=>m.ativo===false);
+  return `<div class="card"><h2>Marcas (${at.length})${Q('Aparecem como sugestão no campo Marca da Nova OS. Se o atendente digitar uma marca que não está na lista, ela entra aqui sozinha ao salvar a OS. Use esta tela para corrigir nomes ou desativar marcas digitadas errado.')}</h2>
+   <div class="row"><input id="novaMarca" placeholder="Nova marca" style="max-width:280px"><button class="btn p" data-act="addMarca">Adicionar</button></div>
+   <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${at.map(([k,m])=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(m.nome)} <button class="btn s" data-act="renMarca" data-k="${esc(k)}" title="Corrigir nome">✎</button><button class="btn s r" data-act="offMarca" data-k="${esc(k)}" title="Desativar">×</button></span>`).join('')||'<p class="empty">Nenhuma marca.</p>'}</div>
+   ${ina.length?`<p class="note" style="margin-top:12px">Desativadas: ${ina.map(([k,m])=>`<button class="btn s" data-act="onMarca" data-k="${esc(k)}">${esc(m.nome)} ↺</button>`).join(' ')}</p>`:''}</div>`}
 function cfgGeral(){const c=S.cfg||{};return `<div class="card"><div class="grid"><label>CNPJ padrão (usado quando a unidade não tiver)<input id="gCnpj" value="${esc(c.cnpj||'')}"></label><label>Instagram<input id="gInsta" value="${esc(c.instagram||'')}"></label></div>
  <label style="margin-top:10px">Condições gerais (impressas no PDF da OS)<textarea id="gCond" rows="8">${esc(c.condicoes||'')}</textarea></label><p><button class="btn p" data-act="salvarGeral">Salvar</button></p></div>`}
 async function resolverNomes(){if(!S.user)return;const ids=Object.keys(S.usu);if(!ids.length)return;const ps=await S.user.profiles(ids);ids.forEach(id=>{S.names[id]=ps[id]?.name||'Pessoa sem nome visível';const el=document.querySelector(`[data-nome="${CSS.escape(id)}"]`);if(el)el.textContent=S.names[id]})}
@@ -911,6 +922,10 @@ document.addEventListener('click',async e=>{
    case'rmTx':{const l=clone(taxas());l.splice(i,1);await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
    case'salvarTx':{const l=clone(taxas());document.querySelectorAll('[data-tx]').forEach(el=>{const k=+el.dataset.i;if(el.dataset.tx==='nome')l[k].nome=el.value.trim()||l[k].nome;else l[k].pct=parseFloat(el.value.replace(',','.'))||0});if(await w('cfg/geral',{...(S.cfg||{}),taxas:l}))toast('Taxas salvas.');break}
    case'salvarMsg':if(await w('cfg/geral',{...(S.cfg||{}),msgEntrada:$('#msgEntrada').value,msgPronto:$('#msgPronto').value}))toast('Mensagens salvas.');break;
+   case'addMarca':{const nm=($('#novaMarca')?.value||'').trim();if(!nm)break;const sl=slugMarca(nm);if(!sl)break;if(S.marcas?.[sl]){toast('Essa marca já existe.');break}if(await w('marcas/'+sl,{nome:nm,ativo:true,criadoPor:S.uid,em:new Date().toISOString()}))toast('Marca adicionada.');break}
+   case'renMarca':{const k=a.dataset.k;const m=S.marcas[k];const nm=prompt('Nome da marca',m.nome);if(nm&&nm.trim()&&nm.trim()!==m.nome)await w('marcas/'+k,{nome:nm.trim()},'update');break}
+   case'offMarca':await w('marcas/'+a.dataset.k,{ativo:false},'update');break;
+   case'onMarca':await w('marcas/'+a.dataset.k,{ativo:true},'update');break;
    case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value}))toast('Dados salvos.');break;
    case'salvarUsu':{const tr=a.closest('tr');const pp=tr.querySelector('[data-uu="papel"]').value,uu=tr.querySelector('[data-uu="unidade"]').value;if(pp==='atendente'&&!uu){toast('Escolha a loja do atendente.');break}if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:pp==='atendente'?uu:''}))toast('Acesso atualizado.');break}
    case'entrar':case'criarConta':case'esqueci':case'novaSenha':login(act);break;
@@ -1014,7 +1029,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='snForm'){e.preventDefau
 function hidratar(){document.querySelectorAll('[data-blob]:not([data-h]),[data-blobhref]:not([data-h])').forEach(async el=>{el.dataset.h='1';const p=el.dataset.blob||el.dataset.blobhref;const u=await window.AtelieDB.urlArquivo(p);if(!u)return;if(el.dataset.blob)el.src=u;else el.href=u})}
 new MutationObserver(hidratar).observe(document.body,{childList:true,subtree:true});
 function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
-  subDoc('cfg/geral','cfg');subCol('unidades','unid');subCol('servicos','serv');subCol('usuarios','usu');
+  subDoc('cfg/geral','cfg');subCol('unidades','unid');subCol('servicos','serv');subCol('usuarios','usu');subCol('marcas','marcas');
   subCol('os','os',db.collection('os').orderBy('entrada','desc').limit(3000));
   subCol('desp','desp',db.collection('desp').orderBy('data','desc').limit(3000));
   subCol('vendas','vend',db.collection('vendas').orderBy('data','desc').limit(3000));

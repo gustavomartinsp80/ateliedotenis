@@ -85,7 +85,7 @@ drop policy if exists docs_select on public.docs;
 create policy docs_select on public.docs for select to authenticated using (
   public.meu_papel() in ('dono','contador','central')
   or (public.meu_papel() = 'atendente'
-      and (col in ('cfg','unidades','servicos') or unidade = public.minha_unidade()))
+      and (col in ('cfg','unidades','servicos','marcas') or unidade = public.minha_unidade()))
 );
 
 -- criação: dono tudo; atendente OS, vendas e saídas de caixa da própria loja
@@ -93,6 +93,7 @@ drop policy if exists docs_insert on public.docs;
 create policy docs_insert on public.docs for insert to authenticated with check (
   public.meu_papel() = 'dono'
   or (public.meu_papel() = 'atendente' and col in ('os','vendas','desp') and unidade = public.minha_unidade())
+  or (public.meu_papel() in ('atendente','central') and col = 'marcas')
 );
 
 -- alteração: dono tudo; atendente só da própria loja; central só OS (etapas)
