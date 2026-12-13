@@ -137,7 +137,15 @@ function montarSemanal(dados, agora = Date.now()) {
 }
 
 // texto simples (push) e HTML (e-mail)
-function textoPush(r) { return { title: r.titulo, body: r.tipo === 'semanal' ? r.curto + ' Toque para ver a semana.' : r.curto }; }
+function textoPush(r) {
+  if (r.tipo === 'semanal') {
+    const linhas = [r.curto]; for (const b of r.boxes || []) linhas.push(`${b.nome}: ${brl(b.rec)} · ${b.os} OS · ${b.ent} entregues`);
+    linhas.push('Toque para ver a semana completa.'); return { title: r.titulo, body: linhas.join('\n') };
+  }
+  const linhas = [r.curto];
+  for (const b of r.porBox || []) linhas.push(`${b.box}: ${b.itens.map(i => i.replace(/\s*\(.*\)$/, '')).join(' · ')}`);
+  linhas.push('Toque para ver o detalhe.'); return { title: r.titulo, body: linhas.join('\n') };
+}
 
 function htmlEmail(r, link) {
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -218,7 +226,7 @@ async function rodarAgendado() {
   const res = [];
   for (const a of avisos) {
     const t = textoPush(a);
-    const r = await enviarPush(ids, { ...t, url: URL_APP + '#painel', tag: 'ateliê-' + a.tipo });
+    const r = await enviarPush(ids, { ...t, url: URL_APP + '#avisos', tag: 'ateliê-' + a.tipo });
     await db.from('avisos').insert({ tipo: a.tipo, data: a.data, titulo: a.titulo, curto: a.curto, conteudo: a, html: htmlEmail(a, URL_APP) });
     res.push({ tipo: a.tipo, ...r });
   }

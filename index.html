@@ -82,6 +82,24 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
 .err{background:light-dark(#fde3dc,#3a1a14);border-left:4px solid var(--red);padding:10px 12px;border-radius:6px;font-size:14px}
 </style>
 <style>
+
+/* ===== campos com a mesma altura em todos os navegadores (Safari inclusive) ===== */
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select{height:44px;min-height:44px;box-sizing:border-box;line-height:1.25}
+select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding-right:34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a869e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px!important;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+select:disabled{opacity:.85;cursor:default}
+input[type=date],input[type=month],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:start;padding-top:0;padding-bottom:0}
+input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.7;cursor:pointer}
+input[type=search]{-webkit-appearance:none;appearance:none}
+.btn.s{height:auto}
+table input:not([type=checkbox]),table select{min-width:0}
+.tbl-serv td:first-child{min-width:240px}.tbl-serv td:first-child input{width:100%}
+@media(max-width:700px){.top #busca,.top select{height:40px;min-height:40px}}
+.aviso-html{background:#fff;color:#1d2433;overflow-x:auto}.aviso-html table{min-width:520px}
+.grid>label{display:flex;flex-direction:column;justify-content:flex-end}
+table td{vertical-align:middle}
+table td .btn.s{min-height:44px}
+table td input[type=checkbox]{vertical-align:middle}
 /* ===== usabilidade: celular e desktop ===== */
 .btn{transition:transform .06s ease,background-color .12s}.btn:active{transform:scale(.97)}
 .click{transition:background-color .12s}

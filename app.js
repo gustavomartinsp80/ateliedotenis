@@ -128,7 +128,7 @@ function htmlNotif(){const p=papel();
   return `<h2>Notificações</h2>
   <p>${p==='dono'?'Todo dia de segunda a sábado, às 7h30, chega o resumo do dia: pares atrasados, que vencem hoje, prontos parados, possíveis pares perdidos no trajeto e notas fiscais pendentes. Às segundas vem também o resumo da semana anterior e o que está previsto para esta semana.':'Avisos importantes do sistema chegam por aqui.'}</p>
   ${corpo}${S.ntMsg?`<p class="${S.ntErro?'err':'warn'}" style="margin-top:10px">${esc(S.ntMsg)}</p>`:''}
-  <p class="note" style="margin-top:12px">Cada aparelho (celular, computador) precisa ser ativado uma vez.</p>`}
+  <p class="note" style="margin-top:12px">Cada aparelho (celular, computador) precisa ser ativado uma vez.</p>${p==='dono'?'<p><button class="btn s" data-act="abrirAvisos">Ver os últimos avisos</button></p>':''}`}
 async function ativarPush(){S.ntErro=false;S.ntMsg='Ativando…';renderModal();
   try{const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Permissão não concedida.');
     const reg=await regSW();if(!reg)throw new Error('Não foi possível preparar o aparelho.');await navigator.serviceWorker.ready;
@@ -142,10 +142,18 @@ async function testePush(silencioso){try{const s=(await window.AtelieDB.sb.auth.
   if(!r.ok||!j.enviados)throw new Error(j.erro||'O servidor não conseguiu entregar a notificação.');S.ntErro=false;S.ntMsg='Notificação de teste enviada. Se não aparecer em alguns segundos, confira se o aparelho não está em modo Não Perturbe.'}
   catch(e){S.ntErro=true;S.ntMsg=e.message||'Falha no teste.'}renderModal()}
 async function desativarPush(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await window.AtelieDB.sb.from('push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}S.ntAtivo=false;S.ntErro=false;S.ntMsg='Desativadas neste aparelho.'}catch(e){S.ntErro=true;S.ntMsg='Não foi possível desativar.'}renderModal()}
+async function abrirAvisos(){S.modal={t:'avisos'};S.avisosLista=null;renderModal();
+  try{const {data,error}=await window.AtelieDB.sb.from('avisos').select('id,tipo,data,titulo,html,criado').order('criado',{ascending:false}).limit(14);if(error)throw error;S.avisosLista=data||[]}catch(e){S.avisosLista=[];S.avisosErro=true}
+  if(S.modal?.t==='avisos')renderModal()}
+function htmlAvisos(){const l=S.avisosLista;if(!l)return '<h2>Avisos</h2><p class="empty">Carregando…</p>';
+  if(!l.length)return `<h2>Avisos</h2><p class="empty">${S.avisosErro?'Não foi possível carregar os avisos.':'Nenhum aviso gerado ainda. O primeiro chega às 7h30 do próximo dia útil.'}</p>`;
+  const sel=S.avisoSel&&l.find(a=>a.id===S.avisoSel)||l[0];
+  return `<h2>Avisos</h2><div class="row" style="margin:6px 0 12px">${l.slice(0,10).map(a=>`<button class="btn s ${a.id===sel.id?'p':''}" data-act="verAviso" data-id="${a.id}">${a.tipo==='semanal'?'Semana · ':''}${br(a.data)}</button>`).join('')}</div>
+  <div class="card aviso-html">${sel.html||esc(sel.titulo)}</div>`}
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const prim=BNAV[p]||[];const resto=vs.filter(([k])=>!prim.includes(k));const eu=S.usu?.[S.uid];
   return `<h2>Menu</h2><p class="note">${esc(eu?.nome||'')} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p>
   <div class="maisgrid">${resto.map(([k,n])=>`<a href="#${k}" class="maisit${k===S.view?' on':''}" data-act="fecharMais">${ico(k)}<span>${esc(n)}</span></a>`).join('')}</div>
-  <div class="row" style="margin-top:16px"><button class="btn" data-act="abrirNotif">Notificações</button><button class="btn" id="minhaConta2">Minha senha</button><button class="btn" id="sair3">Sair</button></div>`}
+  <div class="row" style="margin-top:16px">${p==='dono'?'<button class="btn" data-act="abrirAvisos">Avisos</button>':''}<button class="btn" data-act="abrirNotif">Notificações</button><button class="btn" id="minhaConta2">Minha senha</button><button class="btn" id="sair3">Sair</button></div>`}
 function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
   const p=papel();
   // cabeçalho
@@ -163,6 +171,7 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   if(false){app.innerHTML=`<div class="card"><h2>Banco de dados indisponível</h2><p>Abra este sistema logado no Claude. Se já estiver logado, recarregue a página.</p></div>`;return}
   if(!S.ready.unid||!S.ready.cfg||!S.ready.usu){app.innerHTML=`<p class="empty">${S.slow?'O banco está demorando para responder. Os dados aparecem assim que ele voltar.':'Carregando dados…'}</p>`;return}
   if(!p){app.innerHTML=semAcesso();return}
+  if(S.abrirAvisosAoCarregar){S.abrirAvisosAoCarregar=false;if(p==='dono')setTimeout(abrirAvisos,0)}
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
   S.nfRendered=false;
   app.innerHTML=({painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
@@ -206,7 +215,7 @@ function vPainel(){
   const etapas={};xs.forEach(x=>{const k=prontoCliente(x.it,x.u)?'cliente':x.it.etapa;etapas[k]=(etapas[k]||0)+1});
   const parados=g.pronto.map(x=>({...x,d:diasEntre(readyDate(x.it,x.u)||h,h)})).filter(x=>x.d>=3).sort((a,b)=>b.d-a.d);
   const maxE=Math.max(1,...Object.values(etapas));
-  return `${alertaEspaco()}<div class="row" style="justify-content:space-between;align-items:baseline"><h1 style="margin:0">Painel</h1><span class="note">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}</span></div>
+  return `${alertaEspaco()}<div class="row" style="justify-content:space-between;align-items:baseline"><h1 style="margin:0">Painel</h1><span class="row" style="gap:10px"><span class="note">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}</span>${papel()==='dono'?'<button class="btn s" data-act="abrirAvisos">Avisos do dia</button>':''}</span></div>
   <div class="kgrid">${FILTROS.map(([k,n,t])=>`<div role="button" tabindex="0" class="kpi ${cor[k]} ${f===k?'sel':''}" data-act="painelF" data-f="${k}"><span>${n}${Q(t)}</span><b>${g[k].length}</b></div>`).join('')}</div>
   <div class="dash"><div class="card" style="margin:0"><h2>${esc(FILTROS.find(x=>x[0]===f)[1])} <span class="note">${lista.length} par(es)</span></h2>
    ${lista.length?`<table class="stack kc"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th><th>Entrega</th>${showU?'<th>Unidade</th>':''}<th>Ação</th></tr></thead><tbody>${lista.map(x=>{const c=classe(x);
@@ -407,6 +416,7 @@ function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet'
   else if(S.modal.t==='senha')h=htmlSenha();
   else if(S.modal.t==='mais')h=htmlMais();
   else if(S.modal.t==='notif')h=htmlNotif();
+  else if(S.modal.t==='avisos')h=htmlAvisos();
   $('#sheet').innerHTML=(S.modal.forcar?'':`<button class="btn s x" data-act="fechar" aria-label="Fechar">Fechar</button>`)+h}
 function htmlOS(o){
   if(!o)return '<p>OS não encontrada.</p>';
@@ -722,7 +732,7 @@ function cfgServ(){const l=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ord
   const optCats=sel=>cats.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
   return `<div class="card"><p class="note">Preço vigente pela data. Para mudar um preço, informe o novo valor e a data a partir da qual vale: as OS antigas mantêm o preço da época. Prazo em dias úteis, contado pelo calendário de cada unidade. Para trocar um serviço de categoria, mude a categoria na linha e salve.</p>
   ${cats.map(c=>`<div class="row" style="justify-content:space-between;margin-top:16px" data-catbox="${esc(c)}"><h3 style="margin:0">${esc(c)}</h3><button class="btn s" data-act="renCat" data-c="${esc(c)}">Renomear categoria</button></div>
-  <table class="stack"><thead><tr><th>Serviço</th><th>Categoria</th><th>Preço vigente</th><th>Novo preço</th><th>A partir de</th><th>Prazo (dias úteis)</th><th>Ativo</th><th></th></tr></thead><tbody>${l.filter(s=>s.cat===c).map(s=>{const pr=precoServ(s);const fut=(s.hist||[]).filter(h=>h.desde>hoje());
+  <table class="stack tbl-serv"><thead><tr><th>Serviço</th><th>Categoria</th><th>Preço vigente</th><th>Novo preço</th><th>A partir de</th><th>Prazo (dias úteis)</th><th>Ativo</th><th></th></tr></thead><tbody>${l.filter(s=>s.cat===c).map(s=>{const pr=precoServ(s);const fut=(s.hist||[]).filter(h=>h.desde>hoje());
    return `<tr data-sv="${esc(s.id)}"><td><input data-sf="nome" value="${esc(s.nome)}"></td><td><select data-sf="cat">${optCats(s.cat)}</select></td><td>${pr==null?'<span class="late">sem preço</span>':brl(pr)}${fut.length?`<div class="sub">${fut.map(h=>`${brl(h.preco)} a partir de ${br(h.desde)}`).join('; ')}</div>`:''}</td><td><input data-sf="preco" inputmode="decimal" placeholder="0,00" style="max-width:110px"></td><td><input type="date" data-sf="desde" value="${hoje()}" style="max-width:160px"></td><td><input data-sf="sla" inputmode="numeric" value="${esc(s.sla??'')}" style="max-width:80px"></td><td><input type="checkbox" data-sf="ativo" style="width:22px;min-height:22px"${s.ativo!==false?' checked':''}></td><td><button class="btn s p" data-act="salvarServ" data-id="${esc(s.id)}">Salvar</button></td></tr>`}).join('')}</tbody></table>`).join('')}</div>
   <div class="card"><h3>Novo serviço ou produto</h3><div class="grid"><label>Categoria<select data-ns="catSel">${optCats('Consertos')}<option value="__nova">+ Nova categoria…</option></select></label>
    <label id="nsNovaBox" style="display:none">Nome da nova categoria<input data-ns="catNova"></label><label>Nome do serviço<input data-ns="nome"></label><label>Preço (R$, vazio = a orçar)<input data-ns="preco" inputmode="decimal"></label><label>Prazo (dias úteis)<input data-ns="sla" inputmode="numeric" value="3"></label></div><p><button class="btn p" data-act="addServ">Adicionar</button></p></div>`}
@@ -894,6 +904,8 @@ document.addEventListener('click',async e=>{
    case'ativarPush':ativarPush();break;
    case'desativarPush':desativarPush();break;
    case'testePush':testePush();break;
+   case'verAviso':S.avisoSel=+a.dataset.id;renderModal();break;
+   case'abrirAvisos':abrirAvisos();break;
    case'abrirMais':S.modal={t:'mais'};renderModal();break;
    case'fecharMais':S.modal=null;renderModal();break;
    case'audAcessos':S.audQ=S.audQ==='acesso/'?'':'acesso/';S.audLista=null;renderAll();carregarAud();break;
@@ -951,7 +963,7 @@ async function buscarUsu(q){if(!S.user)return;const r=await S.user.search(q);con
   if(!r.length&&q)el.innerHTML='<span class="note">Ninguém encontrado. A pessoa precisa estar na organização ou ter sido convidada para este sistema.</span>'}
 document.addEventListener('focusin',e=>{if(e.target.id==='usuBusca')buscarUsu(e.target.value||'')});
 document.addEventListener('keydown',e=>{if(e.target.id==='busca'&&e.key==='Enter'){buscar(e.target.value);return}if(e.key==='Escape'&&S.modal)fecharModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
-window.addEventListener('hashchange',()=>{if(S.view==='nova')S.nfRendered=false;renderAll();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(location.hash==='#avisos'){history.replaceState(null,'','#painel');if(papel()==='dono')abrirAvisos();renderAll();return}if(S.view==='nova')S.nfRendered=false;renderAll();window.scrollTo(0,0)});
 
 /* ============ ajuda (?) ============ */
 function mostrarTip(b){const t=$('#tip');t.textContent=b.dataset.help;t.hidden=false;const r=b.getBoundingClientRect();const w=t.offsetWidth,hh=t.offsetHeight;
@@ -1004,7 +1016,7 @@ async function trocarSenha(){const sb=window.SB;S.snErro=false;
 document.addEventListener('submit',e=>{if(e.target.id==='snForm'){e.preventDefault();trocarSenha()}});
 function hidratar(){document.querySelectorAll('[data-blob]:not([data-h]),[data-blobhref]:not([data-h])').forEach(async el=>{el.dataset.h='1';const p=el.dataset.blob||el.dataset.blobhref;const u=await window.AtelieDB.urlArquivo(p);if(!u)return;if(el.dataset.blob)el.src=u;else el.href=u})}
 new MutationObserver(hidratar).observe(document.body,{childList:true,subtree:true});
-function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;regSW();const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
+function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;regSW();if(location.hash==='#avisos'){history.replaceState(null,'','#painel');S.abrirAvisosAoCarregar=true}const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
   subDoc('cfg/geral','cfg');subCol('unidades','unid');subCol('servicos','serv');subCol('usuarios','usu');subCol('marcas','marcas');
   subCol('os','os',db.collection('os').orderBy('entrada','desc').limit(3000));
   subCol('desp','desp',db.collection('desp').orderBy('data','desc').limit(3000));
