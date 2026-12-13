@@ -1,6 +1,6 @@
 # Ateliê do Tênis · Sistema de OS
 
-Em produção: projeto Supabase `atelie-do-tenis` (São Paulo) e GitHub Pages deste repositório.
+Em produção: https://lucianotmelo.github.io/ateliedotenis/ (GitHub Pages deste repositório) + projeto Supabase `atelie-do-tenis` (São Paulo).
 
 
 Site estático (GitHub Pages) + banco, login e arquivos no Supabase.
