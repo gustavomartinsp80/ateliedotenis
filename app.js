@@ -110,17 +110,49 @@ function renderBnav(vs,v){const b=$('#bnav');if(!b)return;const p=papel();if(!S.
   b.innerHTML=prim.map(k=>`<a href="#${k}" class="${k===v?'on':''} ${k==='nova'?'bn-nova':''}" aria-label="${esc(nome[k])}"${k===v?' aria-current="page"':''}>${ico(k)}<span>${esc(k==='nova'?'Nova OS':nome[k])}</span></a>`).join('')+
     `<button type="button" data-act="abrirMais" class="${emMais?'on':''}" aria-label="Mais opções">${ico('mais')}<span>Mais</span></button>`;
   b.hidden=false;document.body.classList.add('combnav')}
+/* ===== notificações push ===== */
+const FN_AVISOS=()=>(window.ATELIE_CONFIG?.url||'')+'/functions/v1/avisos';
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const suportaPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function b64u8(b){const p='='.repeat((4-b.length%4)%4);const r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function regSW(){if(!('serviceWorker' in navigator))return null;try{return await navigator.serviceWorker.register('sw.js')}catch(e){return null}}
+async function estadoPush(){S.ntAtivo=false;try{const r=await navigator.serviceWorker?.getRegistration();const sub=await r?.pushManager?.getSubscription();S.ntAtivo=!!sub&&Notification.permission==='granted'}catch(e){}if(S.modal?.t==='notif')renderModal()}
+function htmlNotif(){const p=papel();
+  let corpo='';
+  if(ehIOS()&&!instalado())corpo=`<p class="warn">No iPhone, as notificações só funcionam com o sistema instalado na tela de início. No Safari, toque em <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>, abra o sistema pelo ícone e volte aqui.</p>`;
+  else if(!suportaPush())corpo=`<p class="warn">Este navegador não aceita notificações. No computador, use Chrome, Edge ou Safari atualizado; no celular, instale o sistema na tela de início.</p>`;
+  else if(typeof Notification!=='undefined'&&Notification.permission==='denied')corpo=`<p class="err">As notificações foram bloqueadas para este site. Libere nas configurações do navegador (ou do iPhone, em Ajustes › Notificações › Ateliê) e volte aqui.</p>`;
+  else corpo=S.ntAtivo?`<p class="note">Ativadas neste aparelho.</p><div class="row"><button class="btn p" data-act="testePush">Enviar notificação de teste</button><button class="btn" data-act="desativarPush">Desativar neste aparelho</button></div>`
+    :`<div class="row"><button class="btn p" data-act="ativarPush">Ativar notificações neste aparelho</button></div>`;
+  return `<h2>Notificações</h2>
+  <p>${p==='dono'?'Todo dia de segunda a sábado, às 7h30, chega o resumo do dia: pares atrasados, que vencem hoje, prontos parados, possíveis pares perdidos no trajeto e notas fiscais pendentes. Às segundas vem também o resumo da semana anterior e o que está previsto para esta semana.':'Avisos importantes do sistema chegam por aqui.'}</p>
+  ${corpo}${S.ntMsg?`<p class="${S.ntErro?'err':'warn'}" style="margin-top:10px">${esc(S.ntMsg)}</p>`:''}
+  <p class="note" style="margin-top:12px">Cada aparelho (celular, computador) precisa ser ativado uma vez.</p>`}
+async function ativarPush(){S.ntErro=false;S.ntMsg='Ativando…';renderModal();
+  try{const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Permissão não concedida.');
+    const reg=await regSW();if(!reg)throw new Error('Não foi possível preparar o aparelho.');await navigator.serviceWorker.ready;
+    const r=await fetch(FN_AVISOS()+'?vapid=1');const {chave}=await r.json();if(!chave)throw new Error('Servidor de notificações indisponível.');
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(chave)});
+    const j=sub.toJSON();const {error}=await window.AtelieDB.sb.from('push_inscricoes').upsert({usuario:S.uid,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:aparelho(navigator.userAgent)},{onConflict:'endpoint'});if(error)throw error;
+    S.ntAtivo=true;S.ntMsg='Pronto. Enviando uma notificação de teste…';renderModal();await testePush(true)}
+  catch(e){S.ntErro=true;S.ntMsg=e.message||'Não foi possível ativar.';renderModal()}}
+async function testePush(silencioso){try{const s=(await window.AtelieDB.sb.auth.getSession()).data.session;
+  const r=await fetch(FN_AVISOS(),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+s.access_token},body:JSON.stringify({acao:'teste'})});const j=await r.json();
+  if(!r.ok||!j.enviados)throw new Error(j.erro||'O servidor não conseguiu entregar a notificação.');S.ntErro=false;S.ntMsg='Notificação de teste enviada. Se não aparecer em alguns segundos, confira se o aparelho não está em modo Não Perturbe.'}
+  catch(e){S.ntErro=true;S.ntMsg=e.message||'Falha no teste.'}renderModal()}
+async function desativarPush(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await window.AtelieDB.sb.from('push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}S.ntAtivo=false;S.ntErro=false;S.ntMsg='Desativadas neste aparelho.'}catch(e){S.ntErro=true;S.ntMsg='Não foi possível desativar.'}renderModal()}
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const prim=BNAV[p]||[];const resto=vs.filter(([k])=>!prim.includes(k));const eu=S.usu?.[S.uid];
   return `<h2>Menu</h2><p class="note">${esc(eu?.nome||'')} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p>
   <div class="maisgrid">${resto.map(([k,n])=>`<a href="#${k}" class="maisit${k===S.view?' on':''}" data-act="fecharMais">${ico(k)}<span>${esc(n)}</span></a>`).join('')}</div>
-  <div class="row" style="margin-top:16px"><button class="btn" id="minhaConta2">Minha senha</button><button class="btn" id="sair3">Sair</button></div>`}
+  <div class="row" style="margin-top:16px"><button class="btn" data-act="abrirNotif">Notificações</button><button class="btn" id="minhaConta2">Minha senha</button><button class="btn" id="sair3">Sair</button></div>`}
 function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
   const p=papel();
   // cabeçalho
   const sel=$('#unitSel');
   if(p==='atendente'){const u=S.unid[minhaUnidade()];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
   else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${estreito?'Todas':'Todas as unidades'}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
-  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
+  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||!papel();$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
   let v=(location.hash||'').slice(1);if(!vs.some(x=>x[0]===v))v=vs[0]?.[0]||null;S.view=v;
   $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);
@@ -374,6 +406,7 @@ function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet'
   else if(S.modal.t==='unid')h=htmlUnidForm();
   else if(S.modal.t==='senha')h=htmlSenha();
   else if(S.modal.t==='mais')h=htmlMais();
+  else if(S.modal.t==='notif')h=htmlNotif();
   $('#sheet').innerHTML=(S.modal.forcar?'':`<button class="btn s x" data-act="fechar" aria-label="Fechar">Fechar</button>`)+h}
 function htmlOS(o){
   if(!o)return '<p>OS não encontrada.</p>';
@@ -857,6 +890,10 @@ document.addEventListener('click',async e=>{
    case'rmTx':{const l=clone(taxas());l.splice(i,1);await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
    case'salvarTx':{const l=clone(taxas());document.querySelectorAll('[data-tx]').forEach(el=>{const k=+el.dataset.i;if(el.dataset.tx==='nome')l[k].nome=el.value.trim()||l[k].nome;else l[k].pct=parseFloat(el.value.replace(',','.'))||0});if(await w('cfg/geral',{...(S.cfg||{}),taxas:l}))toast('Taxas salvas.');break}
    case'salvarMsg':if(await w('cfg/geral',{...(S.cfg||{}),msgEntrada:$('#msgEntrada').value,msgPronto:$('#msgPronto').value}))toast('Mensagens salvas.');break;
+   case'abrirNotif':S.modal={t:'notif'};S.ntMsg='';renderModal();estadoPush();break;
+   case'ativarPush':ativarPush();break;
+   case'desativarPush':desativarPush();break;
+   case'testePush':testePush();break;
    case'abrirMais':S.modal={t:'mais'};renderModal();break;
    case'fecharMais':S.modal=null;renderModal();break;
    case'audAcessos':S.audQ=S.audQ==='acesso/'?'':'acesso/';S.audLista=null;renderAll();carregarAud();break;
@@ -947,7 +984,7 @@ async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').
     else if(act==='novaSenha'){if($('#lgSenha').value!==$('#lgSenha2').value)throw {message:'As duas senhas não são iguais.'};const {error}=await sb.auth.updateUser({password:$('#lgSenha').value});if(error)throw error;S.recuperar=false;S.convite=false;S.lgMsg='';toast('Senha salva.');history.replaceState(null,'',location.pathname);location.reload();return}
   }catch(e){S.lgErro=true;S.lgMsg=msgErro(e)}renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();const m=e.target.dataset.m;login({entrar:'entrar',criar:'criarConta',esqueci:'esqueci',nova:'novaSenha'}[m])}});
-document.addEventListener('click',e=>{if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
+document.addEventListener('click',e=>{if(e.target.closest?.('#btNotif')){S.modal={t:'notif'};S.ntMsg='';renderModal();estadoPush();return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
 function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snMsg?`<p class="${S.snErro?'err':'warn'}">${esc(S.snMsg)}</p>`:'';
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
@@ -967,7 +1004,7 @@ async function trocarSenha(){const sb=window.SB;S.snErro=false;
 document.addEventListener('submit',e=>{if(e.target.id==='snForm'){e.preventDefault();trocarSenha()}});
 function hidratar(){document.querySelectorAll('[data-blob]:not([data-h]),[data-blobhref]:not([data-h])').forEach(async el=>{el.dataset.h='1';const p=el.dataset.blob||el.dataset.blobhref;const u=await window.AtelieDB.urlArquivo(p);if(!u)return;if(el.dataset.blob)el.src=u;else el.href=u})}
 new MutationObserver(hidratar).observe(document.body,{childList:true,subtree:true});
-function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
+function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;regSW();const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
   subDoc('cfg/geral','cfg');subCol('unidades','unid');subCol('servicos','serv');subCol('usuarios','usu');subCol('marcas','marcas');
   subCol('os','os',db.collection('os').orderBy('entrada','desc').limit(3000));
   subCol('desp','desp',db.collection('desp').orderBy('data','desc').limit(3000));

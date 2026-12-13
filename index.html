@@ -104,7 +104,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
  .top #busca{order:0;flex:1;width:auto;min-width:0;min-height:40px;padding:7px 10px}
  .top select{min-width:0;width:116px;min-height:40px;font-size:14px;padding:6px 8px}
  body[data-papel="atendente"] .top select{display:none}
- .top .who,.top #minhaConta,.top #sair{display:none!important}
+ .top .who,.top #minhaConta,.top #sair,.top #btNotif{display:none!important}
  main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
  h1{font-size:26px;margin:2px 0 10px}
  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--n);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
@@ -147,6 +147,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
   <input id="busca" type="search" enterkeyhint="search" title="Atalho: tecla /" placeholder="Buscar lacre, OS ou cliente" autocomplete="off" aria-label="Buscar lacre, OS ou cliente">
   <select id="unitSel" aria-label="Unidade"></select>
   <span class="who" id="who">…</span>
+  <button class="btn s tb" id="btNotif" hidden title="Notificações" aria-label="Notificações"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
   <button class="btn s tb" id="minhaConta" hidden title="Trocar minha senha">Minha senha</button>
   <button class="btn s tb" id="sair" hidden>Sair</button>
 </div></header>
