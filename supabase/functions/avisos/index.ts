@@ -160,7 +160,11 @@ function htmlEmail(r, link) {
 
 // ---------- servidor ----------
 const URL_APP = 'https://lucianotmelo.github.io/ateliedotenis/';
-const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+function chaveServidor(): string {
+  const k = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_SECRET_KEY'); if (k) return k;
+  try { const j = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); return j.default || (Object.values(j)[0] as string) || ''; } catch { return ''; }
+}
+const db = createClient(Deno.env.get('SUPABASE_URL')!, chaveServidor(), { auth: { persistSession: false } });
 const cors = { 'Access-Control-Allow-Origin': URL_APP.replace(/\/ateliedotenis\/$/, ''), 'Access-Control-Allow-Headers': 'authorization, content-type, x-client-info, apikey', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'content-type': 'application/json; charset=utf-8' } });
 
