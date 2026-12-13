@@ -31,6 +31,11 @@ create policy avisos_dono on public.avisos for select to authenticated using (pu
 grant select on public.avisos to authenticated;
 revoke all on public.avisos from anon;
 
+-- a função do servidor (service_role) precisa ler e gravar estas tabelas
+grant all on public.app_segredos, public.push_inscricoes, public.avisos to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant select on public.docs, public.perfis to service_role;
+
 -- agendamento: todo dia de segunda a sábado às 07:30 de Fortaleza (10:30 UTC); às segundas inclui o resumo semanal
 do $$
 begin
