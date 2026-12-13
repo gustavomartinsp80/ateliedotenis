@@ -102,6 +102,8 @@ insert into public.docs (path, data) values
 ('marcas/vizzano', '{"nome": "Vizzano", "ativo": true}'::jsonb),
 ('marcas/yeezy', '{"nome": "Yeezy", "ativo": true}'::jsonb),
 ('marcas/zaxy', '{"nome": "Zaxy", "ativo": true}'::jsonb),
+('marcas/jeff', '{"nome": "Jeff", "ativo": true}'::jsonb),
+('marcas/homem-do-sapato', '{"nome": "Homem do Sapato", "ativo": true}'::jsonb),
 ('marcas/sem-marca', '{"nome": "Sem marca", "ativo": true}'::jsonb)
 on conflict (path) do nothing;
 select count(*) as marcas from public.docs where col = 'marcas';
