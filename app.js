@@ -93,7 +93,7 @@ function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=docu
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(schedule,60)}});
 
 function viewsDoPapel(){const p=papel();return {
-  dono:[['painel','Painel'],['relatorios','Relatórios'],['nova','Nova OS'],['ordens','Ordens'],['producao','Produção'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
+  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['nova','Nova OS'],['ordens','Ordens'],['producao','Produção'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
   atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Envios'],['caixa','Caixa do dia']],
   central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens']],
   contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais']]}[p]||[]}
@@ -101,20 +101,22 @@ function viewsDoPapel(){const p=papel();return {
 const ICON={painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
  financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
- mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
-const GRUPOS=[['Operação',['painel','nova','ordens','producao','caixa']],['Gestão',['relatorios','financeiro','notas']],['Sistema',['config']]];
+ mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',usu1:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
+const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','financeiro','notas']],['Sistema',['config']]];
 function navGrupos(vs,v,extra=''){const nome=Object.fromEntries(vs);const usados=new Set();let h='';
   const item=k=>`<a href="#${k}" class="sd-i${k===v?' on':''}" title="${esc(nome[k])}"${k===v?' aria-current="page"':''}${extra}>${ico(k)}<span>${esc(nome[k])}</span></a>`;
   GRUPOS.forEach(([g,ks])=>{const its=vs.map(x=>x[0]).filter(k=>ks.includes(k));if(!its.length)return;its.forEach(k=>usados.add(k));h+=`<div class="sd-g">${g}</div>`+its.map(item).join('')});
   const resto=vs.map(x=>x[0]).filter(k=>!usados.has(k));if(resto.length)h+=resto.map(item).join('');return h}
-function navConta(){const p=papel();const b=(act,ic,n)=>`<button type="button" class="sd-i" data-act="${act}" title="${n}">${ico(ic)}<span>${n}</span></button>`;
-  return `<div class="sd-g">Conta</div>${p==='dono'?b('abrirAvisos','avisos','Avisos do dia'):''}${b('abrirNotif','sino','Notificações')}${b('minhaSenha','senha','Minha senha')}${b('sair','sair','Sair')}`}
+function avatar(u,cls=''){const n=(u?.nome||u?.email||'?').trim();const ini=n.split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  return u?.foto?`<img class="av ${cls}" src="${esc(u.foto)}" alt="">`:`<span class="av ${cls}" aria-hidden="true">${esc(ini)}</span>`}
+function navConta(){const b=(act,ic,n)=>`<button type="button" class="sd-i" data-act="${act}" title="${n}">${ico(ic)}<span>${n}</span></button>`;
+  return `<div class="sd-g">Conta</div><a href="#perfil" class="sd-i${S.view==='perfil'?' on':''}" title="Meu perfil" data-act="fecharMais">${ico('usu1')}<span>Meu perfil</span></a>${b('sair','sair','Sair')}`}
 function renderSide(vs,v){const s=$('#side');if(!s)return;const p=papel();const ok=!!(S.uid&&p&&!S.login&&!S.recuperar);s.hidden=!ok;document.body.classList.toggle('comside',ok);if(!ok)return;
   const eu=S.usu?.[S.uid];
   s.innerHTML=`<div class="sd-top"><img src="logo.jpg" alt="Ateliê do Tênis"><button type="button" class="sd-x" data-act="sideMini" title="Recolher ou expandir o menu" aria-label="Recolher ou expandir o menu"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.seta}</svg></button></div>
   <div class="sd-g" style="padding-top:4px">Tema</div><div class="sd-tema">${seletorTema()}</div>
-  <nav class="sd-nav">${navGrupos(vs,v)}${navConta()}</nav>
-  <div class="sd-eu"><b>${esc(eu?.nome||'')}</b><span>${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</span></div>`}
+  <nav class="sd-nav">${navGrupos(vs,v)}</nav>
+  <div class="sd-eu${v==='perfil'?' on':''}"><a href="#perfil" class="sd-eu-a" title="Meu perfil">${avatar(eu)}<span class="sd-eu-t"><b>${esc(eu?.nome||'')}</b><span>${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</span></span></a><button type="button" class="btn s sd-sair" data-act="sair" title="Sair">Sair</button></div>`}
 try{if(localStorage.getItem('atelie-side')==='mini')document.body.classList.add('sidemini')}catch(e){}
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||ICON.mais}</svg>`;
 const BNAV={dono:['painel','ordens','nova','producao'],atendente:['painel','ordens','nova','caixa'],central:['producao','painel','ordens'],contador:['financeiro','relatorios','notas']};
@@ -131,41 +133,99 @@ const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 const suportaPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function b64u8(b){const p='='.repeat((4-b.length%4)%4);const r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
 async function regSW(){if(!('serviceWorker' in navigator))return null;try{return await navigator.serviceWorker.register('sw.js')}catch(e){return null}}
-async function estadoPush(){S.ntAtivo=false;try{const r=await navigator.serviceWorker?.getRegistration();const sub=await r?.pushManager?.getSubscription();S.ntAtivo=!!sub&&Notification.permission==='granted'}catch(e){}if(S.modal?.t==='notif')renderModal()}
-function htmlNotif(){const p=papel();
+function atNotif(){if(S.modal?.t==='notif')renderModal();else if(S.view==='config')renderAll()}
+async function estadoPush(){S.ntAtivo=false;try{const r=await navigator.serviceWorker?.getRegistration();const sub=await r?.pushManager?.getSubscription();S.ntAtivo=!!sub&&Notification.permission==='granted'}catch(e){}atNotif()}
+function htmlNotif(inline){const p=papel();
   let corpo='';
   if(ehIOS()&&!instalado())corpo=`<p class="warn">No iPhone, as notificações só funcionam com o sistema instalado na tela de início. No Safari, toque em <b>Compartilhar</b> › <b>Adicionar à Tela de Início</b>, abra o sistema pelo ícone e volte aqui.</p>`;
   else if(!suportaPush())corpo=`<p class="warn">Este navegador não aceita notificações. No computador, use Chrome, Edge ou Safari atualizado; no celular, instale o sistema na tela de início.</p>`;
   else if(typeof Notification!=='undefined'&&Notification.permission==='denied')corpo=`<p class="err">As notificações foram bloqueadas para este site. Libere nas configurações do navegador (ou do iPhone, em Ajustes › Notificações › Ateliê) e volte aqui.</p>`;
   else corpo=S.ntAtivo?`<p class="note">Ativadas neste aparelho.</p><div class="row"><button class="btn p" data-act="testePush">Enviar notificação de teste</button><button class="btn" data-act="desativarPush">Desativar neste aparelho</button></div>`
     :`<div class="row"><button class="btn p" data-act="ativarPush">Ativar notificações neste aparelho</button></div>`;
-  return `<h2>Notificações</h2>
+  return `${inline?'':'<h2>Notificações</h2>'}
   <p>${p==='dono'?'Todo dia de segunda a sábado, às 7h30, chega o resumo do dia: pares atrasados, que vencem hoje, prontos parados, possíveis pares perdidos no trajeto e notas fiscais pendentes. Às segundas vem também o resumo da semana anterior e o que está previsto para esta semana.':'Avisos importantes do sistema chegam por aqui.'}</p>
   ${corpo}${S.ntMsg?`<p class="${S.ntErro?'err':'warn'}" style="margin-top:10px">${esc(S.ntMsg)}</p>`:''}
-  <p class="note" style="margin-top:12px">Cada aparelho (celular, computador) precisa ser ativado uma vez.</p>${p==='dono'?'<p><button class="btn s" data-act="abrirAvisos">Ver os últimos avisos</button></p>':''}`}
-async function ativarPush(){S.ntErro=false;S.ntMsg='Ativando…';renderModal();
+  <p class="note" style="margin-top:12px">Cada aparelho (celular, computador) precisa ser ativado uma vez.</p>${p==='dono'?'<p><a class="btn s" href="#avisos" data-act="fecharMais">Ver os avisos do dia</a></p>':''}`}
+async function ativarPush(){S.ntErro=false;S.ntMsg='Ativando…';atNotif();
   try{const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Permissão não concedida.');
     const reg=await regSW();if(!reg)throw new Error('Não foi possível preparar o aparelho.');await navigator.serviceWorker.ready;
     const r=await fetch(FN_AVISOS()+'?vapid=1');const {chave}=await r.json();if(!chave)throw new Error('Servidor de notificações indisponível.');
     let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(chave)});
     const j=sub.toJSON();const {error}=await window.AtelieDB.sb.from('push_inscricoes').upsert({usuario:S.uid,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:aparelho(navigator.userAgent)},{onConflict:'endpoint'});if(error)throw error;
-    S.ntAtivo=true;S.ntMsg='Pronto. Enviando uma notificação de teste…';renderModal();await testePush(true)}
-  catch(e){S.ntErro=true;S.ntMsg=e.message||'Não foi possível ativar.';renderModal()}}
+    S.ntAtivo=true;S.ntMsg='Pronto. Enviando uma notificação de teste…';atNotif();await testePush(true)}
+  catch(e){S.ntErro=true;S.ntMsg=e.message||'Não foi possível ativar.';atNotif()}}
 async function testePush(silencioso){try{const s=(await window.AtelieDB.sb.auth.getSession()).data.session;
   const r=await fetch(FN_AVISOS(),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+s.access_token},body:JSON.stringify({acao:'teste'})});const j=await r.json();
   if(!r.ok||!j.enviados)throw new Error(j.erro||'O servidor não conseguiu entregar a notificação.');S.ntErro=false;S.ntMsg='Notificação de teste enviada. Se não aparecer em alguns segundos, confira se o aparelho não está em modo Não Perturbe.'}
-  catch(e){S.ntErro=true;S.ntMsg=e.message||'Falha no teste.'}renderModal()}
-async function desativarPush(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await window.AtelieDB.sb.from('push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}S.ntAtivo=false;S.ntErro=false;S.ntMsg='Desativadas neste aparelho.'}catch(e){S.ntErro=true;S.ntMsg='Não foi possível desativar.'}renderModal()}
-async function abrirAvisos(){S.modal={t:'avisos'};S.avisosLista=null;renderModal();
-  try{const {data,error}=await window.AtelieDB.sb.from('avisos').select('id,tipo,data,titulo,html,criado').order('criado',{ascending:false}).limit(14);if(error)throw error;S.avisosLista=data||[]}catch(e){S.avisosLista=[];S.avisosErro=true}
-  if(S.modal?.t==='avisos')renderModal()}
-function htmlAvisos(){const l=S.avisosLista;if(!l)return '<h2>Avisos</h2><p class="empty">Carregando…</p>';
-  if(!l.length)return `<h2>Avisos</h2><p class="empty">${S.avisosErro?'Não foi possível carregar os avisos.':'Nenhum aviso gerado ainda. O primeiro chega às 7h30 do próximo dia útil.'}</p>`;
-  const sel=S.avisoSel&&l.find(a=>a.id===S.avisoSel)||l[0];
-  return `<h2>Avisos</h2><div class="row" style="margin:6px 0 12px">${l.slice(0,10).map(a=>`<button class="btn s ${a.id===sel.id?'p':''}" data-act="verAviso" data-id="${a.id}">${a.tipo==='semanal'?'Semana · ':''}${br(a.data)}</button>`).join('')}</div>
-  <div class="card aviso-html">${sel.html||esc(sel.titulo)}</div>`}
+  catch(e){S.ntErro=true;S.ntMsg=e.message||'Falha no teste.'}atNotif()}
+async function desativarPush(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=await reg?.pushManager.getSubscription();if(sub){await window.AtelieDB.sb.from('push_inscricoes').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}S.ntAtivo=false;S.ntErro=false;S.ntMsg='Desativadas neste aparelho.'}catch(e){S.ntErro=true;S.ntMsg='Não foi possível desativar.'}atNotif()}
+function abrirAvisos(){S.modal=null;renderModal();if(location.hash!=='#avisos')location.hash='#avisos';else renderAll()}
+async function carregarAvisos(){if(S.avisosCarregando)return;S.avisosCarregando=true;S.avisosErro=false;
+  try{const {data,error}=await window.AtelieDB.sb.from('avisos').select('id,tipo,data,titulo,curto,conteudo,html,criado').order('criado',{ascending:false}).limit(30);if(error)throw error;S.avisosLista=data||[]}
+  catch(e){S.avisosLista=[];S.avisosErro=true}
+  S.avisosCarregando=false;if(S.view==='avisos')renderAll()}
+function htmlAvisos(){return ''}
+const DSEM_MIN=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const diaSemana=d=>d?DSEM_MIN[fromYmd(d).getDay()]:'';
+const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Fortaleza'})}catch(e){return ''}};
+function vAvisos(){
+  const topo=`<div class="pg-top"><div><h1 style="margin:0">Avisos do dia</h1><p class="pg-sub">O resumo que chega por notificação às 7h30, de segunda a sábado. Às segundas vem também o resumo da semana anterior. Ficam guardados por 90 dias.</p></div><div class="row"><a class="btn" href="#painel">Ver a situação de agora</a><button class="btn" data-act="recarregarAvisos">Atualizar</button></div></div>`;
+  const l=S.avisosLista;
+  if(!l){setTimeout(carregarAvisos,0);return topo+'<div class="card"><p class="empty">Carregando os avisos…</p></div>'}
+  if(!l.length)return topo+`<div class="card"><p class="empty">${S.avisosErro?'Não foi possível carregar os avisos. Tente Atualizar.':'Nenhum aviso gerado ainda. O primeiro chega às 7h30 do próximo dia útil.'}</p></div>`;
+  const sel=(S.avisoSel&&l.find(a=>a.id===S.avisoSel))||l[0];
+  const lista=l.map(a=>`<button type="button" class="av-it${a.id===sel.id?' on':''}" data-act="verAviso" data-id="${a.id}"><span class="av-d"><b>${br(a.data)}</b><span>${diaSemana(a.data)}</span></span><span class="av-tag ${a.tipo==='semanal'?'sem':''}">${a.tipo==='semanal'?'Semana':'Dia'}</span><span class="av-c">${esc(a.curto||a.titulo||'')}</span></button>`).join('');
+  return topo+`<div class="av-wrap"><aside class="av-lista card" aria-label="Avisos anteriores"><p class="cfg-cap" style="margin:0 0 8px">Anteriores</p>${lista}</aside><section class="av-det">${detalheAviso(sel)}</section></div>`}
+function detalheAviso(a){const c=a.conteudo;
+  const cab=`<div class="card av-cab"><div><p class="cfg-cap" style="margin:0">${a.tipo==='semanal'?'Resumo da semana':'Resumo do dia'}</p><h2 style="margin:4px 0 2px">${a.tipo==='semanal'&&c?.periodo?`Semana de ${br(c.periodo.ini)} a ${br(c.periodo.fim)}`:`${diaSemana(a.data).replace(/^./,x=>x.toUpperCase())}, ${br(a.data)}`}</h2><p class="note" style="margin:0">Gerado às ${horaDe(a.criado)}</p></div></div>`;
+  if(!c)return cab+`<div class="card aviso-html">${a.html||esc(a.titulo||'')}</div>`;
+  return cab+(a.tipo==='semanal'?avSemanal(c):avDiario(c))}
+const kp=(cls,n,v,sub)=>`<div class="kpi ${cls}"><span>${n}</span><b>${v}</b>${sub?`<span class="sub">${sub}</span>`:''}</div>`;
+function avDiario(c){const t=c.totais||{};const nf=c.nf||{};const o=c.ontem||{};
+  const tudoOk=!(t.atrasados||t.hoje||t.parados||t.transito||nf.pendentes);
+  let h=`<p class="${tudoOk?'okbox':'warn'}" style="margin:0 0 14px">${esc(c.curto||'')}</p>`;
+  h+=`<div class="kgrid" style="margin-top:0">${kp('red','Atrasados',t.atrasados||0)}${kp('o','Vencem hoje',t.hoje||0)}${kp('n','Próximo dia útil',t.amanha||0)}${kp('g','Prontos parados',t.parados||0,t.semAviso?`${t.semAviso} sem aviso ao cliente`:'há 3 dias ou mais')}${kp('b','Em trânsito +24h',t.transito||0,'conferir com a central')}${kp('y','NF pendentes',nf.pendentes||0,nf.maisAntiga?`mais antiga: ${esc(nf.maisAntiga.num)} · ${nf.maisAntiga.dias}d`:'')}</div>`;
+  const pb=c.porBox||[];
+  h+=`<div class="g2">`;
+  h+=`<div class="card"><h3>Por unidade</h3>${pb.length?pb.map(b=>`<div class="av-box"><b>${esc(b.box)}</b><ul>${(b.itens||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''):'<p class="empty" style="padding:6px 0">Nenhuma pendência nas unidades.</p>'}</div>`;
+  h+=`<div class="card"><h3>Ontem${o.data?` <span class="note">${br(o.data)}</span>`:''}</h3><div class="mini"><div><span>Recebido</span><b>${brl(o.recebido)}</b></div><div><span>OS abertas</span><b>${o.osAbertas||0}</b></div><div><span>Pares entregues</span><b>${o.paresEntregues||0}</b></div><div><span>A receber em OS abertas</span><b>${brl(c.aReceber)}</b></div></div></div>`;
+  h+=`</div>`;
+  if((nf.lista||[]).length)h+=`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Notas fiscais pendentes</h3><a class="btn s" href="#notas">Abrir notas fiscais</a></div><table class="stack" style="margin-top:8px"><thead><tr><th>OS</th><th>Unidade</th><th class="num">Dias desde a entrada</th></tr></thead><tbody>${nf.lista.map(x=>`<tr><td data-l="OS"><b>${esc(x.num)}</b></td><td data-l="Unidade">${esc(S.unid[x.un]?.nome||x.un||'—')}</td><td data-l="Dias" class="num">${x.dias}</td></tr>`).join('')}</tbody></table></div>`;
+  return h}
+function avSemanal(c){const t=c.total||{};const bx=c.boxes||[];const ws=c.estaSemana||[];
+  let h=`<p class="warn" style="margin:0 0 14px">${esc(c.curto||'')}</p>`;
+  h+=`<div class="kgrid" style="margin-top:0">${kp('y','Recebido',brl(t.rec))}${kp('n','OS abertas',t.os||0)}${kp('','Pares recebidos',t.pares||0)}${kp('g','Pares entregues',t.ent||0)}${kp('red','Cancelamentos',t.canc||0)}${kp('o','Despesas',brl(c.despesas),c.descontos?.qtd?`descontos ${brl(c.descontos.valor)} em ${c.descontos.qtd} OS`:'')}</div>`;
+  h+=`<div class="card"><h3>Por unidade</h3><table class="stack"><thead><tr><th>Unidade</th><th class="num">Recebido</th><th class="num">OS</th><th class="num">Pares</th><th class="num">Entregues</th><th class="num">Ticket médio</th><th class="num">No prazo</th></tr></thead><tbody>${bx.map(b=>`<tr><td data-l="Unidade"><b>${esc(b.nome)}</b></td><td data-l="Recebido" class="num">${brl(b.rec)}</td><td data-l="OS" class="num">${b.os}</td><td data-l="Pares" class="num">${b.pares}</td><td data-l="Entregues" class="num">${b.ent}</td><td data-l="Ticket médio" class="num">${b.ticket?brl(b.ticket):'—'}</td><td data-l="No prazo" class="num">${b.pctPrazo==null?'—':b.pctPrazo+'%'}</td></tr>`).join('')}</tbody></table></div>`;
+  if(ws.length)h+=`<div class="card"><h3>Esta semana</h3><div class="av-sem">${ws.map(d=>`<div class="av-dia${d.data===hoje()?' hj':''}"><span>${esc(d.dia||diaSemana(d.data))}</span><b>${br(d.data).slice(0,5)}</b><em>${d.entregas} entrega(s)</em>${(d.fechadas||[]).length?`<small>Fechado: ${esc(d.fechadas.join(', '))}</small>`:''}</div>`).join('')}</div></div>`;
+  return h}
+/* ===== Meu perfil ===== */
+function vPerfil(){const eu=S.usu?.[S.uid]||{};const p=papel();const em=S.email||eu.email||'';const msg=S.snMsg&&!S.modal?`<p class="${S.snErro?'err':'okbox'}">${esc(S.snMsg)}</p>`:'';
+  const olho=id=>`<button type="button" class="lg-olho" data-act="verSenha" data-id="${id}" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
+  return `<div><h1 style="margin:0">Meu perfil</h1><p class="pg-sub">Sua foto, seu nome na tela e sua senha de acesso.</p></div>
+  <div class="pf-grid">
+   <div class="card"><h3>Foto e nome</h3>
+    <div class="pf-foto">${avatar(eu,'xl')}<div class="pf-fbt"><label class="btn">Trocar foto<input type="file" id="pfFoto" accept="image/*" hidden></label>${eu.foto?'<button type="button" class="btn" data-act="pfTirarFoto">Remover foto</button>':''}</div></div>
+    <form id="pfForm"><label style="margin-top:16px">Nome de exibição<input id="pfNome" value="${esc(eu.nome||'')}" maxlength="80" autocomplete="name" required></label><p class="note" style="margin:4px 0 0">É o nome que aparece no menu, na auditoria e nas OS que você registra.</p>
+    <p class="cfg-cap" style="margin:16px 0 4px">E-mail de acesso</p><p style="margin:0">${esc(em)} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p><p class="note" style="margin:4px 0 0">O e-mail, a função e a unidade são alterados por um administrador em Configurações › Usuários.</p>
+    ${S.pfMsg?`<p class="${S.pfErro?'err':'okbox'}" style="margin-top:12px">${esc(S.pfMsg)}</p>`:''}
+    <p style="margin:16px 0 0"><button class="btn p" type="submit">Salvar</button></p></form></div>
+   <div class="card"><h3>Senha de acesso</h3>${msg}<form id="snForm">
+    <label>Senha atual<span class="lg-pw">${'<input id="snAtual" type="password" autocomplete="current-password" required>'}${olho('snAtual')}</span></label>
+    <label style="margin-top:12px">Senha nova<span class="lg-pw"><input id="snNova" type="password" autocomplete="new-password" minlength="8" required>${olho('snNova')}</span></label>
+    <label style="margin-top:12px">Repita a senha nova<span class="lg-pw"><input id="snNova2" type="password" autocomplete="new-password" minlength="8" required>${olho('snNova2')}</span></label>
+    <p class="note" style="margin:8px 0 0">Pelo menos 8 caracteres, com letras e números. A senha atual é pedida para confirmar que é você.</p>
+    <p style="margin:16px 0 0"><button class="btn p" type="submit">Alterar senha</button></p></form>
+    <p class="note" style="margin-top:12px">Esqueceu a senha atual? Clique em Sair e use "Esqueci minha senha" na tela de entrada.</p></div>
+  </div>`}
+async function salvarNome(){const n=($('#pfNome')?.value||'').trim();S.pfErro=false;
+  try{const {error}=await window.AtelieDB.sb.rpc('alterar_meu_nome',{novo:n});if(error)throw error;if(S.usu?.[S.uid])S.usu[S.uid].nome=n;S.pfMsg='Nome salvo.'}
+  catch(e){S.pfErro=true;S.pfMsg=/entre 2 e 80/.test(e.message||'')?'O nome precisa ter entre 2 e 80 letras.':msgErro(e)}renderAll()}
+function reduzFoto(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(new Error('Não foi possível ler a imagem.'));r.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error('Arquivo não é uma imagem válida.'));im.onload=()=>{const L=256;const s=Math.min(im.width,im.height);const cv=document.createElement('canvas');cv.width=cv.height=L;const cx=cv.getContext('2d');cx.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,L,L);let q=.85,d=cv.toDataURL('image/jpeg',q);while(d.length>85000&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}ok(d)};im.src=r.result};r.readAsDataURL(file)})}
+async function salvarFoto(d){S.pfErro=false;try{const {error}=await window.AtelieDB.sb.rpc('alterar_minha_foto',{img:d||''});if(error)throw error;if(S.usu?.[S.uid])S.usu[S.uid].foto=d||'';S.pfMsg=d?'Foto atualizada.':'Foto removida.'}catch(e){S.pfErro=true;S.pfMsg=e.message==='Foto inválida.'?'Não foi possível usar essa imagem.':msgErro(e)}renderAll()}
+document.addEventListener('submit',e=>{if(e.target.id==='pfForm'){e.preventDefault();salvarNome()}});
+document.addEventListener('change',async e=>{if(e.target.id==='pfFoto'&&e.target.files?.[0]){try{salvarFoto(await reduzFoto(e.target.files[0]))}catch(er){S.pfErro=true;S.pfMsg=er.message;renderAll()}}});
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const eu=S.usu?.[S.uid];
-  return `<h2>Menu</h2><p class="note">${esc(eu?.nome||'')} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p>
+  return `<h2>Menu</h2><a href="#perfil" class="mais-eu" data-act="fecharMais">${avatar(eu)}<span><b>${esc(eu?.nome||'')}</b><span class="note">${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''} · ver meu perfil</span></span></a>
   <div class="mais-lista"><div class="sd-g">Tema</div><div class="sd-tema" style="padding:0">${seletorTema()}</div>${navGrupos(vs,S.view,' data-act="fecharMais"')}${navConta()}</div>`}
 function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
   const p=papel();
@@ -173,9 +233,9 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   const sel=$('#unitSel');
   if(p==='atendente'){const u=S.unid[minhaUnidade()];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
   else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${estreito?'Todas':'Todas as unidades'}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
-  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||!papel();$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
+  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||papel()!=='dono';$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
-  let v=(location.hash||'').slice(1);if(!vs.some(x=>x[0]===v))v=vs[0]?.[0]||null;S.view=v;
+  let v=(location.hash||'').slice(1);if(!vs.some(x=>x[0]===v)&&!(v==='perfil'&&p))v=vs[0]?.[0]||null;S.view=v;
   $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);renderSide(vs,v);
   const app=$('#app');
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
@@ -188,7 +248,7 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   if(S.abrirAvisosAoCarregar){S.abrirAvisosAoCarregar=false;if(p==='dono')setTimeout(abrirAvisos,0)}
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
   S.nfRendered=false;
-  app.innerHTML=({painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
+  app.innerHTML=({perfil:vPerfil,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
   if(v==='nova')S.nfRendered=true;
   
   renderModal()}
@@ -771,7 +831,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
    case'uso':{const u=S.uso;if(!u)return 'espaço usado e registro de alterações e acessos';const L=limites();const pc=Math.round(u.banco/L.banco*100);return `banco ${pc}% usado · ${u.qtd_auditoria} evento(s) de auditoria`}
   }return ''}
-function cfgNotifSec(){return `<div class="card"><p>Os donos recebem às 7h30 (segunda a sábado) o resumo do dia e, às segundas, o resumo da semana. Cada aparelho é ativado uma vez.</p><div class="row"><button class="btn p" data-act="abrirNotif">Ativar ou testar neste aparelho</button><button class="btn" data-act="abrirAvisos">Ver os últimos avisos</button></div></div>`}
+function cfgNotifSec(){if(S.ntAtivo===undefined)setTimeout(estadoPush,0);return `<div class="card">${htmlNotif(true)}</div>`}
 function cardsUnidades(){const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const h=fromYmd(hoje()).getDay();
   return `<p class="cfg-cap">Unidades</p><p class="note" style="margin:-4px 0 10px">As lojas e a central de produção. Clique numa unidade para abrir o cadastro.</p><div class="cfg-cards">${u.map(x=>{const ab=x.horario?.[h];const ativa=x.ativa!==false;
    return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="${estChip(x.cor)}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de produção':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
@@ -961,7 +1021,9 @@ document.addEventListener('click',async e=>{
    case'ativarPush':ativarPush();break;
    case'desativarPush':desativarPush();break;
    case'testePush':testePush();break;
-   case'verAviso':S.avisoSel=+a.dataset.id;renderModal();break;
+   case'verAviso':S.avisoSel=+a.dataset.id;renderAll();break;
+   case'recarregarAvisos':S.avisosLista=null;renderAll();break;
+   case'pfTirarFoto':salvarFoto('');break;
    case'abrirAvisos':abrirAvisos();break;
    case'tema':{const t=a.dataset.t;document.documentElement.dataset.theme=t;try{localStorage.setItem('atelie-tema',t)}catch(e){}renderAll();renderModal();break}
    case'verSenha':{const inp=$('#'+a.dataset.id);if(inp){const v=inp.type==='password';inp.type=v?'text':'password';a.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');a.classList.toggle('on',v)}break}
@@ -1027,7 +1089,7 @@ async function buscarUsu(q){if(!S.user)return;const r=await S.user.search(q);con
   if(!r.length&&q)el.innerHTML='<span class="note">Ninguém encontrado. A pessoa precisa estar na organização ou ter sido convidada para este sistema.</span>'}
 document.addEventListener('focusin',e=>{if(e.target.id==='usuBusca')buscarUsu(e.target.value||'')});
 document.addEventListener('keydown',e=>{if(e.target.id==='busca'&&e.key==='Enter'){buscar(e.target.value);return}if(e.key==='Escape'&&S.modal)fecharModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
-window.addEventListener('hashchange',()=>{if(location.hash==='#avisos'){history.replaceState(null,'','#painel');if(papel()==='dono')abrirAvisos();renderAll();return}if(S.view==='nova')S.nfRendered=false;renderAll();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{S.pfMsg='';S.snMsg='';if(S.view==='nova')S.nfRendered=false;renderAll();window.scrollTo(0,0)});
 
 /* ============ ajuda (?) ============ */
 function mostrarTip(b){const t=$('#tip');t.textContent=b.dataset.help;t.hidden=false;const r=b.getBoundingClientRect();const w=t.offsetWidth,hh=t.offsetHeight;
@@ -1069,7 +1131,7 @@ async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').
     else if(act==='novaSenha'){if($('#lgSenha').value!==$('#lgSenha2').value)throw {message:'As duas senhas não são iguais.'};const {error}=await sb.auth.updateUser({password:$('#lgSenha').value});if(error)throw error;S.recuperar=false;S.convite=false;S.lgMsg='';toast('Senha salva.');history.replaceState(null,'',location.pathname);location.reload();return}
   }catch(e){S.lgErro=true;S.lgMsg=msgErro(e)}renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();const m=e.target.dataset.m;login({entrar:'entrar',criar:'criarConta',esqueci:'esqueci',nova:'novaSenha'}[m])}});
-document.addEventListener('click',e=>{if(e.target.closest?.('#btNotif')){S.modal={t:'notif'};S.ntMsg='';renderModal();estadoPush();return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
+document.addEventListener('click',e=>{if(e.target.closest?.('#btNotif')){location.hash='#avisos';return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
 function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snMsg?`<p class="${S.snErro?'err':'warn'}">${esc(S.snMsg)}</p>`:'';
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
@@ -1084,12 +1146,12 @@ async function trocarSenha(){const sb=window.SB;S.snErro=false;
     if(nova===atual)throw {message:'A nova senha precisa ser diferente da atual.'};
     const r=await sb.auth.signInWithPassword({email:em,password:atual});if(r.error)throw {message:'Senha atual incorreta.'};
     const {error}=await sb.auth.updateUser({password:nova});if(error)throw error;
-    try{await sb.rpc('senha_trocada')}catch(e){}if(S.usu?.[S.uid])S.usu[S.uid].precisa_trocar=false;S.modal=null;renderModal();toast('Senha alterada.');return}
-  catch(e){S.snErro=true;S.snMsg=/incorreta|iguais|diferente/.test(e.message||'')?e.message:msgErro(e)}renderModal()}
+    try{await sb.rpc('senha_trocada')}catch(e){}if(S.usu?.[S.uid])S.usu[S.uid].precisa_trocar=false;const naTela=!S.modal;S.modal=null;renderModal();toast('Senha alterada.');if(naTela){S.snErro=false;S.snMsg='Senha alterada.';renderAll()}return}
+  catch(e){S.snErro=true;S.snMsg=/incorreta|iguais|diferente/.test(e.message||'')?e.message:msgErro(e)}if(S.modal)renderModal();else renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='snForm'){e.preventDefault();trocarSenha()}});
 function hidratar(){document.querySelectorAll('[data-blob]:not([data-h]),[data-blobhref]:not([data-h])').forEach(async el=>{el.dataset.h='1';const p=el.dataset.blob||el.dataset.blobhref;const u=await window.AtelieDB.urlArquivo(p);if(!u)return;if(el.dataset.blob)el.src=u;else el.href=u})}
 new MutationObserver(hidratar).observe(document.body,{childList:true,subtree:true});
-function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;regSW();if(location.hash==='#avisos'){history.replaceState(null,'','#painel');S.abrirAvisosAoCarregar=true}const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
+function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.email=ses.user.email;regSW();const A=window.AtelieDB;S.db=A.db;S.user=A.user(S.uid);S.dl=A.downloads;S.assets=A.assets;const db=S.db;
   subDoc('cfg/geral','cfg');subCol('unidades','unid');subCol('servicos','serv');subCol('usuarios','usu');subCol('marcas','marcas');
   subCol('os','os',db.collection('os').orderBy('entrada','desc').limit(3000));
   subCol('desp','desp',db.collection('desp').orderBy('data','desc').limit(3000));
