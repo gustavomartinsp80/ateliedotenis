@@ -49,7 +49,7 @@ function readyIso(it,u){const alvo=u?.local?'pronto':'devolvido';const x=(it.his
 function avisado(o,it,u){const r=readyIso(it,u);if(!r)return false;return (o.envios||[]).some(e=>e.tipo==='pronto'&&e.em>=r)}
 const TIPOS=['Tênis','Sapato','Bota','Sandália','Chinelo','Bolsa','Roupa','Outro'];
 const CATS_DESP=['Aluguel e condomínio','Pessoal','Produtos e insumos','Energia e água','Internet e telefone','Marketing','Manutenção e equipamentos','Logística (motoboy)','Impostos','Contador','Tarifas bancárias','Outros'];
-const PAPEIS={dono:'Dono/sócio',atendente:'Atendente do box',central:'Operação central',contador:'Contador'};
+const PAPEIS={dono:'Administrador',atendente:'Atendente do box',central:'Operação central',contador:'Contador'};
 
 /* ============ regras de negócio ============ */
 function isUtil(d,u){const w=d.getDay();if(u?.horario){if(!u.horario[w]?.aberto)return false}else{if(w===0&&!u?.domingo)return false;if(w===6&&u?.sabado===false)return false}if((u?.feriados||[]).includes(ymd(d)))return false;return true}
