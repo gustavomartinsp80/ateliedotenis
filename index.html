@@ -130,6 +130,12 @@ details.cat{margin:6px 0}details.cat summary{cursor:pointer;font:700 15px "Robot
 .q:hover,.q:focus-visible{opacity:1}
 #tip{position:fixed;z-index:70;max-width:min(300px,86vw);background:var(--n);color:#fff;font:400 13px/1.45 Roboto,sans-serif;padding:9px 11px;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.28);pointer-events:none}
 #tip[hidden]{display:none}
+#sugMarca{position:fixed;z-index:80;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.22);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px}
+#sugMarca[hidden]{display:none}
+#sugMarca .sg{padding:11px 12px;border-radius:7px;cursor:pointer;font-size:15px}
+#sugMarca .sg:hover,#sugMarca .sg.on{background:var(--hl)}
+#sugMarca .sg.novo{font-weight:700;color:var(--ink);border-top:1px solid var(--line)}
+#sugMarca .sg.vazio{color:var(--mut);cursor:default}
 </style>
 <main id="app"><p class="empty">Carregando o sistema…</p></main>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>

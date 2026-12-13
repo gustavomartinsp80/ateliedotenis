@@ -243,7 +243,6 @@ function vNova(){
    <label>WhatsApp do cliente (com DDD)<input data-nf="tel" inputmode="tel" value="${esc(n.tel)}" placeholder="85 9 0000-0000"></label>
    <label>Nome do cliente<input data-nf="nome" value="${esc(n.nome)}" autocomplete="off"></label>
   </div><p class="note" id="cliHint"></p></div>
-  <datalist id="dlMarcas">${listaMarcas().map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
   <div id="itens">${n.itens.map((it,i)=>htmlItemNova(it,i)).join('')}</div>
   <p class="row"><button class="btn p" data-act="addItem">+ Adicionar outro tênis / par</button><span class="note" id="resumoItens">${resumoItens()}</span></p>
   <div class="card"><div class="grid">
@@ -270,7 +269,7 @@ function htmlItemNova(it,i){
    <label>Item<select data-it="tipo" data-i="${i}">${TIPOS.map(t=>`<option${it.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
-   <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" list="dlMarcas" autocomplete="off" placeholder="digite ou escolha"></label>
+   <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" autocomplete="off" autocapitalize="words" placeholder="toque para escolher" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
    <label>Lacre / etiqueta nº<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" placeholder="gerado ao salvar"></label>
   </div>
   <p class="note" style="margin:8px 0 0">Serviços deste par: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${s.sla||0}d</button>`}).join('')}</details>`).join('')}</div>
@@ -282,6 +281,30 @@ function ajustaAbas(){const t=$('#tabsIn');if(!t)return;const on=t.querySelector
 function checaSenha(){const p=S.usu?.[S.uid];if(p?.precisa_trocar&&!(S.modal?.t==='senha')){S.modal={t:'senha',forcar:true};S.snMsg='';renderModal()}}
 function marcaAbas(){const t=$('#tabsIn');if(t)t.classList.toggle('mais',t.scrollLeft+t.clientWidth<t.scrollWidth-4)}
 document.addEventListener('scroll',e=>{if(e.target.id==='tabsIn')marcaAbas()},true);addEventListener('resize',marcaAbas);
+/* lista de marcas: sugestões próprias (funciona igual no iPhone, Android, Safari e Chrome) */
+const semAc=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let sugAlvo=null,sugIdx=-1;
+function sugBox(){let b=document.getElementById('sugMarca');if(!b){b=document.createElement('div');b.id='sugMarca';b.setAttribute('role','listbox');b.hidden=true;document.body.appendChild(b)}return b}
+function mostrarSug(inp){sugAlvo=inp;const q=semAc(inp.value.trim());const todas=listaMarcas();
+  let l=q?[...todas.filter(m=>semAc(m).startsWith(q)),...todas.filter(m=>!semAc(m).startsWith(q)&&semAc(m).includes(q))]:todas;
+  const exata=todas.some(m=>semAc(m)===q);const b=sugBox();sugIdx=-1;
+  b.innerHTML=(l.length?l.slice(0,q?12:200).map((m,i)=>`<div class="sg" role="option" data-v="${esc(m)}" data-k="${i}">${esc(m)}</div>`).join(''):'')+
+    (q&&!exata?`<div class="sg novo" role="option" data-v="${esc(inp.value.trim())}">+ Usar nova marca "${esc(inp.value.trim())}"</div>`:'')+
+    (!l.length&&!q?'<div class="sg vazio">Carregando marcas…</div>':'');
+  const r=inp.getBoundingClientRect();b.style.left=r.left+'px';b.style.width=r.width+'px';
+  const vh=(window.visualViewport?.height||innerHeight)+(window.visualViewport?.offsetTop||0);const abaixo=vh-r.bottom;if(abaixo<220&&r.top>abaixo){b.style.top='';b.style.bottom=(innerHeight-r.top+4)+'px';b.style.maxHeight=Math.min(300,r.top-12)+'px'}else{b.style.bottom='';b.style.top=(r.bottom+4)+'px';b.style.maxHeight=Math.min(300,abaixo-12)+'px'}
+  b.hidden=!b.children.length;inp.setAttribute('aria-expanded',String(!b.hidden))}
+function esconderSug(){const b=document.getElementById('sugMarca');if(b)b.hidden=true;if(sugAlvo)sugAlvo.setAttribute('aria-expanded','false');sugAlvo=null}
+function escolherSug(v){const inp=sugAlvo;if(!inp)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));esconderSug();
+  const prox=inp.closest('.item')?.querySelector('[data-it="lacre"]');if(prox&&matchMedia('(pointer:fine)').matches)prox.focus()}
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-it="marca"]'))mostrarSug(e.target)});
+document.addEventListener('input',e=>{if(e.target.matches('[data-it="marca"]'))mostrarSug(e.target)});
+document.addEventListener('focusout',e=>{if(e.target.matches('[data-it="marca"]'))setTimeout(()=>{if(document.activeElement!==sugAlvo)esconderSug()},150)});
+document.addEventListener('pointerdown',e=>{const o=e.target.closest('#sugMarca .sg[data-v]');if(o){e.preventDefault();escolherSug(o.dataset.v)}else if(sugAlvo&&!e.target.closest('#sugMarca')&&e.target!==sugAlvo)esconderSug()},true);
+document.addEventListener('keydown',e=>{if(!sugAlvo||e.target!==sugAlvo)return;const ops=[...document.querySelectorAll('#sugMarca .sg[data-v]')];if(!ops.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugIdx=(sugIdx+(e.key==='ArrowDown'?1:-1)+ops.length)%ops.length;ops.forEach((o,i)=>o.classList.toggle('on',i===sugIdx));ops[sugIdx].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&sugIdx>=0){e.preventDefault();escolherSug(ops[sugIdx].dataset.v)}else if(e.key==='Escape'){esconderSug();e.stopPropagation()}},true);
+addEventListener('scroll',e=>{if(sugAlvo&&!e.target.closest?.('#sugMarca'))mostrarSug(sugAlvo)},true);window.visualViewport?.addEventListener('resize',()=>{if(sugAlvo)mostrarSug(sugAlvo)});
 function refreshNova(){const app=$('#app');if(S.view!=='nova')return;app.innerHTML=vNova();S.nfRendered=true}
 const resumoItens=()=>{const n=S.nf;const q=n.itens.reduce((a,it)=>a+it.servicos.length,0);return `${n.itens.length} ${n.itens.length>1?'pares':'par'} nesta OS · ${q} ${q===1?'serviço':'serviços'}`};
 function refreshTot(){const el=$('#totNova');if(el)el.innerHTML=htmlTotNova();const r=$('#resumoItens');if(r)r.textContent=resumoItens()}
