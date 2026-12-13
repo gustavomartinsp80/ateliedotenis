@@ -47,7 +47,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612131900"></script>
+<script src="tabela.js?v=202612131930"></script>
 </head>
 <body>
 <style>
@@ -386,7 +386,7 @@ nav.tabs a{color:var(--mut)}nav.tabs a.on{color:var(--ink);border-bottom-color:v
 .cfg-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--ytint);color:var(--ytx);flex:none}.cfg-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cfg-ch{font-size:0;width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
 .kgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr))}
-.kpi{display:flex;flex-direction:column;justify-content:space-between}
+.kpi{display:flex;flex-direction:column;justify-content:flex-start}.kpi>span:first-child{min-height:2.4em}
 .sd-g{padding:10px 12px 4px}.sd-i{padding:8px 12px;margin:1px 0}.sd-top{padding:14px 14px 6px}.sd-top img{height:46px}
 @media(max-height:820px) and (min-width:701px){.sd-g{padding:8px 12px 2px}.sd-i{padding:7px 12px}}
 @media(max-width:700px){main .kgrid .kpi:last-child:nth-child(3n+1){grid-column:1/-1}main .kgrid .kpi:last-child:nth-child(3n+1) b{margin-top:0}}
@@ -427,10 +427,10 @@ label:has(>.lg-pw){font-size:11.5px;font-weight:800;letter-spacing:.06em;text-tr
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612131900"></script>
+<script src="config.js?v=202612131930"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612131900"></script>
+<script src="supa.js?v=202612131930"></script>
 
-<script src="app.js?v=202612131900"></script>
+<script src="app.js?v=202612131930"></script>
 </body>
 </html>
