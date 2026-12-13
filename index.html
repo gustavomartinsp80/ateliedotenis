@@ -50,6 +50,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 .top .sp{flex:1}
 .top #busca{width:260px;background:#fff;color:var(--n);border-color:var(--n)}@media(max-width:700px){.top #busca{width:100%;order:9}}
 .top select{background:#fff;color:var(--n);border-color:var(--n);width:auto;min-width:180px;font-weight:700}
+.top .btn.tb{background:#fff;color:#13213f;border-color:#13213f}.top .btn.tb:hover{background:#13213f;color:#f7c531}
+.top .who{background:#13213f;color:#f7c531}
 .who{font-size:14px;font-weight:700;background:var(--n);color:var(--y);padding:6px 12px;border-radius:99px;font-family:"Roboto Condensed",sans-serif}
 nav.tabs{background:var(--n)}
 nav.tabs .in{max-width:1240px;margin:0 auto;padding:0 8px;display:flex;gap:2px;overflow-x:auto}
@@ -62,7 +64,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .kpi b{display:block;font:800 40px/1 "Roboto Condensed",sans-serif;margin-top:4px}
-.kpi.red{background:var(--red);color:#fff;border-color:var(--red)}.kpi.y{background:var(--y);color:var(--n);border-color:var(--y)}.kpi.n{background:light-dark(var(--n),#24345e);color:var(--y);border-color:light-dark(var(--n),#3a4b78)}
+.kpi.red{background:var(--red);color:light-dark(#fff,#2a0e06);border-color:var(--red)}.kpi.y{background:var(--y);color:var(--n);border-color:var(--y)}.kpi.n{background:light-dark(var(--n),#24345e);color:var(--y);border-color:light-dark(var(--n),#3a4b78)}
 .kpi span{font-size:14px;font-weight:500}
 .chip{display:inline-block;font:700 13px "Roboto Condensed",sans-serif;padding:2px 9px;border-radius:99px;background:var(--hl);border:1px solid var(--line);white-space:nowrap}
 .c-recebido{background:#e8ecf6;color:#13213f;border-color:#c9d2e8}.c-enviado{background:#e4f0ff;color:#0b4fa8;border-color:#b9d5fb}.c-servico{background:#fff1c7;color:#7a5600;border-color:#f4d77a}.c-pronto{background:#dcf5e6;color:#145c37;border-color:#a8e0bf}.c-devolvido{background:#c8f0d8;color:#0e4d2c;border-color:#8fd8ae}.c-entregue{background:#eceae4;color:#55524a;border-color:#d8d4c8}.c-cancelada{background:#fde3dc;color:#9b2c16;border-color:#f5b6a6}
@@ -78,8 +80,8 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
   <input id="busca" type="search" placeholder="Buscar lacre, OS ou cliente" autocomplete="off" aria-label="Buscar lacre, OS ou cliente">
   <select id="unitSel" aria-label="Unidade"></select>
   <span class="who" id="who">…</span>
-  <button class="btn s" id="minhaConta" hidden style="background:#fff" title="Trocar minha senha">Minha senha</button>
-  <button class="btn s" id="sair" hidden style="background:#fff">Sair</button>
+  <button class="btn s tb" id="minhaConta" hidden title="Trocar minha senha">Minha senha</button>
+  <button class="btn s tb" id="sair" hidden>Sair</button>
 </div></header>
 <nav class="tabs" id="tabs"><div class="in" id="tabsIn"></div></nav>
 
