@@ -125,6 +125,25 @@ body.tela-login{background:radial-gradient(1200px 700px at 15% 20%,light-dark(#f
 .lg-tema button svg{width:16px;height:16px}
 .lg-tema button.on{background:light-dark(#fff8e0,#2b2a17);color:light-dark(#9a6d00,#f7c531);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 @media(max-width:480px){.lg-card{padding:28px 22px 22px;border-radius:16px}.lg-logo{height:72px}}
+
+/* ===== Configurações no padrão da plataforma da imobiliária ===== */
+.cfg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.cfg-busca{display:flex;gap:8px;align-items:center;margin-bottom:18px}.cfg-busca input{flex:1;border-radius:12px}
+.cfg-cap{font:800 13px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:6px 0 6px}
+.cfg-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:22px}
+.cfg-ucard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;color:var(--ink);box-shadow:0 1px 3px rgba(19,33,63,.05);transition:box-shadow .15s,border-color .15s}
+.cfg-ucard:hover{border-color:var(--y);box-shadow:0 6px 18px rgba(19,33,63,.10)}
+.cfg-ucard b{font-size:16px;margin-top:6px}.cfg-ucard.ina{opacity:.6}
+.cfg-st{font-size:13px;font-weight:700;margin-top:4px}.cfg-st.ok{color:var(--grn)}.cfg-st.mut{color:var(--mut)}
+.cfg-sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(19,33,63,.05);overflow:hidden}
+.cfg-sec.on{box-shadow:0 6px 18px rgba(19,33,63,.08)}
+.cfg-h{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;background:none;border:0;text-align:start;cursor:pointer;color:var(--ink);font:inherit}
+.cfg-sec.on .cfg-h{background:light-dark(#f6f7fb,#1b2747);border-bottom:1px solid var(--line)}
+.cfg-ic{font-size:24px;line-height:1;width:30px;text-align:center}
+.cfg-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.cfg-tx b{font-size:17px}.cfg-tx span{font-size:13px;color:var(--mut)}
+.cfg-ch{color:var(--mut);font-size:13px;transition:transform .15s}.cfg-sec.on .cfg-ch{transform:rotate(90deg)}
+.cfg-body{padding:14px 16px 4px}.cfg-body>.card{box-shadow:none}
+@media(max-width:700px){.cfg-cards{grid-template-columns:repeat(2,1fr);gap:8px}.cfg-ucard{padding:10px 12px}.cfg-ucard b{font-size:15px}.cfg-busca{flex-wrap:wrap}.cfg-busca input{flex-basis:100%}.cfg-h{padding:14px}.cfg-body{padding:12px 10px 2px}}
 /* ===== usabilidade: celular e desktop ===== */
 .btn{transition:transform .06s ease,background-color .12s}.btn:active{transform:scale(.97)}
 .click{transition:background-color .12s}

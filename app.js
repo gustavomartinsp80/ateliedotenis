@@ -726,9 +726,40 @@ async function importarNFs(files){
   S.nfLendo=false;renderAll();const ok=lista.filter(x=>x.ok).length;toast(`${ok} nota(s) marcada(s) automaticamente.`)}
 
 /* ============ CONFIGURAÇÕES ============ */
-function vConfig(){const t=S.cfgTab;
-  const tabs=[['servicos','Serviços, preços e prazos'],['marcas','Marcas'],['unidades','Unidades e calendário'],['pagamentos','Formas de pagamento'],['mensagens','Mensagens do WhatsApp'],['usuarios','Usuários'],['geral','Dados gerais'],['uso','Espaço e auditoria']];
-  return `<h1>Configurações</h1><div class="subtabs">${tabs.map(([k,n])=>`<button class="btn s ${k===t?'p':''}" data-act="cfgTab" data-t="${k}">${n}</button>`).join('')}</div>`+({servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,uso:cfgUso}[t])()}
+const CFG_SEC=[
+ ['servicos','🧼','Serviços, preços e prazos','servico preco prazo categoria lavagem conserto pintura tingimento acessorio'],
+ ['marcas','🏷️','Marcas','marca tenis sapatenis'],
+ ['unidades','🏬','Unidades e calendário','loja box central horario feriado sigla etiqueta cor cnpj endereco'],
+ ['pagamentos','💳','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
+ ['mensagens','💬','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente'],
+ ['usuarios','👥','Usuários','usuario acesso funcao atendente dono contador central'],
+ ['geral','⚙️','Dados gerais','nome condicoes os termo garantia'],
+ ['notif','🔔','Notificações','push aviso 7h30 resumo semanal celular computador'],
+ ['uso','🗄️','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
+function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x.ativo!==false);
+  switch(k){
+   case'servicos':return `${at.length} serviço(s) ativo(s) em ${new Set(at.map(x=>x.cat)).size} categoria(s)`;
+   case'marcas':return `${Object.values(S.marcas||{}).filter(m=>m.ativo!==false).length} marca(s) cadastrada(s)`;
+   case'unidades':{const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));return `${u.filter(x=>x.ativa!==false).map(x=>x.nome).join(', ')||'nenhuma'} · horários, feriados e etiquetas`}
+   case'pagamentos':return `${taxas().length} forma(s) · taxas da maquininha`;
+   case'mensagens':return 'textos enviados na entrada e quando o par fica pronto';
+   case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} dono(s)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
+   case'geral':return 'nome do ateliê e condições impressas na OS';
+   case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
+   case'uso':{const u=S.uso;if(!u)return 'espaço usado e registro de alterações e acessos';const L=limites();const pc=Math.round(u.banco/L.banco*100);return `banco ${pc}% usado · ${u.qtd_auditoria} evento(s) de auditoria`}
+  }return ''}
+function cfgNotifSec(){return `<div class="card"><p>Os donos recebem às 7h30 (segunda a sábado) o resumo do dia e, às segundas, o resumo da semana. Cada aparelho é ativado uma vez.</p><div class="row"><button class="btn p" data-act="abrirNotif">Ativar ou testar neste aparelho</button><button class="btn" data-act="abrirAvisos">Ver os últimos avisos</button></div></div>`}
+function cardsUnidades(){const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const h=fromYmd(hoje()).getDay();
+  return `<p class="cfg-cap">Unidades</p><p class="note" style="margin:-4px 0 10px">As lojas e a central de produção. Clique numa unidade para abrir o cadastro.</p><div class="cfg-cards">${u.map(x=>{const ab=x.horario?.[h];const ativa=x.ativa!==false;
+   return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="background:${esc(x.cor||'#f7c531')}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de produção':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
+function vConfig(){const ab=S.cfgAbertos||(S.cfgAbertos=new Set());const q=semAc((S.cfgQ||'').trim());
+  const secs=CFG_SEC.filter(([k,,t,kw])=>!q||semAc(t+' '+kw+' '+resumoCfg(k).replace(/<[^>]+>/g,'')).includes(q));
+  const render={servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,notif:cfgNotifSec,uso:cfgUso};
+  return `<div class="cfg-top"><div><h1 style="margin:0">Configurações</h1><p class="note" style="margin:4px 0 0">Tudo organizado por assunto. Clique numa seção para abrir.</p></div></div>
+  <div class="cfg-busca"><input id="cfgQ" type="search" placeholder="Buscar nas configurações: preço, feriado, taxa, usuário, marca…" value="${esc(S.cfgQ||'')}" autocomplete="off"><button class="btn s" data-act="cfgTudo" data-v="1">Abrir tudo</button><button class="btn s" data-act="cfgTudo" data-v="0">Fechar tudo</button></div>
+  ${q?'':cardsUnidades()}
+  <div class="cfg-lista">${secs.map(([k,ic,t])=>{const o=ab.has(k)||(q&&secs.length===1);
+   return `<section class="cfg-sec ${o?'on':''}" data-sec="${k}"><button class="cfg-h" data-act="cfgSec" data-k="${k}" aria-expanded="${o}"><span class="cfg-ic" aria-hidden="true">${ic}</span><span class="cfg-tx"><b>${t}</b><span>${resumoCfg(k)}</span></span><span class="cfg-ch" aria-hidden="true">▶</span></button>${o?`<div class="cfg-body">${render[k]()}</div>`:''}</section>`}).join('')||'<p class="empty">Nada encontrado nas configurações.</p>'}</div>`}
 function cfgServ(){const l=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const cats=[...new Set(l.map(s=>s.cat))];
   const optCats=sel=>cats.map(c=>`<option${c===sel?' selected':''}>${esc(c)}</option>`).join('');
   return `<div class="card"><p class="note">Preço vigente pela data. Para mudar um preço, informe o novo valor e a data a partir da qual vale: as OS antigas mantêm o preço da época. Prazo em dias úteis, contado pelo calendário de cada unidade. Para trocar um serviço de categoria, mude a categoria na linha e salve.</p>
@@ -862,6 +893,8 @@ document.addEventListener('click',async e=>{
    case'csv':csv();break;
    case'nfOK':{const id=a.dataset.id;const num=(document.querySelector(`[data-nfnum="${CSS.escape(id)}"]`)?.value||'').trim();if(!num){toast('Informe o número da nota.');break}const o=S.os[id];await w('os/'+id,{nf:{...o.nf,status:'emitida',numero:num,em:new Date().toISOString(),por:S.uid}},'update');break}
    case'cfgTab':S.cfgTab=a.dataset.t;if(S.cfgTab==='uso'){carregarUso();carregarAud()}renderAll();break;
+   case'cfgSec':{const k=a.dataset.k;const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(ab.has(k))ab.delete(k);else{ab.add(k);if(k==='uso'){carregarUso();carregarAud()}if(k==='notif')estadoPush()}renderAll();break}
+   case'cfgTudo':{const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(a.dataset.v==='1'){CFG_SEC.forEach(([k])=>ab.add(k));carregarUso();carregarAud()}else ab.clear();renderAll();break}
    case'atualizarUso':carregarUso();break;
    case'salvarLim':{const b=parseInt($('#limB').value)||500,c2=parseInt($('#limA').value)||1000;if(await w('cfg/geral',{...(S.cfg||{}),limiteBancoMB:b,limiteArquivosMB:c2}))toast('Limites salvos.');break}
    case'limparFotos':S.limpDias=parseInt($('#limpDias')?.value)||90;if(a.dataset.ok){limparFotos()}else{S.limpConf=true;renderAll()}break;
@@ -936,6 +969,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(d.hr!==undefined){const x=S.unidForm.horario[+d.w];if(d.hr==='aberto'){x.aberto=t.checked;renderModal()}else x[d.hr]=val}
   else if(d.ns==='catSel'){const b=$('#nsNovaBox');if(b)b.style.display=val==='__nova'?'':'none'}
   else if(d.uf!==undefined){S.unidForm[d.uf]=['local','ativa','enviarPadrao'].includes(d.uf)?val==='1':val}
+  else if(t.id==='cfgQ'){S.cfgQ=val;clearTimeout(S.cq);S.cq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cfgQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
 document.addEventListener('change',async e=>{const t=e.target;
