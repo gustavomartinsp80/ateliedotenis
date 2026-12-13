@@ -173,7 +173,8 @@ async function chavesVapid() {
   let pub = await segredo('vapid_publica'), priv = await segredo('vapid_privada');
   if (!pub || !priv) {
     const k = webpush.generateVAPIDKeys(); pub = k.publicKey; priv = k.privateKey;
-    await db.from('app_segredos').upsert([{ chave: 'vapid_publica', valor: pub }, { chave: 'vapid_privada', valor: priv }], { onConflict: 'chave', ignoreDuplicates: true });
+    const { error } = await db.from('app_segredos').upsert([{ chave: 'vapid_publica', valor: pub }, { chave: 'vapid_privada', valor: priv }], { onConflict: 'chave', ignoreDuplicates: true });
+    if (error) throw new Error('Não foi possível guardar as chaves de notificação: ' + error.message);
     pub = await segredo('vapid_publica'); priv = await segredo('vapid_privada');
   }
   webpush.setVapidDetails('mailto:contato@ateliedotenis.com.br', pub!, priv!);
@@ -232,6 +233,7 @@ Deno.serve(async req => {
   try {
     if (req.method === 'GET') {
       if (url.searchParams.has('vapid')) return json({ chave: await chavesVapid() });
+      if (url.searchParams.has('diag')) { const { error } = await db.from('app_segredos').select('chave').limit(1); return json({ env: Object.keys(Deno.env.toObject()).filter(k => /SUPABASE|KEY/.test(k)), chaveTam: chaveServidor().length, chaveTipo: chaveServidor().slice(0, 8).replace(/[A-Za-z0-9]{4}$/, '…'), leituraSegredos: error ? error.message : 'ok' }); }
       if (!token || url.searchParams.get('token') !== token) return json({ erro: 'não autorizado' }, 401);
       const { data } = await db.from('avisos').select('tipo,data,titulo,curto,html,criado').order('criado', { ascending: false }).limit(2);
       const { data: donos } = await db.from('perfis').select('nome,email').eq('papel', 'dono');
