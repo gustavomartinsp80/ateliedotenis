@@ -367,7 +367,7 @@ function vNova(){
   </div><p class="note" id="cliHint"></p></div>
   <datalist id="dlMarcas">${listaMarcas().map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
   <div id="itens">${n.itens.map((it,i)=>htmlItemNova(it,i)).join('')}</div>
-  <p class="row"><button class="btn p" data-act="addItem">+ Adicionar outro tênis / par</button><span class="note">${n.itens.length} ${n.itens.length>1?'pares':'par'} nesta OS · ${n.itens.reduce((a,it)=>a+it.servicos.length,0)} serviço(s)</span></p>
+  <p class="row"><button class="btn p" data-act="addItem">+ Adicionar outro tênis / par</button><span class="note" id="resumoItens">${resumoItens()}</span></p>
   <div class="card"><div class="grid">
    <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-nf="palmilha" style="width:22px;min-height:22px"${n.palmilha?' checked':''}> Deixou palmilha</label>
    <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-nf="cadarco" style="width:22px;min-height:22px"${n.cadarco?' checked':''}> Deixou cadarço</label>
@@ -401,7 +401,8 @@ function htmlItemNova(it,i){
   ${S.assets?`<label>Fotos do par<input type="file" accept="image/*" capture="environment" multiple data-foto="${i}"></label>`:''}</div>
   <div class="photos">${it.fotos.map(f=>`<img data-blob="${esc(f)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Foto do par ${i+1}">`).join('')}${it.subindo?`<span class="note">Enviando foto…</span>`:''}</div></div>`}
 function refreshNova(){const app=$('#app');if(S.view!=='nova')return;app.innerHTML=vNova();S.nfRendered=true}
-function refreshTot(){const el=$('#totNova');if(el)el.innerHTML=htmlTotNova()}
+const resumoItens=()=>{const n=S.nf;const q=n.itens.reduce((a,it)=>a+it.servicos.length,0);return `${n.itens.length} ${n.itens.length>1?'pares':'par'} nesta OS · ${q} ${q===1?'serviço':'serviços'}`};
+function refreshTot(){const el=$('#totNova');if(el)el.innerHTML=htmlTotNova();const r=$('#resumoItens');if(r)r.textContent=resumoItens()}
 async function comprimir(file){
   const img=await createImageBitmap(file);const k=Math.min(1,1024/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
