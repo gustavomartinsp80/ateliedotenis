@@ -166,6 +166,7 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);
   const app=$('#app');
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
+  document.body.classList.toggle('tela-login',!!(S.login||S.recuperar));
   if(S.login||S.recuperar){app.innerHTML=vLogin();return}
   if(!S.db){app.innerHTML='<p class="empty">Carregando…</p>';return}
   if(false){app.innerHTML=`<div class="card"><h2>Banco de dados indisponível</h2><p>Abra este sistema logado no Claude. Se já estiver logado, recarregue a página.</p></div>`;return}
@@ -906,6 +907,8 @@ document.addEventListener('click',async e=>{
    case'testePush':testePush();break;
    case'verAviso':S.avisoSel=+a.dataset.id;renderModal();break;
    case'abrirAvisos':abrirAvisos();break;
+   case'tema':{const t=a.dataset.t;document.documentElement.dataset.theme=t;try{localStorage.setItem('atelie-tema',t)}catch(e){}renderAll();renderModal();break}
+   case'verSenha':{const inp=$('#'+a.dataset.id);if(inp){const v=inp.type==='password';inp.type=v?'text':'password';a.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');a.classList.toggle('on',v)}break}
    case'abrirMais':S.modal={t:'mais'};renderModal();break;
    case'fecharMais':S.modal=null;renderModal();break;
    case'audAcessos':S.audQ=S.audQ==='acesso/'?'':'acesso/';S.audLista=null;renderAll();carregarAud();break;
@@ -977,16 +980,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('.q');if(b){e.sto
 addEventListener('scroll',esconderTip,true);
 
 /* ============ login ============ */
-function vLogin(){const m=S.recuperar?'nova':(S.lgModo||'entrar');const msg=S.lgMsg?`<p class="${S.lgErro?'err':'warn'}">${esc(S.lgMsg)}</p>`:'';
+function vLogin(){const m=S.recuperar?'nova':(S.lgModo||'entrar');const msg=S.lgMsg?`<p class="${S.lgErro?'err':'warn'}" style="margin:0 0 14px">${esc(S.lgMsg)}</p>`:'';
   const tit={entrar:'Entrar',criar:'Criar acesso',esqueci:'Recuperar senha',nova:S.convite?'Crie sua senha':'Definir nova senha'}[m];
-  return `<div class="card" style="max-width:420px;margin:30px auto"><h1>${tit}</h1>${m==='nova'&&S.convite?'<p class="note">Bem-vindo ao sistema do Ateliê do Tênis. Escolha uma senha com pelo menos 8 caracteres, com letras e números, para entrar daqui em diante.</p>':''}${msg}<form id="lgForm" data-m="${m}">
-   ${m==='criar'?'<label>Seu nome<input id="lgNome" autocomplete="name" required></label>':''}
-   ${m!=='nova'?'<label style="margin-top:8px">E-mail<input id="lgEmail" type="email" autocomplete="email" required></label>':''}
-   ${m!=='esqueci'?`<label style="margin-top:8px">${m==='nova'?'Nova senha':'Senha'}<input id="lgSenha" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}" minlength="8" required></label>`:''}
-   ${m==='nova'?'<label style="margin-top:8px">Repita a nova senha<input id="lgSenha2" type="password" autocomplete="new-password" minlength="8" required></label>':''}
-   <p><button class="btn p" style="width:100%" type="submit">${tit}</button></p></form>
-   ${m==='nova'?'':`<div class="row" style="justify-content:space-between">${m!=='entrar'?'<button class="btn s" data-act="lgModo" data-m="entrar">Voltar para entrar</button>':'<span class="note">Acesso liberado pelo responsável.</span>'}${m!=='esqueci'?'<button class="btn s" data-act="lgModo" data-m="esqueci">Esqueci a senha</button>':''}</div>`}
-   ${m==='criar'?'<p class="note">Depois de criar, confirme pelo link enviado ao seu e-mail. O responsável libera a sua função no sistema.</p>':''}</div>`}
+  const olho=id=>`<button type="button" class="lg-olho" data-act="verSenha" data-id="${id}" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
+  const campoSenha=(id,rot,ac)=>`<label class="lg-l">${rot}<span class="lg-pw"><input id="${id}" type="password" autocomplete="${ac}" minlength="8" required placeholder="••••••••">${olho(id)}</span></label>`;
+  return `<div class="lg-wrap"><div class="lg-card">
+   <img class="lg-logo" src="logo.jpg" alt="Ateliê do Tênis">
+   ${m!=='entrar'?`<h2 class="lg-tit">${tit}</h2>`:''}
+   ${m==='nova'&&S.convite?'<p class="note" style="margin:0 0 14px">Bem-vindo ao sistema do Ateliê do Tênis. Escolha uma senha com pelo menos 8 caracteres, com letras e números.</p>':''}
+   ${m==='esqueci'?'<p class="note" style="margin:0 0 14px">Informe seu e-mail. Enviaremos um link para criar uma nova senha.</p>':''}
+   ${msg}<form id="lgForm" data-m="${m}">
+   ${m==='criar'?'<label class="lg-l">Seu nome<input id="lgNome" autocomplete="name" required></label>':''}
+   ${m!=='nova'?'<label class="lg-l">E-mail<input id="lgEmail" type="email" autocomplete="email" inputmode="email" required placeholder="seu@email.com"></label>':''}
+   ${m!=='esqueci'?campoSenha('lgSenha',m==='nova'?'Nova senha':'Senha',m==='entrar'?'current-password':'new-password'):''}
+   ${m==='nova'?campoSenha('lgSenha2','Repita a nova senha','new-password'):''}
+   <button class="lg-btn" type="submit">${m==='esqueci'?'Enviar link':tit}</button></form>
+   ${m==='nova'?'':m==='entrar'?'<button class="lg-link" data-act="lgModo" data-m="esqueci">Esqueci minha senha</button>':'<button class="lg-link" data-act="lgModo" data-m="entrar">Voltar para entrar</button>'}
+  </div>${seletorTema()}</div>`}
+function temaAtual(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function seletorTema(){const t=temaAtual();return `<div class="lg-tema" role="group" aria-label="Tema"><button type="button" data-act="tema" data-t="dark" class="${t==='dark'?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Escuro</button><button type="button" data-act="tema" data-t="light" class="${t==='light'?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Claro</button></div>`}
 const msgErro=e=>{const m=e?.message||'';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/different from the old|should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos antes de entrar.';if(/already registered/i.test(m))return 'Este e-mail já tem acesso. Use "Esqueci a senha" se precisar.';if(/at least|Password should/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres, com letras e números.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos.';return 'Não foi possível concluir: '+m};
 async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').trim();const volta=location.origin+location.pathname;S.lgErro=false;
   try{

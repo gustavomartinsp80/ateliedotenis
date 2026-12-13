@@ -100,6 +100,31 @@ table input:not([type=checkbox]),table select{min-width:0}
 table td{vertical-align:middle}
 table td .btn.s{min-height:44px}
 table td input[type=checkbox]{vertical-align:middle}
+
+/* ===== tela de entrada (padrão da plataforma da imobiliária, com a identidade do Ateliê) ===== */
+body.tela-login .top,body.tela-login nav.tabs,body.tela-login .bnav{display:none!important}
+body.tela-login main{max-width:none;padding:0}
+body.tela-login{background:radial-gradient(1200px 700px at 15% 20%,light-dark(#fdf1c9,#1d2a4d) 0%,transparent 60%),radial-gradient(900px 700px at 85% 85%,light-dark(#dfe5f3,#121c38) 0%,transparent 60%),light-dark(#f4f1ea,#0b1226);min-height:100vh}
+.lg-wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px 16px}
+.lg-card{width:100%;max-width:420px;background:var(--card);border-radius:20px;padding:36px 36px 28px;box-shadow:0 20px 50px rgba(19,33,63,.12),0 2px 6px rgba(19,33,63,.06);border:1px solid light-dark(transparent,#26335a)}
+.lg-logo{display:block;height:84px;width:auto;margin:0 auto 24px;border-radius:12px}
+.lg-tit{text-align:center;margin:0 0 14px;font-size:22px}
+.lg-l{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 16px}
+.lg-l input{margin-top:6px;height:50px!important;background:light-dark(#f3f4f8,#0f1830);border:1.5px solid light-dark(#dfe2ea,#2a3658);border-radius:12px;font-size:16px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink)}
+.lg-l input:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px light-dark(#fbe7a6,#4a4216)}
+.lg-pw{position:relative;display:block}.lg-pw input{padding-right:46px}
+.lg-olho{position:absolute;right:8px;top:calc(50% + 3px);transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--mut);cursor:pointer;border-radius:8px;display:grid;place-items:center}
+.lg-olho svg,.lg-tema svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg-olho.on{color:var(--ink)}
+.lg-btn{width:100%;height:52px;margin-top:8px;border:0;border-radius:12px;background:var(--y);color:#13213f;font:800 17px "Roboto Condensed",sans-serif;cursor:pointer;text-align:start;padding:0 18px;transition:filter .12s,transform .06s}
+.lg-btn:hover{filter:brightness(.96)}.lg-btn:active{transform:scale(.99)}
+.lg-link{display:block;margin:18px auto 0;background:none;border:0;color:light-dark(#9a6d00,#f7c531);font-weight:600;font-size:15px;cursor:pointer}
+.lg-link:hover{text-decoration:underline}
+.lg-tema{display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(19,33,63,.06)}
+.lg-tema button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:8px 12px;border-radius:9px;font:700 14px system-ui,sans-serif;color:var(--mut);cursor:pointer}
+.lg-tema button svg{width:16px;height:16px}
+.lg-tema button.on{background:light-dark(#fff8e0,#2b2a17);color:light-dark(#9a6d00,#f7c531);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+@media(max-width:480px){.lg-card{padding:28px 22px 22px;border-radius:16px}.lg-logo{height:72px}}
 /* ===== usabilidade: celular e desktop ===== */
 .btn{transition:transform .06s ease,background-color .12s}.btn:active{transform:scale(.97)}
 .click{transition:background-color .12s}
