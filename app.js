@@ -411,14 +411,14 @@ function htmlTotNova(){const n=S.nf;const t=totaisNova();const pg=parseBRL(n.pag
 function htmlItemNova(it,i){
   const n=S.nf;const cats={};servicosAtivos().forEach(s=>{(cats[s.cat]=cats[s.cat]||[]).push(s)});
   const sel=new Set(it.servicos.map(s=>s.sid));
-  return `<div class="item" data-i="${i}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Par ${i+1}${it.servicos.length?` · entrega ${br(prevItem(it,n.unidade))}`:''}</h3><div class="row">${it.servicos.length?`<button class="btn s" data-act="dupItem" data-i="${i}">Duplicar par</button>`:''}${n.itens.length>1?`<button class="btn s r" data-act="rmItem" data-i="${i}">Remover</button>`:''}</div></div>
+  return `<div class="item" data-i="${i}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Par ${i+1}${it.servicos.length?` · entrega ${br(prevItem(it,n.unidade))}`:''}${S.cfg?.lacreManual?'':` <span class="lacre-tag" title="Etiqueta gerada ao salvar: sigla da loja, número da OS e número do par. Não precisa digitar.">Etiqueta ${esc(siglaDe(S.unid[n.unidade])||'OS')}-<i>nº</i>-${i+1}</span>`}</h3><div class="row">${it.servicos.length?`<button class="btn s" data-act="dupItem" data-i="${i}">Duplicar par</button>`:''}${n.itens.length>1?`<button class="btn s r" data-act="rmItem" data-i="${i}">Remover</button>`:''}</div></div>
   ${temCentral()&&S.unid[n.unidade]?.tipo!=='central'?`<label class="chk ${it.central?'on':''}"><input type="checkbox" data-it="central" data-i="${i}"${it.central?' checked':''}> Enviar este par para a central${Q('Marque quando o serviço for feito na operação central. Desmarcado, o par é feito no próprio box. O padrão de cada loja fica no cadastro da unidade.')}</label>`:''}
   <div class="grid" style="margin-top:8px">
    <label>Item<select data-it="tipo" data-i="${i}">${TIPOS.map(t=>`<option${it.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
    <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" autocomplete="off" autocapitalize="words" placeholder="toque para escolher" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
-   <label>Lacre / etiqueta nº<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" placeholder="gerado ao salvar"></label>
+   ${S.cfg?.lacreManual?`<label>Lacre nº${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Não pode repetir o de outro par em aberto.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
   </div>
   <p class="note" style="margin:8px 0 0">Serviços deste par: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${s.sla||0}d</button>`}).join('')}</details>`).join('')}</div>
   ${it.servicos.filter(s=>s.manual).map(s=>`<label style="margin-top:6px">Valor de "${esc(s.nome)}" (sem preço na tabela)<input data-man="${esc(s.sid)}" data-i="${i}" inputmode="decimal" value="${esc(s.valorTxt||'')}" placeholder="0,00"></label>`).join('')}
@@ -444,7 +444,7 @@ function mostrarSug(inp){sugAlvo=inp;const q=semAc(inp.value.trim());const todas
   b.hidden=!b.children.length;inp.setAttribute('aria-expanded',String(!b.hidden))}
 function esconderSug(){const b=document.getElementById('sugMarca');if(b)b.hidden=true;if(sugAlvo)sugAlvo.setAttribute('aria-expanded','false');sugAlvo=null}
 function escolherSug(v){const inp=sugAlvo;if(!inp)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));esconderSug();
-  const prox=inp.closest('.item')?.querySelector('[data-it="lacre"]');if(prox&&matchMedia('(pointer:fine)').matches)prox.focus()}
+}
 document.addEventListener('focusin',e=>{if(e.target.matches('[data-it="marca"]'))mostrarSug(e.target)});
 document.addEventListener('input',e=>{if(e.target.matches('[data-it="marca"]'))mostrarSug(e.target)});
 document.addEventListener('focusout',e=>{if(e.target.matches('[data-it="marca"]'))setTimeout(()=>{if(document.activeElement!==sugAlvo)esconderSug()},150)});
@@ -465,6 +465,7 @@ async function comprimir(file){
 async function salvarNova(){
   const n=S.nf;n.erro='';const t=totaisNova();const pg=parseBRL(n.pagar);
   const err=[];if(!n.unidade)err.push('Escolha a unidade.');if(n.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(n.tel).length<10)err.push('Informe o WhatsApp com DDD.');
+  if(S.cfg?.lacreManual){const ls=n.itens.map(it=>(it.lacre||'').trim().toUpperCase());if(ls.some(x=>!x))err.push('Informe o nº do lacre de cada par.');else{if(new Set(ls).size<ls.length)err.push('Há dois pares com o mesmo nº de lacre.');const usados=new Set();Object.values(S.os).forEach(o=>{if(o.status==='aberta')o.itens.forEach(it=>{if(it.etapa!=='entregue')usados.add((it.lacre||'').toUpperCase())})});const rep=ls.filter(x=>usados.has(x));if(rep.length)err.push(`Lacre já usado em outro par em aberto: ${rep.join(', ')}.`)}}
   if(!n.itens.length||n.itens.some(it=>!it.servicos.length))err.push('Cada par precisa de pelo menos um serviço.');
   if(n.itens.some(it=>it.servicos.some(s=>s.manual&&!parseBRL(s.valorTxt))))err.push('Preencha o valor dos serviços sem preço na tabela.');
   if(t.d>0&&n.motivo.trim().length<3)err.push('Informe o motivo do desconto.');if(t.d>t.sub)err.push('Desconto maior que o subtotal.');
@@ -475,7 +476,7 @@ async function salvarNova(){
   try{
     const u=S.unid[n.unidade];const num=await proximoNumero(n.unidade);const numFmt=`${siglaDe(u)?siglaDe(u)+'-':''}${String(num).padStart(4,'0')}`;const id=`${n.unidade}-${num}`;
     const agora=new Date().toISOString();const base=hoje();
-    const itens=n.itens.map((it,i)=>({id:it.id,tipo:it.tipo,cor:it.cor.trim(),tam:it.tam.trim(),marca:marcaCanonica(it.marca),lacre:it.lacre.trim()||`${numFmt}-${i+1}`,obs:it.obs.trim(),fotos:it.fotos,central:!!it.central,
+    const itens=n.itens.map((it,i)=>({id:it.id,tipo:it.tipo,cor:it.cor.trim(),tam:it.tam.trim(),marca:marcaCanonica(it.marca),lacre:(S.cfg?.lacreManual?it.lacre.trim().toUpperCase():'')||`${numFmt}-${i+1}`,obs:it.obs.trim(),fotos:it.fotos,central:!!it.central,
       servicos:it.servicos.map(s=>({sid:s.sid,nome:s.nome,cat:s.cat,preco:linhaValor(s),sla:s.sla||0})),etapa:'recebido',prev:prevItem(it,n.unidade,base),hist:[{e:'recebido',em:agora,por:S.uid}]}));
     const tx=taxaPorId(n.forma);
     const pagamentos=pg>0?[{id:rid(),forma:tx.id,nomeForma:tx.nome,pct:tx.pct,valor:pg,taxa:Math.round(pg*tx.pct/100),em:agora,por:S.uid,momento:'entrada'}]:[];
@@ -816,7 +817,7 @@ const CFG_SEC=[
  ['pagamentos','caixa','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
  ['mensagens','msg','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente'],
  ['usuarios','usu','Usuários','usuario acesso funcao atendente dono contador central'],
- ['geral','config','Dados gerais','nome condicoes os termo garantia'],
+ ['geral','config','Dados gerais','nome condicoes os termo garantia lacre etiqueta numerado'],
  ['notif','sino','Notificações','push aviso 7h30 resumo semanal celular computador'],
  ['uso','banco','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
 function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x.ativo!==false);
@@ -827,7 +828,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'pagamentos':return `${taxas().length} forma(s) · taxas da maquininha`;
    case'mensagens':return 'textos enviados na entrada e quando o par fica pronto';
    case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} dono(s)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
-   case'geral':return 'nome do ateliê e condições impressas na OS';
+   case'geral':return `condições impressas na OS · etiqueta ${S.cfg?.lacreManual?'com lacre pré-numerado':'automática'}`;
    case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
    case'uso':{const u=S.uso;if(!u)return 'espaço usado e registro de alterações e acessos';const L=limites();const pc=Math.round(u.banco/L.banco*100);return `banco ${pc}% usado · ${u.qtd_auditoria} evento(s) de auditoria`}
   }return ''}
@@ -934,6 +935,7 @@ function cfgMarcas(){const l=Object.entries(S.marcas||{}).sort((a,b)=>a[1].nome.
    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${at.map(([k,m])=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(m.nome)} <button class="btn s" data-act="renMarca" data-k="${esc(k)}" title="Corrigir nome">✎</button><button class="btn s r" data-act="offMarca" data-k="${esc(k)}" title="Desativar">×</button></span>`).join('')||'<p class="empty">Nenhuma marca.</p>'}</div>
    ${ina.length?`<p class="note" style="margin-top:12px">Desativadas: ${ina.map(([k,m])=>`<button class="btn s" data-act="onMarca" data-k="${esc(k)}">${esc(m.nome)} ↺</button>`).join(' ')}</p>`:''}</div>`}
 function cfgGeral(){const c=S.cfg||{};return `<div class="card"><div class="grid"><label>CNPJ padrão (usado quando a unidade não tiver)<input id="gCnpj" value="${esc(c.cnpj||'')}"></label><label>Instagram<input id="gInsta" value="${esc(c.instagram||'')}"></label></div>
+ <label class="chk ${c.lacreManual?'on':''}" style="margin-top:12px"><input type="checkbox" id="gLacre"${c.lacreManual?' checked':''}> As lojas usam lacres pré-numerados (digitar o nº do lacre em cada par)</label><p class="note" style="margin:4px 0 0">Desligado (recomendado): o sistema gera a etiqueta de cada par sozinho (ex.: CTU-0012-1) e ninguém digita nada.</p>
  <label style="margin-top:10px">Condições gerais (impressas no PDF da OS)<textarea id="gCond" rows="8">${esc(c.condicoes||'')}</textarea></label><p><button class="btn p" data-act="salvarGeral">Salvar</button></p></div>`}
 async function resolverNomes(){if(!S.user)return;const ids=Object.keys(S.usu);if(!ids.length)return;const ps=await S.user.profiles(ids);ids.forEach(id=>{S.names[id]=ps[id]?.name||'Pessoa sem nome visível';const el=document.querySelector(`[data-nome="${CSS.escape(id)}"]`);if(el)el.textContent=S.names[id]})}
 
@@ -1038,7 +1040,7 @@ document.addEventListener('click',async e=>{
    case'renMarca':{const k=a.dataset.k;const m=S.marcas[k];const nm=prompt('Nome da marca',m.nome);if(nm&&nm.trim()&&nm.trim()!==m.nome)await w('marcas/'+k,{nome:nm.trim()},'update');break}
    case'offMarca':await w('marcas/'+a.dataset.k,{ativo:false},'update');break;
    case'onMarca':await w('marcas/'+a.dataset.k,{ativo:true},'update');break;
-   case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value}))toast('Dados salvos.');break;
+   case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value,lacreManual:!!$('#gLacre')?.checked}))toast('Dados salvos.');break;
    case'salvarUsu':{const tr=a.closest('tr');const pp=tr.querySelector('[data-uu="papel"]').value,uu=tr.querySelector('[data-uu="unidade"]').value;if(pp==='atendente'&&!uu){toast('Escolha a loja do atendente.');break}if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:pp==='atendente'?uu:''}))toast('Acesso atualizado.');break}
    case'entrar':case'criarConta':case'esqueci':case'novaSenha':login(act);break;
    case'lgModo':S.lgModo=a.dataset.m;S.lgMsg='';renderAll();break;

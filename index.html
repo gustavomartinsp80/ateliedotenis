@@ -47,7 +47,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612131930"></script>
+<script src="tabela.js?v=202612132010"></script>
 </head>
 <body>
 <style>
@@ -420,6 +420,12 @@ nav.tabs a{color:var(--mut)}nav.tabs a.on{color:var(--ink);border-bottom-color:v
 @media(min-width:1024px){body.sidemini .sd-eu{flex-direction:column;padding:6px;margin:8px 6px}body.sidemini .sd-eu-t,body.sidemini .sd-sair{display:none}}
 label:has(>.lg-pw){font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}label>.lg-pw{margin-top:6px}label>.lg-pw input{font-weight:400}
 .av-det .kgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}.av-det .kpi b{font-size:clamp(24px,2.2vw,32px);white-space:nowrap}
+.lacre-tag{display:inline-flex;align-items:center;gap:2px;margin-left:8px;padding:3px 10px;border-radius:99px;border:1px dashed var(--fldb);font:700 13px "Roboto Condensed",sans-serif;color:var(--mut);vertical-align:3px}.lacre-tag i{font-style:normal;font-weight:500}
+.lacre-auto{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.lacre-auto .lb{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.lacre-auto .vl{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:10px;border:1px dashed var(--fldb);background:transparent;font:700 16px "Roboto Condensed",sans-serif;color:var(--ink)}
+.lacre-auto .vl i{font-style:normal;color:var(--mut);font-weight:500;margin:0 2px}
+.lacre-auto .note{margin:0;font-size:12px;line-height:1}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
 <main id="app"><p class="empty">Carregando o sistema…</p></main>
@@ -427,10 +433,10 @@ label:has(>.lg-pw){font-size:11.5px;font-weight:800;letter-spacing:.06em;text-tr
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612131930"></script>
+<script src="config.js?v=202612132010"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612131930"></script>
+<script src="supa.js?v=202612132010"></script>
 
-<script src="app.js?v=202612131930"></script>
+<script src="app.js?v=202612132010"></script>
 </body>
 </html>
