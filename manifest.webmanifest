@@ -1,0 +1,30 @@
+{
+ "name": "Ateliê do Tênis · Gestão das lojas",
+ "short_name": "Ateliê",
+ "description": "Ordens de serviço, produção, caixa e financeiro do Ateliê do Tênis.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f7c531",
+ "theme_color": "#f7c531",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

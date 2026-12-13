@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ateliê">
 <title>Ateliê do Tênis · Gestão das lojas</title>
 <meta name="description" content="Sistema interno do Ateliê do Tênis: ordens de serviço, produção e central, caixa, financeiro, notas fiscais e relatórios das lojas.">
 <meta name="robots" content="noindex, nofollow">
@@ -74,10 +81,70 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
 .warn{background:var(--hl);border-left:4px solid var(--y);padding:10px 12px;border-radius:6px;font-size:14px}
 .err{background:light-dark(#fde3dc,#3a1a14);border-left:4px solid var(--red);padding:10px 12px;border-radius:6px;font-size:14px}
 </style>
+<style>
+/* ===== usabilidade: celular e desktop ===== */
+.btn{transition:transform .06s ease,background-color .12s}.btn:active{transform:scale(.97)}
+.click{transition:background-color .12s}
+.top .in{padding-top:max(8px,env(safe-area-inset-top))}
+.bnav{display:none}
+.barNova{position:sticky;bottom:0;z-index:20;margin:4px -16px -80px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.96),rgba(19,28,52,.96));border-top:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+.barNova .bn-info{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.barNova .bn-info b{font:800 24px "Roboto Condensed",sans-serif}
+.barNova .bn-info span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barNova .btn{min-width:150px;min-height:48px;font-size:17px}
+.maisgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.maisit{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:700}
+.maisit svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.maisit.on{border-color:var(--y);box-shadow:inset 0 0 0 2px var(--y)}
+@media(min-width:701px){.kc tr.click:hover td,.ko tr.click:hover td{background:var(--hl)}}
+@media(max-width:700px){
+ nav.tabs{display:none}
+ .top .in{flex-wrap:nowrap;gap:8px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top))}
+ .top img{height:34px;border-radius:5px}.top .sp{display:none}
+ .top #busca{order:0;flex:1;width:auto;min-width:0;min-height:40px;padding:7px 10px}
+ .top select{min-width:0;width:116px;min-height:40px;font-size:14px;padding:6px 8px}
+ body[data-papel="atendente"] .top select{display:none}
+ .top .who,.top #minhaConta,.top #sair{display:none!important}
+ main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+ h1{font-size:26px;margin:2px 0 10px}
+ .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--n);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+ .bnav[hidden]{display:none}
+ .bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;color:#c6d0e6;text-decoration:none;background:none;border:0;font:700 11px "Roboto Condensed",sans-serif;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+ .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav .on{color:var(--y)}
+ .bnav .bn-nova svg{width:30px;height:30px;padding:4px;background:var(--y);color:var(--n);border-radius:50%;stroke-width:2.6;margin-top:-14px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+ .bnav .bn-nova{color:#fff}
+ #toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+ .barNova{margin:4px -12px calc(-96px - env(safe-area-inset-bottom));bottom:calc(62px + env(safe-area-inset-bottom));padding:8px 12px}
+ .barNova .bn-info b{font-size:21px}.barNova .btn{min-width:128px}
+ /* indicadores compactos */
+ main .kgrid{grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}
+ main .kpi{padding:8px 10px;border-radius:10px}main .kpi span{font-size:12px;line-height:1.15;display:block}main .kpi b{font-size:24px;margin-top:2px}
+ main .kpi .q{display:none}
+ /* listas como cartões */
+ .stack.kc tr,.stack.ko tr{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+ .stack.kc td,.stack.ko td{padding:0!important;border:0;text-align:start}
+ .stack.kc td::before,.stack.ko td::before{display:none!important}
+ .kc .k-os{grid-column:1}.kc .k-pz{grid-column:2;grid-row:1;text-align:end;font-weight:700}
+ .kc .k-cli{grid-column:1/-1;font-weight:600}.kc .k-item{grid-column:1/-1;font-size:14px}
+ .kc .k-os{grid-row:1}.kc .k-cli{grid-row:2}.kc .k-item{grid-row:3}
+ .kc .k-et{grid-column:1;grid-row:4;align-self:center}.kc .k-ac{grid-column:2;grid-row:4;justify-self:end}.kc .k-ac .row{flex-wrap:nowrap}
+ .kc .k-un{grid-column:1/-1;grid-row:5;font-size:12px;color:var(--mut)}
+ .ko .k-os{grid-column:1}.ko .k-sit{grid-column:2;grid-row:1;justify-self:end}
+ .ko .k-cli{grid-column:1/-1;font-weight:600}
+ .ko .k-ent,.ko .k-tot{display:none!important}
+ .ko .k-os{grid-row:1}.ko .k-cli{grid-row:2}.ko .k-prev{grid-column:1;grid-row:3;font-size:14px}.ko .k-prev::after{content:" · previsão";color:var(--mut);font-weight:400}
+ .ko .k-sal{grid-column:2;grid-row:3;text-align:end;font-weight:700}.stack.ko td.k-sal::before{content:"saldo "!important;display:inline!important;float:none!important;width:auto!important;color:var(--mut);font-weight:400;font-size:12px}
+ .ko .k-pares{grid-column:1/-1;grid-row:4;font-size:13px;color:var(--mut)}
+ .ko .k-un{grid-column:1/-1;font-size:12px;color:var(--mut)}
+ .stack tr.click:active td{background:var(--hl)}
+ .kard .empty,.col .empty{padding:6px 2px}
+}
+</style>
 <header class="top"><div class="in">
   <img src="logo.jpg" alt="Ateliê do Tênis">
   <div class="sp"></div>
-  <input id="busca" type="search" placeholder="Buscar lacre, OS ou cliente" autocomplete="off" aria-label="Buscar lacre, OS ou cliente">
+  <input id="busca" type="search" enterkeyhint="search" title="Atalho: tecla /" placeholder="Buscar lacre, OS ou cliente" autocomplete="off" aria-label="Buscar lacre, OS ou cliente">
   <select id="unitSel" aria-label="Unidade"></select>
   <span class="who" id="who">…</span>
   <button class="btn s tb" id="minhaConta" hidden title="Trocar minha senha">Minha senha</button>
@@ -140,6 +207,7 @@ details.cat{margin:6px 0}details.cat summary{cursor:pointer;font:700 15px "Robot
 #sugMarca .sg.vazio{color:var(--mut);cursor:default}
 </style>
 <main id="app"><p class="empty">Carregando o sistema…</p></main>
+<nav class="bnav" id="bnav" hidden aria-label="Navegação principal"></nav>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>

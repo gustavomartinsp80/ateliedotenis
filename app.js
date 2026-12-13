@@ -98,16 +98,32 @@ function viewsDoPapel(){const p=papel();return {
   central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens']],
   contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais']]}[p]||[]}
 
-function renderAll(){setTimeout(checaSenha,0);
+const ICON={painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||ICON.mais}</svg>`;
+const BNAV={dono:['painel','ordens','nova','producao'],atendente:['painel','ordens','nova','caixa'],central:['producao','painel','ordens'],contador:['financeiro','relatorios','notas']};
+function renderBnav(vs,v){const b=$('#bnav');if(!b)return;const p=papel();if(!S.uid||!p||S.login||S.recuperar){b.hidden=true;document.body.classList.remove('combnav');return}
+  const nome=Object.fromEntries(vs);const prim=(BNAV[p]||[]).filter(k=>nome[k]);const resto=vs.filter(([k])=>!prim.includes(k));
+  const emMais=resto.some(([k])=>k===v);
+  b.innerHTML=prim.map(k=>`<a href="#${k}" class="${k===v?'on':''} ${k==='nova'?'bn-nova':''}" aria-label="${esc(nome[k])}"${k===v?' aria-current="page"':''}>${ico(k)}<span>${esc(k==='nova'?'Nova OS':nome[k])}</span></a>`).join('')+
+    `<button type="button" data-act="abrirMais" class="${emMais?'on':''}" aria-label="Mais opções">${ico('mais')}<span>Mais</span></button>`;
+  b.hidden=false;document.body.classList.add('combnav')}
+function htmlMais(){const vs=viewsDoPapel();const p=papel();const prim=BNAV[p]||[];const resto=vs.filter(([k])=>!prim.includes(k));const eu=S.usu?.[S.uid];
+  return `<h2>Menu</h2><p class="note">${esc(eu?.nome||'')} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p>
+  <div class="maisgrid">${resto.map(([k,n])=>`<a href="#${k}" class="maisit${k===S.view?' on':''}" data-act="fecharMais">${ico(k)}<span>${esc(n)}</span></a>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="btn" id="minhaConta2">Minha senha</button><button class="btn" id="sair3">Sair</button></div>`}
+function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
   const p=papel();
   // cabeçalho
   const sel=$('#unitSel');
   if(p==='atendente'){const u=S.unid[minhaUnidade()];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
-  else{sel.disabled=false;const us=unidadesVisiveis();sel.innerHTML=`<option value="todas">Todas as unidades</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
+  else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${estreito?'Todas':'Todas as unidades'}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
   $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
   let v=(location.hash||'').slice(1);if(!vs.some(x=>x[0]===v))v=vs[0]?.[0]||null;S.view=v;
-  $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();
+  $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);
   const app=$('#app');
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
   if(S.login||S.recuperar){app.innerHTML=vLogin();return}
@@ -134,8 +150,8 @@ function chip(e,u){return `<span class="chip c-${esc(e)}">${esc(etapaNome(e,u))}
 function tabelaItens(lista,{vazio='Nada aqui.',prazo=true}={}){
   if(!lista.length)return `<p class="empty">${vazio}</p>`;
   const showU=filtroUnid()==='todas';
-  return `<table class="stack"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th>${prazo?'<th>Entrega</th>':''}${showU?'<th>Unidade</th>':''}</tr></thead><tbody>${lista.map(x=>{const c=classe(x);
-  return `<tr class="click" data-os="${esc(x.o.id)}"><td><b>${esc(x.o.numFmt)}</b></td><td>${esc(x.o.cliente?.nome)}<div class="sub">${esc(fone(x.o.cliente?.tel))}</div></td><td>${esc(descItem(x.it))}<div class="sub">${esc((x.it.servicos||[]).map(s=>s.nome).join(' + '))}</div></td><td>${chip(x.it.etapa,x.u)}</td>${prazo?`<td class="${c==='atrasado'?'late':c==='hoje'?'today':''}">${brCurto(x.it.prev)}${c==='atrasado'?' · atrasado':c==='hoje'?' · hoje':''}</td>`:''}${showU?`<td>${esc(x.u?.nome)}</td>`:''}</tr>`}).join('')}</tbody></table>`}
+  return `<table class="stack kc"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th>${prazo?'<th>Entrega</th>':''}${showU?'<th>Unidade</th>':''}</tr></thead><tbody>${lista.map(x=>{const c=classe(x);
+  return `<tr class="click" data-os="${esc(x.o.id)}"><td class="k-os"><b>${esc(x.o.numFmt)}</b></td><td class="k-cli">${esc(x.o.cliente?.nome)}<div class="sub">${esc(fone(x.o.cliente?.tel))}</div></td><td class="k-item">${esc(descItem(x.it))}<div class="sub">${esc((x.it.servicos||[]).map(s=>s.nome).join(' + '))}</div></td><td class="k-et">${chip(x.it.etapa,x.u)}</td>${prazo?`<td class="k-pz ${c==='atrasado'?'late':c==='hoje'?'today':''}">${brCurto(x.it.prev)}${c==='atrasado'?' · atrasado':c==='hoje'?' · hoje':''}</td>`:''}${showU?`<td class="k-un">${esc(x.u?.nome)}</td>`:''}</tr>`}).join('')}</tbody></table>`}
 function readyDate(it,u){const alvo=u?.local?'pronto':'devolvido';const h=(it.hist||[]).filter(x=>x.e===alvo).pop();return h?ymdOf(h.em):null}
 function diasEntre(a,b){return Math.round((fromYmd(b)-fromYmd(a))/864e5)}
 function acaoRapida(x){const fl=fluxo(x.u);const nx=fl[fl.indexOf(x.it.etapa)+1];let h='';
@@ -161,8 +177,8 @@ function vPainel(){
   return `${alertaEspaco()}<div class="row" style="justify-content:space-between;align-items:baseline"><h1 style="margin:0">Painel</h1><span class="note">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}</span></div>
   <div class="kgrid">${FILTROS.map(([k,n,t])=>`<div role="button" tabindex="0" class="kpi ${cor[k]} ${f===k?'sel':''}" data-act="painelF" data-f="${k}"><span>${n}${Q(t)}</span><b>${g[k].length}</b></div>`).join('')}</div>
   <div class="dash"><div class="card" style="margin:0"><h2>${esc(FILTROS.find(x=>x[0]===f)[1])} <span class="note">${lista.length} par(es)</span></h2>
-   ${lista.length?`<table class="stack"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th><th>Entrega</th>${showU?'<th>Unidade</th>':''}<th>Ação</th></tr></thead><tbody>${lista.map(x=>{const c=classe(x);
-    return `<tr class="click" data-os="${esc(x.o.id)}"><td><b>${esc(x.o.numFmt)}</b><div class="sub">${esc(x.it.lacre)}</div></td><td>${esc(x.o.cliente?.nome)}</td><td>${esc(descItem(x.it))}<div class="sub">${esc((x.it.servicos||[]).map(s=>s.nome).join(' + '))}</div></td><td>${chip(x.it.etapa,x.u)}</td><td class="${c==='atrasado'?'late':c==='hoje'?'today':''}">${brCurto(x.it.prev)}${c==='atrasado'?`<div class="sub late">${diasEntre(x.it.prev,h)}d de atraso</div>`:''}</td>${showU?`<td>${esc(x.u?.nome)}</td>`:''}<td><div class="row">${acaoRapida(x)}</div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nada nesta lista. Bom sinal.</p>'}</div>
+   ${lista.length?`<table class="stack kc"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th><th>Entrega</th>${showU?'<th>Unidade</th>':''}<th>Ação</th></tr></thead><tbody>${lista.map(x=>{const c=classe(x);
+    return `<tr class="click" data-os="${esc(x.o.id)}"><td class="k-os"><b>${esc(x.o.numFmt)}</b><div class="sub">${esc(x.it.lacre)}</div></td><td class="k-cli">${esc(x.o.cliente?.nome)}</td><td class="k-item">${esc(descItem(x.it))}<div class="sub">${esc((x.it.servicos||[]).map(s=>s.nome).join(' + '))}</div></td><td class="k-et">${chip(x.it.etapa,x.u)}</td><td class="k-pz ${c==='atrasado'?'late':c==='hoje'?'today':''}">${brCurto(x.it.prev)}${c==='atrasado'?`<div class="sub late">${diasEntre(x.it.prev,h)}d de atraso</div>`:''}</td>${showU?`<td class="k-un">${esc(x.u?.nome)}</td>`:''}<td class="k-ac"><div class="row">${acaoRapida(x)}</div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nada nesta lista. Bom sinal.</p>'}</div>
   <div><div class="card"><h3>Hoje${Q('Movimento do dia na unidade selecionada (ou em todas).')}</h3><div class="mini">
     <div><span>OS abertas</span><b>${osHoje.length}</b></div><div><span>Pares recebidos</span><b>${osHoje.reduce((a,o)=>a+o.itens.length,0)}</b></div>
     <div><span>Recebido</span><b>${brl(recHoje)}</b></div><div><span>Pares entregues</span><b>${entHoje}</b></div></div>
@@ -227,17 +243,23 @@ const listaMarcas=()=>Object.values(S.marcas||{}).filter(m=>m.ativo!==false).map
 function marcaCanonica(txt){const t=(txt||'').trim();if(!t)return '';const m=Object.values(S.marcas||{}).find(x=>slugMarca(x.nome)===slugMarca(t));return m?m.nome:t}
 async function garantirMarca(nome){const sl=slugMarca(nome);if(!nome||!sl||S.marcas?.[sl])return;try{await S.db.doc('marcas/'+sl).set({nome,ativo:true,criadoPor:S.uid,em:new Date().toISOString()})}catch(e){console.warn('marca',e)}}
 function novoItem(un){return {id:rid(),tipo:'Tênis',cor:'',tam:'',marca:'',lacre:'',servicos:[],obs:'',fotos:[],central:centralPadrao(un??S.nf?.unidade)}}
-function iniciarNova(){const p=papel();let un=p==='atendente'?minhaUnidade():(S.unitSel!=='todas'&&S.unid[S.unitSel]?.tipo!=='central'?S.unitSel:boxesAtivos()[0]?.id);
+const chaveRasc=()=>'atelie-rascunho-'+(S.uid||'x');
+function temConteudo(n){return !!(n&&(n.nome?.trim()||digits(n.tel||'').length>3||n.itens?.some(it=>it.servicos?.length||it.cor||it.marca||it.fotos?.length)))}
+let tRasc=null;function salvarRascunho(){clearTimeout(tRasc);tRasc=setTimeout(()=>{try{if(S.view==='nova'&&temConteudo(S.nf))localStorage.setItem(chaveRasc(),JSON.stringify({em:Date.now(),nf:{...S.nf,erro:''}}));}catch(e){}},400)}
+function apagarRascunho(){try{localStorage.removeItem(chaveRasc())}catch(e){}}
+function restaurarRascunho(){try{const r=JSON.parse(localStorage.getItem(chaveRasc())||'null');if(!r||Date.now()-r.em>36e5*24||!temConteudo(r.nf))return false;
+  const p=papel();if(p==='atendente'&&r.nf.unidade!==minhaUnidade())return false;if(!S.unid[r.nf.unidade])return false;S.nf=r.nf;S.rascRest=true;return true}catch(e){return false}}
+function iniciarNova(){apagarRascunho();S.rascRest=false;const p=papel();let un=p==='atendente'?minhaUnidade():(S.unitSel!=='todas'&&S.unid[S.unitSel]?.tipo!=='central'?S.unitSel:boxesAtivos()[0]?.id);
   S.nf={unidade:un||'',nome:'',tel:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',forma:'pix',nfPrecisa:false,doc:'',erro:''}}
 function servicosAtivos(){return Object.values(S.serv).filter(s=>s.ativo!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}
 function linhaValor(s){return s.manual?parseBRL(s.valorTxt):s.preco}
 function totaisNova(){const n=S.nf;let sub=0;n.itens.forEach(it=>it.servicos.forEach(s=>sub+=linhaValor(s)||0));const d=parseBRL(n.desconto);return {sub,d,total:Math.max(0,sub-d)}}
 function prevItem(it,un,base=hoje()){const sla=Math.max(0,...it.servicos.map(s=>s.sla||0));return addUteis(base,sla,S.unid[un])}
 function vNova(){
-  if(!S.nf)iniciarNova();const n=S.nf;const p=papel();
+  if(!S.nf&&!restaurarRascunho())iniciarNova();const n=S.nf;const p=papel();
   if(!boxesAtivos().length)return `<div class="card"><h2>Nenhuma unidade ativa</h2><p>Cadastre uma unidade em Configurações.</p></div>`;
   if(p==='atendente'&&!minhaUnidade())return `<div class="card"><p>Seu usuário está sem unidade definida. Peça ao responsável para ajustar.</p></div>`;
-  return `<h1>Nova ordem de serviço</h1>
+  return `<h1>Nova ordem de serviço</h1>${S.rascRest?`<p class="warn row" style="justify-content:space-between">Recuperamos a OS que estava sendo preenchida.<button class="btn s" data-act="limparNova">Descartar e começar outra</button></p>`:''}
   <div class="card"><div class="grid">
    ${p==='atendente'?'':`<label>Unidade<select data-nf="unidade">${boxesAtivos().map(u=>`<option value="${esc(u.id)}"${n.unidade===u.id?' selected':''}>${esc(u.nome)}</option>`).join('')}</select></label>`}
    <label>WhatsApp do cliente (com DDD)<input data-nf="tel" inputmode="tel" value="${esc(n.tel)}" placeholder="85 9 0000-0000"></label>
@@ -257,7 +279,8 @@ function vNova(){
     <p class="note">Deixe zerado se o cliente paga na retirada.</p>
    </div><div id="totNova">${htmlTotNova()}</div></div>
    ${n.erro?`<p class="err">${esc(n.erro)}</p>`:''}
-   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="limparNova">Limpar</button><button class="btn p" data-act="salvarNova" ${S.salvando?'disabled':''}>${S.salvando?'Salvando…':'Salvar OS'}</button></div></div>`}
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="limparNova">Limpar formulário</button></div></div>
+  <div class="barNova" id="barNova">${htmlBarNova()}</div>`}
 function htmlTotNova(){const n=S.nf;const t=totaisNova();const pg=parseBRL(n.pagar);const prevs=n.itens.filter(it=>it.servicos.length).map(it=>prevItem(it,n.unidade));const prev=prevs.sort().pop();
   return `<div class="tot"><span>Subtotal</span><b>${brl(t.sub)}</b><span>Desconto</span><b>${t.d?'− '+brl(t.d):'—'}</b><span class="big">Total</span><b class="big">${brl(t.total)}</b><span>Pago agora</span><b>${brl(pg)}</b><span>A pagar na retirada</span><b>${brl(Math.max(0,t.total-pg))}</b><span>Previsão de entrega</span><b>${prev?br(prev):'—'}</b></div>`}
 function htmlItemNova(it,i){
@@ -307,7 +330,9 @@ document.addEventListener('keydown',e=>{if(!sugAlvo||e.target!==sugAlvo)return;c
 addEventListener('scroll',e=>{if(sugAlvo&&!e.target.closest?.('#sugMarca'))mostrarSug(sugAlvo)},true);window.visualViewport?.addEventListener('resize',()=>{if(sugAlvo)mostrarSug(sugAlvo)});
 function refreshNova(){const app=$('#app');if(S.view!=='nova')return;app.innerHTML=vNova();S.nfRendered=true}
 const resumoItens=()=>{const n=S.nf;const q=n.itens.reduce((a,it)=>a+it.servicos.length,0);return `${n.itens.length} ${n.itens.length>1?'pares':'par'} nesta OS · ${q} ${q===1?'serviço':'serviços'}`};
-function refreshTot(){const el=$('#totNova');if(el)el.innerHTML=htmlTotNova();const r=$('#resumoItens');if(r)r.textContent=resumoItens()}
+function htmlBarNova(){const n=S.nf;if(!n)return '';const t=totaisNova();const q=n.itens.reduce((a,it)=>a+it.servicos.length,0);
+  return `<div class="bn-info"><b>${brl(t.total)}</b><span>${n.itens.length} ${n.itens.length>1?'pares':'par'} · ${q} ${q===1?'serviço':'serviços'}${n.nome.trim()?' · '+esc(n.nome.trim().split(' ')[0]):''}</span></div><button class="btn p" data-act="salvarNova" ${S.salvando?'disabled':''}>${S.salvando?'Salvando…':'Salvar OS'}</button>`}
+function refreshTot(){const el=$('#totNova');if(el)el.innerHTML=htmlTotNova();const bn=$('#barNova');if(bn)bn.innerHTML=htmlBarNova();const r=$('#resumoItens');if(r)r.textContent=resumoItens()}
 async function comprimir(file){
   const img=await createImageBitmap(file);const k=Math.min(1,1024/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
@@ -348,6 +373,7 @@ function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet'
   if(S.modal.t==='os')h=htmlOS(S.os[S.modal.id]);
   else if(S.modal.t==='unid')h=htmlUnidForm();
   else if(S.modal.t==='senha')h=htmlSenha();
+  else if(S.modal.t==='mais')h=htmlMais();
   $('#sheet').innerHTML=(S.modal.forcar?'':`<button class="btn s x" data-act="fechar" aria-label="Fechar">Fechar</button>`)+h}
 function htmlOS(o){
   if(!o)return '<p>OS não encontrada.</p>';
@@ -476,8 +502,8 @@ function vOrdens(){
   l.sort((a,b)=>a.entrada<b.entrada?1:-1);const tot=l.length;l=l.slice(0,300);const showU=f==='todas';
   return `<h1>Ordens de serviço</h1><div class="card"><div class="grid"><label>Buscar por nome, telefone ou nº<input id="ordQ" value="${esc(S.ordQ)}" placeholder="Ex.: Thiago, 98654, 0311"></label>
   <label>Situação<select id="ordSt">${[['abertas','Abertas'],['saldo','Com saldo a receber'],['entregues','Entregues'],['canceladas','Canceladas'],['todas','Todas']].map(([k,n])=>`<option value="${k}"${S.ordSt===k?' selected':''}>${n}</option>`).join('')}</select></label></div></div>
-  <div class="card">${l.length?`<p class="note">${tot} OS${tot>300?' (mostrando as 300 mais recentes)':''}</p><table class="stack"><thead><tr><th>OS</th><th>Cliente</th><th>Entrada</th><th>Previsão</th><th>Pares</th><th class="num">Total</th><th class="num">Saldo</th><th>Situação</th>${showU?'<th>Unidade</th>':''}</tr></thead><tbody>${l.map(o=>{const u=S.unid[o.unidade];const pr=o.itens.filter(it=>prontoCliente(it,uv(it,u))).length;const ent=o.itens.filter(it=>it.etapa==='entregue').length;
-  return `<tr class="click" data-os="${esc(o.id)}"><td><b>${esc(o.numFmt)}</b></td><td>${esc(o.cliente?.nome)}<div class="sub">${esc(fone(o.cliente?.tel))}</div></td><td>${br(o.entradaYmd)}</td><td class="${o.status==='aberta'&&o.prev<hoje()?'late':''}">${br(o.prev)}</td><td>${o.itens.length}${pr?` · ${pr} pronto(s)`:''}${ent&&o.status==='aberta'?` · ${ent} entregue(s)`:''}</td><td class="num">${brl(o.total)}</td><td class="num ${saldo(o)&&o.status!=='cancelada'?'late':''}">${o.status==='cancelada'?'—':brl(saldo(o))}</td><td>${o.status==='aberta'?'Aberta':o.status==='entregue'?chip('entregue'):chip('cancelada')}</td>${showU?`<td>${esc(u?.nome)}</td>`:''}</tr>`}).join('')}</tbody></table>`:'<p class="empty">Nenhuma OS encontrada.</p>'}</div>`}
+  <div class="card">${l.length?`<p class="note">${tot} OS${tot>300?' (mostrando as 300 mais recentes)':''}</p><table class="stack ko"><thead><tr><th>OS</th><th>Cliente</th><th>Entrada</th><th>Previsão</th><th>Pares</th><th class="num">Total</th><th class="num">Saldo</th><th>Situação</th>${showU?'<th>Unidade</th>':''}</tr></thead><tbody>${l.map(o=>{const u=S.unid[o.unidade];const pr=o.itens.filter(it=>prontoCliente(it,uv(it,u))).length;const ent=o.itens.filter(it=>it.etapa==='entregue').length;
+  return `<tr class="click" data-os="${esc(o.id)}"><td class="k-os"><b>${esc(o.numFmt)}</b></td><td class="k-cli">${esc(o.cliente?.nome)}<div class="sub">${esc(fone(o.cliente?.tel))}</div></td><td class="k-ent">${br(o.entradaYmd)}</td><td class="k-prev ${o.status==='aberta'&&o.prev<hoje()?'late':''}">${br(o.prev)}</td><td class="k-pares">${o.itens.length} ${o.itens.length>1?'pares':'par'}${pr?` · ${pr} pronto(s)`:''}${ent&&o.status==='aberta'?` · ${ent} entregue(s)`:''}</td><td class="num k-tot">${brl(o.total)}</td><td class="num k-sal ${saldo(o)&&o.status!=='cancelada'?'late':''}">${o.status==='cancelada'?'—':brl(saldo(o))}</td><td class="k-sit">${o.status==='aberta'?'<span class="chip">Aberta</span>':o.status==='entregue'?chip('entregue'):chip('cancelada')}</td>${showU?`<td class="k-un">${esc(u?.nome)}</td>`:''}</tr>`}).join('')}</tbody></table>`:'<p class="empty">Nenhuma OS encontrada.</p>'}</div>`}
 
 /* ============ PRODUÇÃO / LOGÍSTICA ============ */
 const COLS_PROD=[
@@ -831,6 +857,8 @@ document.addEventListener('click',async e=>{
    case'rmTx':{const l=clone(taxas());l.splice(i,1);await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
    case'salvarTx':{const l=clone(taxas());document.querySelectorAll('[data-tx]').forEach(el=>{const k=+el.dataset.i;if(el.dataset.tx==='nome')l[k].nome=el.value.trim()||l[k].nome;else l[k].pct=parseFloat(el.value.replace(',','.'))||0});if(await w('cfg/geral',{...(S.cfg||{}),taxas:l}))toast('Taxas salvas.');break}
    case'salvarMsg':if(await w('cfg/geral',{...(S.cfg||{}),msgEntrada:$('#msgEntrada').value,msgPronto:$('#msgPronto').value}))toast('Mensagens salvas.');break;
+   case'abrirMais':S.modal={t:'mais'};renderModal();break;
+   case'fecharMais':S.modal=null;renderModal();break;
    case'audAcessos':S.audQ=S.audQ==='acesso/'?'':'acesso/';S.audLista=null;renderAll();carregarAud();break;
    case'addMarca':{const nm=($('#novaMarca')?.value||'').trim();if(!nm)break;const sl=slugMarca(nm);if(!sl)break;if(S.marcas?.[sl]){toast('Essa marca já existe.');break}if(await w('marcas/'+sl,{nome:nm,ativo:true,criadoPor:S.uid,em:new Date().toISOString()}))toast('Marca adicionada.');break}
    case'renMarca':{const k=a.dataset.k;const m=S.marcas[k];const nm=prompt('Nome da marca',m.nome);if(nm&&nm.trim()&&nm.trim()!==m.nome)await w('marcas/'+k,{nome:nm.trim()},'update');break}
@@ -844,7 +872,7 @@ document.addEventListener('click',async e=>{
    case'rmUsu':if(a.dataset.ok){await w('usuarios/'+a.dataset.id,null,'delete')}else{a.dataset.ok='1';a.textContent='Confirmar?'}break;
   }});
 document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const val=t.type==='checkbox'?t.checked:t.value;
-  if(d.nf!==undefined){S.nf[d.nf]=val;if(['desconto','pagar'].includes(d.nf))refreshTot();if(d.nf==='tel'){const dd=digits(val);const h=$('#cliHint');if(dd.length>=10){const ant=Object.values(S.os).filter(o=>o.cliente?.tel===dd).sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(ant){if(!S.nf.nome){S.nf.nome=ant.cliente.nome;const ni=document.querySelector('[data-nf="nome"]');if(ni)ni.value=ant.cliente.nome}if(h)h.textContent=`Cliente já atendido: ${ant.cliente.nome}, última OS ${ant.numFmt} em ${br(ant.entradaYmd)}.`}else if(h)h.textContent='Cliente novo.'}else if(h)h.textContent=''}}
+  if(d.nf!==undefined){S.nf[d.nf]=val;if(d.nf==='nome'){const bn=$('#barNova');if(bn)bn.innerHTML=htmlBarNova()}if(['desconto','pagar'].includes(d.nf))refreshTot();if(d.nf==='tel'){const dd=digits(val);const h=$('#cliHint');if(dd.length>=10){const ant=Object.values(S.os).filter(o=>o.cliente?.tel===dd).sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(ant){if(!S.nf.nome){S.nf.nome=ant.cliente.nome;const ni=document.querySelector('[data-nf="nome"]');if(ni)ni.value=ant.cliente.nome}if(h)h.textContent=`Cliente já atendido: ${ant.cliente.nome}, última OS ${ant.numFmt} em ${br(ant.entradaYmd)}.`}else if(h)h.textContent='Cliente novo.'}else if(h)h.textContent=''}}
   else if(d.it!==undefined){S.nf.itens[+d.i][d.it]=val}
   else if(d.man!==undefined){const s=S.nf.itens[+d.i].servicos.find(x=>x.sid===d.man);if(s){s.valorTxt=val;refreshTot()}}
   else if(d.pf!==undefined)S.payForm[d.pf]=val;
@@ -919,7 +947,7 @@ async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').
     else if(act==='novaSenha'){if($('#lgSenha').value!==$('#lgSenha2').value)throw {message:'As duas senhas não são iguais.'};const {error}=await sb.auth.updateUser({password:$('#lgSenha').value});if(error)throw error;S.recuperar=false;S.convite=false;S.lgMsg='';toast('Senha salva.');history.replaceState(null,'',location.pathname);location.reload();return}
   }catch(e){S.lgErro=true;S.lgMsg=msgErro(e)}renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();const m=e.target.dataset.m;login({entrar:'entrar',criar:'criarConta',esqueci:'esqueci',nova:'novaSenha'}[m])}});
-document.addEventListener('click',e=>{if(e.target.id==='sair'||e.target.id==='sair2'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
+document.addEventListener('click',e=>{if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
 function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snMsg?`<p class="${S.snErro?'err':'warn'}">${esc(S.snMsg)}</p>`:'';
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
@@ -954,4 +982,14 @@ function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.em
   const {data:{session}}=await A.sb.auth.getSession();
   if(session&&!S.recuperar)iniciarSessao(session);else{S.login=true;renderAll()}
 })();
+/* ===== fluidez: rascunho automático, telefone formatado, atalhos ===== */
+['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==='nova'&&S.nf)salvarRascunho()},true));
+document.addEventListener('focusout',e=>{const t=e.target;if(t.matches?.('[data-nf="tel"]')){const f=fone(t.value);if(f&&f!==t.value){t.value=f;if(S.nf)S.nf.tel=f}}});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&S.view==='nova'&&!S.modal&&!S.salvando){e.preventDefault();salvarNova();return}
+  const tag=(e.target.tagName||'').toLowerCase();const digitando=['input','textarea','select'].includes(tag)||e.target.isContentEditable;
+  if(digitando||e.metaKey||e.ctrlKey||e.altKey||!S.uid||S.login)return;
+  if(e.key==='/'){const b=$('#busca');if(b&&!b.hidden&&b.offsetParent){e.preventDefault();b.focus();b.select()}}
+  else if((e.key==='n'||e.key==='N')&&!S.modal&&viewsDoPapel().some(([k])=>k==='nova')){e.preventDefault();location.hash='#nova'}
+});
 }
