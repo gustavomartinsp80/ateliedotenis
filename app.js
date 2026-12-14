@@ -405,7 +405,7 @@ function ajLigar(){
   if(links.length){const hs=[...document.querySelectorAll('.aj-corpo h2[id]')];
     const atual=()=>{if(S.view!=='ajuda'||!hs[0]?.isConnected){removeEventListener('scroll',atual);return}if(Date.now()<(S.ajTocTrava||0))return;
       const fim=innerHeight+scrollY>=document.documentElement.scrollHeight-4;let id=hs[0].id;
-      if(fim)id=hs[hs.length-1].id;else hs.forEach(h=>{if(h.getBoundingClientRect().top<=140)id=h.id});marcar(id)};
+      if(fim)id=hs[hs.length-1].id;else hs.forEach(h=>{if(h.getBoundingClientRect().top<=200)id=h.id});marcar(id)};
     addEventListener('scroll',atual,{passive:true});atual()}}
 
 /* ============ PAINEL ============ */
