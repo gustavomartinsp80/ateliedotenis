@@ -105,12 +105,12 @@ Pares feitos no próprio box pulam o envio: Recebido › Em serviço › Pronto 
   resumo:"Administrador, atendente do box, Central de Operações e contador.",
   tags:["perfil","permissão","acesso","papel","função","atendente","contador","central","administrador"],
   corpo:`
-Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **função** escolhida pelo administrador em Configurações › Usuários.
+Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **função** escolhida pelo administrador em Configurações › Usuários. As telas de cada função podem ser ajustadas em Configurações › Permissões por perfil; a tabela abaixo mostra o padrão.
 
 | Função | O que vê | O que pode fazer |
 | --- | --- | --- |
 | Administrador | Tudo, de todas as lojas | Tudo, inclusive configurações, financeiro e usuários |
-| Atendente do box | Só a própria loja | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia |
+| Atendente do box | Só a própria loja | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia, pedir cancelamento |
 | Central de Operações | Os pares de todas as lojas | Receber os pares que chegam, iniciar, concluir |
 | Contador | Financeiro, relatórios e notas fiscais | Consultar, exportar, registrar notas emitidas |
 
@@ -120,7 +120,7 @@ Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **fun�
 - **Central:** Recebido, iniciar · Concluir · e voltar a etapa se marcou errado.
 - **Administrador:** qualquer etapa, para corrigir.
 
-> A atendente não vê OS de outra loja nem o financeiro. Os clientes, porém, são um cadastro único: ao digitar o WhatsApp de quem já foi em outra loja, o nome aparece sozinho. Veja [Cliente que já veio antes](cliente-cadastrado).
+> Só o administrador cancela OS, altera valores e mexe em pagamento já lançado; as outras funções pedem o cancelamento e ele aprova. Isso vale mesmo que a tela seja liberada, porque a trava está no banco. A atendente não vê OS de outra loja nem, no padrão, o financeiro. Os clientes, porém, são um cadastro único: ao digitar o WhatsApp de quem já foi em outra loja, o nome aparece sozinho. Veja [Cliente que já veio antes](cliente-cadastrado).
 `
 },
 {
@@ -196,6 +196,22 @@ O **?** fica no topo, ao lado da busca. A Central de ajuda também está em **Ma
 `
 },
 {
+  slug:"nova-versao",
+  titulo:"Aviso de nova versão do sistema",
+  categoria:"inicio",
+  resumo:"A faixa \"Nova versão disponível\" e o botão Atualizar agora.",
+  tags:["atualizar","atualização","nova versão","recarregar","versão","faixa","aviso","f5"],
+  corpo:`
+Quando sai uma melhoria no sistema, aparece uma faixa escura na parte de baixo da tela: **Nova versão do sistema disponível**, com o botão **Atualizar agora**.
+
+- Você pode terminar o que está fazendo e clicar quando for melhor. Nada muda sozinho.
+- Ao clicar, a página recarrega já na versão nova. O que estiver sendo digitado na Nova OS fica guardado.
+- O sistema confere se há versão nova a cada poucos minutos e sempre que você volta para a aba dele.
+
+> No celular, a faixa aparece logo acima da barra de menu.
+`
+},
+{
   slug:"celular",
   titulo:"Usar no celular e instalar na tela inicial",
   categoria:"inicio",
@@ -229,7 +245,7 @@ O ícone do Ateliê aparece junto com os outros aplicativos. No iPhone, as notif
   titulo:"Abrir uma ordem de serviço",
   categoria:"atendimento",
   resumo:"Cliente, pares, serviços, pagamento e salvar: a OS do começo ao fim.",
-  tags:["nova os","abrir","cadastrar","receber tênis","entrada","ordem","criar os"],
+  tags:["nova os","abrir","cadastrar","receber tênis","entrada","ordem","criar os","retroativa","data antiga","esqueci de lançar","esqueci de emitir"],
   telas:["nova"],
   papeis:["atendente"],
   corpo:`
@@ -240,7 +256,7 @@ A OS é aberta na hora em que o cliente deixa o tênis. Leva menos de um minuto 
 :::passos Abrir a OS
 1. nova_vazia.webp | nova.tel | Digite o **WhatsApp do cliente** com DDD. Se ele já veio, o nome aparece sozinho.
 2. nova_vazia.webp | nova.nome | Confira o **nome**. CPF e e-mail são opcionais: só peça se o cliente quiser nota fiscal.
-3. nova_vazia.webp | nova.item | Escolha o **item** (tênis, sapato, bota...), a cor, o número e a marca. A marca vem com sugestões.
+3. nova_vazia.webp | nova.item | Escolha o **item** (tênis, sapato, sapatilha, bota, bolsa, camisa, calça, bermuda...), a cor, o número e a marca. A marca vem com sugestões.
 4. nova_vazia.webp | nova.central | **Enviar este par para a central:** marque se o serviço for feito na central. Desmarcado, o par é feito no box.
 5. nova_vazia.webp | nova.servico | Toque nos **serviços** do par. Dá para marcar vários. O preço e o prazo de cada um aparecem no botão.
 6. nova_cheia.webp | nova2.addPar | Mais de um par? **+ Adicionar outro tênis / par**. Para um par igual, use **Duplicar par**.
@@ -406,7 +422,7 @@ Se o administrador criou outros modelos (lembrete de retirada, pedido de avalia�
   titulo:"Achar uma OS, um par ou um cliente",
   categoria:"inicio",
   resumo:"Busca do topo, tela Ordens e filtros de situação.",
-  tags:["procurar","pesquisar","encontrar","lacre","número","telefone","ordens","filtro"],
+  tags:["procurar","pesquisar","encontrar","lacre","número","telefone","ordens","filtro","ordenar","papel","talão","importada"],
   telas:["ordens"],
   papeis:["atendente","central"],
   corpo:`
@@ -414,18 +430,26 @@ Se o administrador criou outros modelos (lembrete de retirada, pedido de avalia�
 
 Fica no alto de todas as telas (atalho \`/\`). Digite e tecle Enter:
 
-- o **número da OS** (\`CTU-0012\`) ou o **código do par** (\`CTU-0012-1\`): a OS abre direto;
+- o **número da OS** (\`CTU-0012\`, ou \`CTU-P0181\` para as do papel) ou o **código do par** (\`CTU-0012-1\`): a OS abre direto;
 - o **nome** ou o **telefone** do cliente: leva para a tela Ordens com a busca aplicada.
 
 ## A tela Ordens
 
 :::passos Filtrar as ordens
 1. ordens.webp | ordens.busca | Busque por **nome, telefone ou número**.
-2. ordens.webp | ordens.situacao | Escolha a **situação**: abertas, com saldo a receber, entregues, canceladas ou todas.
+2. ordens.webp | ordens.situacao | Escolha a **situação**: abertas, com saldo a receber, entregues, canceladas, OS em papel ou todas.
 3. ordens.webp | ordens.linha | Clique na linha para **abrir a OS**.
 :::
 
 A coluna **Saldo** mostra o que falta receber. "1 pronto(s)" na coluna Pares indica que já tem par esperando o cliente.
+
+## Ordenar a lista
+
+Clique no nome de qualquer coluna (OS, Cliente, Entrada, Previsão, Total, Saldo...) para ordenar por ela. Clique de novo para inverter. A setinha mostra a coluna e o sentido. No padrão, a lista vem da entrada mais recente para a mais antiga.
+
+## OS do talão de papel
+
+As OS feitas no talão antes do sistema foram cadastradas depois, com um **P** no número: a 0181 do papel é a **CTU-P0181**, e o código do par é CTU-P0181-1. Elas aparecem com "em papel" embaixo do número e têm a situação **OS em papel (importadas)** no filtro. Para achar uma, digite o número do papel (por exemplo, 0181). As OS do sistema seguem numeração própria (CTU-0001, CTU-0002...), então as duas nunca se confundem.
 `
 },
 
@@ -688,7 +712,7 @@ Uma vez por semana (ou quando faltar um par), baixe a **Conferência por nicho**
   slug:"cancelar-os",
   titulo:"Cancelar uma OS",
   categoria:"entrega",
-  resumo:"Quando o cliente desiste ou a OS foi aberta por engano.",
+  resumo:"Quando o cliente desiste ou a OS foi aberta por engano: a atendente pede e o administrador aprova.",
   tags:["cancelar","desistiu","excluir","apagar","errada","duplicada","aprovar","pedido","solicitar"],
   telas:["ordens"],
   papeis:["atendente"],
@@ -816,6 +840,10 @@ O Painel responde uma pergunta: **o que precisa de atenção agora?**
 | Em andamento | Todos os pares ainda não entregues |
 
 > Para a central, o Painel se chama **Prazos**.
+
+## Cancelamentos para aprovar (administrador)
+
+Quando alguém pede o cancelamento de uma OS, o pedido aparece em amarelo no topo do Painel do administrador, com o número, o cliente, quem pediu e o motivo. Clique para abrir a OS e escolher **Aprovar cancelamento** ou **Recusar**. Veja [Cancelar uma OS](cancelar-os).
 `
 },
 {
@@ -880,7 +908,7 @@ Cada aparelho precisa ser ativado uma vez.
   corpo:`
 :::passos Usar os relatórios
 1. relatorios.webp | rel.periodo | Escolha o **período**: 7 dias, 30 dias, mês ou datas.
-2. relatorios.webp | rel.kpis | Os **indicadores** comparam com o período anterior de mesmo tamanho. ▲ subiu, ▼ caiu.
+2. relatorios.webp | rel.kpis | Os **indicadores** comparam com o período anterior de mesmo tamanho. ▲ subiu, ▼ caiu. "Sem base de comparação" aparece quando o período anterior teve movimento pequeno demais para comparar.
 3. relatorios.webp | rel.evo | **Evolução mês a mês:** alterne entre Recebido, Pares e Ticket médio. Passe o mouse nas colunas para ver o valor.
 :::
 
@@ -900,9 +928,11 @@ Cada aparelho precisa ser ativado uma vez.
 
 - **Receitas e despesas por mês** e o resultado.
 - **Clientes novos e recorrentes**.
-- **Tempo em cada etapa:** espera no box, ida, serviço, volta e espera do cliente, por loja. Mostra onde o par demora.
+- **Tempo em cada etapa:** espera no box, ida, serviço, volta e espera do cliente, por loja, em dias (ou horas, quando é menos de um dia). Mostra onde o par demora. As OS em papel não entram, porque não têm as etapas marcadas.
 - **Prontos esperando o cliente:** por tempo de espera, com o valor a receber.
-- **Mix de serviços**, **pares e recebido por dia**, **dia da semana e horário** (para a escala) e **por atendente**.
+- **Mix de serviços**, **pares e recebido por dia** (com total, média e dia de pico), **dia da semana e horário** (para a escala) e **por atendente**.
+
+> Em todos os gráficos, passe o mouse (ou toque, no celular) sobre a coluna para ver o dia e o valor.
 
 > O seletor de unidade do topo vale para os relatórios. "Tempo em cada etapa" só é confiável se cada etapa for marcada na hora em que acontece.
 `
@@ -1259,6 +1289,13 @@ window.AJ_TAREFAS = [
   { quero:"Pagar o motoboy com o dinheiro do caixa",      slug:"caixa-saida",       papeis:["atendente"] },
   { quero:"Desfazer uma etapa marcada errado",            slug:"corrigir-etapa",    papeis:["atendente","central"] },
   { quero:"Cancelar uma OS",                              slug:"cancelar-os",       papeis:["atendente"] },
+  { quero:"Pedir o cancelamento de uma OS",               slug:"cancelar-os",       papeis:["atendente","central"] },
+  { quero:"Aprovar um pedido de cancelamento",            slug:"cancelar-os",       admin:true },
+  { quero:"Lançar uma OS que esqueci de abrir no dia",    slug:"abrir-os",          papeis:["atendente"] },
+  { quero:"Achar uma OS do talão de papel",               slug:"buscar-os",         papeis:["atendente","central"] },
+  { quero:"Ordenar a lista de ordens",                    slug:"buscar-os",         papeis:["atendente","central"] },
+  { quero:"Atualizar o sistema para a versão nova",       slug:"nova-versao" },
+  { quero:"Escolher o que cada função vê no menu",        slug:"usuarios",          admin:true },
   { quero:"Trocar minha senha",                           slug:"entrar-e-senha" },
   { quero:"Esqueci minha senha",                          slug:"entrar-e-senha" },
   { quero:"Entender o que significa cada parte da etiqueta", slug:"etiqueta",       papeis:["atendente"] },
