@@ -704,6 +704,7 @@ function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet'
   if(S.modal.t==='os')h=htmlOS(S.os[S.modal.id]);
   else if(S.modal.t==='unid')h=htmlUnidForm();
   else if(S.modal.t==='cli')h=htmlCliente(S.modal.tel);
+  else if(S.modal.t==='nfe')h=htmlNFEmit(S.modal.id);
   else if(S.modal.t==='senha')h=htmlSenha();
   else if(S.modal.t==='mais')h=htmlMais();
   else if(S.modal.t==='notif')h=htmlNotif();
@@ -968,21 +969,55 @@ async function csv(){const ym=S.finMes;const un=S.unitSel;const inM=d=>d&&d.slic
   await baixar(`Financeiro ${ym}${un!=='todas'?' '+(S.unid[un]?.nome||''):''}.csv`,'﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'))}
 
 /* ============ NOTAS ============ */
-function discrNF(o){return `Serviços conforme OS ${o.numFmt}: `+o.itens.map(it=>`${descItem(it)} (${it.servicos.map(s=>s.nome).join(' + ')})`).join('; ')}
+/* ============ Ficha de emissão da NFS-e (copiar e colar no Emissor Nacional) ============ */
+const EMISSOR_URL='https://www.nfse.gov.br/emissornacional';
+const NF_TXT_PADRAO='Serviços de limpeza, restauração e conserto de calçados e artigos conforme OS {os}: {itens}.';
+function textoNF(o){const u=S.unid[o.unidade]||{};const itens=o.itens.map(it=>`${descItem(it)} (${it.servicos.map(s=>s.nome).join(' + ')})`).join('; ');
+  return (u.nfTexto||NF_TXT_PADRAO).replace(/\{os\}/g,o.numFmt).replace(/\{itens\}/g,itens).replace(/\{cliente\}/g,o.cliente?.nome||'').replace(/\{data\}/g,br(o.entradaYmd))}
+function limiteNF(o){const p=parseInt(S.unid[o.unidade]?.nfPrazo);if(!(p>=0))return null;const d=fromYmd(o.entradaYmd);d.setDate(d.getDate()+p);return ymd(d)}
+function competenciaNF(o){const e=o.itens.flatMap(it=>(it.hist||[]).filter(h=>h.e==='entregue').map(h=>ymdOf(h.em))).sort().pop();return e||hoje()}
+function htmlNFEmit(id){const o=S.os[id];if(!o)return '<h2>Nota fiscal</h2><p class="empty">OS não encontrada.</p>';const u=S.unid[o.unidade]||{};
+  const doc=digits(o.nf?.doc||o.cliente?.cpf||'');const lim=limiteNF(o);
+  const campo=(rot,val,{copia=val,obs='',grande=false}={})=>`<div class="nfc${grande?' g':''}"><div class="nfc-l">${rot}${obs?`<span class="sub"> · ${obs}</span>`:''}</div><div class="nfc-v">${val?esc(val):'<span class="sub">—</span>'}</div>${copia?`<button type="button" class="btn s" data-act="copiarCampo" data-v="${esc(copia)}">Copiar</button>`:'<span></span>'}</div>`;
+  const falta=[!u.cnpj&&'CNPJ',!u.nfCod&&'código de tributação',!u.nfAliq&&'alíquota'].filter(Boolean);
+  return `<h2 style="margin-top:34px">Emitir nota · ${esc(o.numFmt)}</h2>
+  <p class="note" style="margin:4px 0 12px">${esc(u.nome||'')} · entrada ${br(o.entradaYmd)}${lim?` · emitir até <b class="${lim<hoje()?'late':''}">${br(lim)}</b>`:''}</p>
+  <ol class="nfp"><li>Abra o Emissor Nacional e entre com o CNPJ desta loja${u.cnpj?` (<b>${esc(fmtDoc(u.cnpj))}</b>)`:''}.</li><li>Copie cada campo abaixo e cole no lugar correspondente da nota.</li><li>Depois de emitir, informe o número da nota aqui embaixo.</li></ol>
+  <p><a class="btn p" href="${EMISSOR_URL}" target="_blank" rel="noopener">Abrir Emissor Nacional ↗</a></p>
+  ${falta.length?`<p class="warn">Falta configurar em Configurações › Unidades › ${esc(u.nome||'')}: ${falta.join(', ')}. Confirme com o contador.</p>`:''}
+  <h3>Tomador (cliente)</h3>
+  ${campo(doc.length===14?'CNPJ':'CPF',doc?fmtDoc(doc):'',{copia:doc,obs:doc?'':'cliente sem CPF/CNPJ: confira se pode emitir sem identificar'})}
+  ${campo('Nome',o.cliente?.nome||'')}
+  ${o.cliente?.email?campo('E-mail',o.cliente.email):''}
+  ${campo('Telefone',fone(o.cliente?.tel),{copia:digits(o.cliente?.tel)})}
+  <h3>Serviço</h3>
+  ${campo('Data de competência',br(competenciaNF(o)),{obs:'dia da entrega ou hoje'})}
+  ${campo('Código de tributação nacional',u.nfCod||'')}
+  ${campo('Descrição do serviço',textoNF(o),{grande:true})}
+  ${campo('Valor do serviço',brl(o.total).replace('R$','').trim(),{obs:o.desconto?`já com desconto de ${brl(o.desconto)}`:''})}
+  ${campo('Alíquota do ISS',u.nfAliq?String(u.nfAliq).replace('.',',')+'%':'',{copia:u.nfAliq?String(u.nfAliq).replace('.',','):''})}
+  <h3>Depois de emitir</h3>
+  <div class="grid"><label><span>Número da nota${REQ}</span><input id="nfeNum" inputmode="numeric" value="${esc(S.nfeNum||'')}" autocomplete="off"></label>
+   <label>PDF ou XML da nota (opcional)<input type="file" id="nfeArq" accept=".pdf,.xml,application/pdf,text/xml,application/xml"></label></div>
+  <p class="row" style="margin-top:12px;gap:8px"><button class="btn p" data-act="nfeOK" data-id="${esc(o.id)}">Marcar como emitida</button><button class="btn" data-act="fechar">Depois</button></p>`}
+
+function discrNF(o){return textoNF(o)}
 function vNotas(){const un=S.unitSel;const l=Object.values(S.os).filter(o=>o.nf?.precisa&&o.status!=='cancelada'&&(un==='todas'||o.unidade===un)).sort((a,b)=>a.entrada<b.entrada?1:-1);
-  const pend=l.filter(o=>o.nf.status!=='emitida'),emi=l.filter(o=>o.nf.status==='emitida');const ro=papel()!=='dono';const sel=S.nfSel||(S.nfSel={});const nSel=pend.filter(o=>sel[o.id]).length;
+  const pend=l.filter(o=>o.nf.status!=='emitida').sort((a,b)=>(limiteNF(a)||a.entradaYmd).localeCompare(limiteNF(b)||b.entradaYmd)||a.entrada.localeCompare(b.entrada)),emi=l.filter(o=>o.nf.status==='emitida');const ro=papel()!=='dono';const sel=S.nfSel||(S.nfSel={});const nSel=pend.filter(o=>sel[o.id]).length;
   const imp=S.nfImport||[];
-  return `<h1>Notas fiscais de serviço</h1>
+  const atras=pend.filter(o=>{const l=limiteNF(o);return l&&l<hoje()}).length,venceHoje=pend.filter(o=>limiteNF(o)===hoje()).length;
+  return `<div><h1 style="margin:0">Notas fiscais de serviço</h1><p class="pg-sub">Emitidas no Emissor Nacional da NFS-e. Clique em <b>Emitir</b> para abrir a ficha com os dados prontos para copiar.</p></div>
+  <div class="kgrid"><div class="kpi y"><span>Pendentes</span><b>${pend.length}</b><span class="sub">${brl(pend.reduce((a,o)=>a+o.total,0))}</span></div><div class="kpi ${atras?'red':''}"><span>Fora do prazo${Q('Notas pendentes cujo prazo de emissão já passou. O prazo é definido por loja em Configurações › Unidades.')}</span><b>${atras}</b></div><div class="kpi o"><span>Vencem hoje</span><b>${venceHoje}</b></div><div class="kpi g"><span>Emitidas no mês</span><b>${emi.filter(o=>(o.nf.em||'').slice(0,7)===mesAtual()).length}</b></div></div>
   ${ro?'':`<div class="card"><h2>Anexar notas emitidas${Q('Selecione os PDFs ou XMLs das notas emitidas no Emissor Nacional da NFS-e (nfse.gov.br) (pode ser vários de uma vez). O sistema lê cada arquivo, procura o nº da OS, o CPF/CNPJ e o valor, e marca a OS como emitida com o número da nota. O arquivo fica anexado à OS.')}</h2>
    <div class="row"><label class="btn p" style="cursor:pointer">Escolher arquivos (PDF ou XML)<input type="file" id="nfFiles" accept=".pdf,.xml,application/pdf,text/xml,application/xml" multiple hidden></label>${S.nfLendo?'<span class="note">Lendo arquivos…</span>':''}</div>
-   <p class="note">Dica: no portal, cole na discriminação o texto do botão "Copiar texto p/ nota" (traz o nº da OS). Assim a identificação fica certeira.</p>
+   <p class="note">Dica: a descrição da ficha de emissão já traz o nº da OS. Assim, ao anexar o arquivo, o sistema identifica a OS sozinho.</p>
    ${imp.length?`<table class="stack" style="margin-top:10px"><thead><tr><th>Arquivo</th><th>Nº da nota</th><th>Valor lido</th><th>OS</th><th>Situação</th></tr></thead><tbody>${imp.map((r,k)=>`<tr><td>${esc(r.nome)}</td><td>${r.ok?esc(r.numero):`<input data-imp="numero" data-k="${k}" value="${esc(r.numero||'')}" style="max-width:110px">`}</td><td>${r.valor?brl(r.valor):'—'}</td>
      <td>${r.ok?`<b>${esc(S.os[r.osId]?.numFmt||'')}</b>`:`<select data-imp="osId" data-k="${k}"><option value="">Escolher OS…</option>${pend.map(o=>`<option value="${esc(o.id)}"${r.osId===o.id?' selected':''}>${esc(o.numFmt)} · ${esc(o.cliente?.nome)} · ${brl(o.total)}</option>`).join('')}</select>`}</td>
      <td>${r.ok?`<span class="ok">Marcada como emitida</span>`:`<span class="${r.erro?'late':'today'}">${esc(r.motivo||'Confirme a OS')}</span> <button class="btn s p" data-act="impOK" data-k="${k}">Marcar</button>`}</td></tr>`).join('')}</tbody></table><p><button class="btn s" data-act="impLimpar">Limpar lista</button></p>`:''}</div>`}
   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Pendentes (${pend.length})</h2>${!ro&&pend.length?`<button class="btn p" data-act="nfLote" ${nSel?'':'disabled'}>Marcar ${nSel||''} selecionada(s) como emitida(s)</button>`:''}</div>
-   ${pend.length?`<table class="stack" style="margin-top:8px"><thead><tr>${ro?'':`<th><input type="checkbox" id="nfTodas" style="width:22px;min-height:22px" aria-label="Selecionar todas"${nSel&&nSel===pend.length?' checked':''}></th>`}<th>OS</th><th>Cliente</th><th>CPF/CNPJ</th><th class="num">Valor</th><th>Entrada</th>${ro?'':'<th>Nº da nota (opcional)</th><th></th>'}</tr></thead><tbody>${pend.map(o=>`<tr>${ro?'':`<td><input type="checkbox" data-nfsel="${esc(o.id)}" style="width:22px;min-height:22px"${sel[o.id]?' checked':''} aria-label="Selecionar ${esc(o.numFmt)}"></td>`}<td class="click" data-os="${esc(o.id)}"><b>${esc(o.numFmt)}</b></td><td>${esc(o.cliente?.nome)}</td><td>${esc(o.nf.doc||'—')}</td><td class="num">${brl(o.total)}</td><td>${br(o.entradaYmd)}</td>${ro?'':`<td><input data-nfnum="${esc(o.id)}" value="${esc(S.nfNum?.[o.id]||'')}" placeholder="nº" style="max-width:120px"></td><td><button class="btn s" data-act="copiarNF" data-id="${esc(o.id)}">Copiar texto p/ nota</button></td>`}</tr>`).join('')}</tbody></table>`:'<p class="empty">Nenhuma nota pendente.</p>'}</div>
+   ${pend.length?`<table class="stack" style="margin-top:8px"><thead><tr>${ro?'':`<th><input type="checkbox" id="nfTodas" style="width:22px;min-height:22px" aria-label="Selecionar todas"${nSel&&nSel===pend.length?' checked':''}></th>`}<th>OS</th><th>Cliente</th><th>CPF/CNPJ</th><th class="num">Valor</th><th>Entrada</th><th>Emitir até</th>${ro?'':'<th>Nº da nota (opcional)</th><th></th>'}</tr></thead><tbody>${pend.map(o=>`<tr>${ro?'':`<td><input type="checkbox" data-nfsel="${esc(o.id)}" style="width:22px;min-height:22px"${sel[o.id]?' checked':''} aria-label="Selecionar ${esc(o.numFmt)}"></td>`}<td class="click" data-os="${esc(o.id)}"><b>${esc(o.numFmt)}</b></td><td>${esc(o.cliente?.nome)}</td><td>${esc(o.nf.doc||'—')}</td><td class="num">${brl(o.total)}</td><td>${br(o.entradaYmd)}</td><td>${(()=>{const l=limiteNF(o);return l?`<span class="${l<hoje()?'late':l===hoje()?'today':''}">${br(l)}</span>`:'—'})()}</td>${ro?'':`<td><input data-nfnum="${esc(o.id)}" value="${esc(S.nfNum?.[o.id]||'')}" placeholder="nº" style="max-width:120px"></td><td><button class="btn s p" data-act="abrirNFE" data-id="${esc(o.id)}">Emitir</button></td>`}</tr>`).join('')}</tbody></table>`:'<p class="empty">Nenhuma nota pendente.</p>'}</div>
   <div class="card"><h2>Emitidas</h2>${emi.length?`<table class="stack"><thead><tr><th>OS</th><th>Cliente</th><th>Nota</th><th class="num">Valor</th><th>Emitida em</th><th>Arquivos</th></tr></thead><tbody>${emi.slice(0,200).map(o=>`<tr><td class="click" data-os="${esc(o.id)}"><b>${esc(o.numFmt)}</b></td><td>${esc(o.cliente?.nome)}</td><td>${esc(o.nf.numero||'sem nº')}</td><td class="num">${brl(o.total)}</td><td>${brdt(o.nf.em)}</td><td>${(o.nf.arquivos||[]).map(f=>`<a href="#" data-blobhref="${esc(f.id)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join('<br>')||'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nenhuma nota registrada.</p>'}</div>
-  <div class="card"><h3>Integração NFS-e</h3><p class="note">Não configurada. Hoje a nota é emitida no Emissor Nacional da NFS-e (nfse.gov.br) e registrada aqui (marcando ou anexando o arquivo). Quando o regime tributário estiver definido, este ponto recebe a integração com um emissor (CNPJ e inscrição municipal do prestador, certificado digital A1, código do serviço e alíquota de ISS, a confirmar com o contador).</p></div>`}
+  <div class="card"><h3>Integração NFS-e</h3><p class="note">Sem integração automática: a nota é emitida no Emissor Nacional da NFS-e (nfse.gov.br) com a ficha de emissão e registrada aqui. Os dados fiscais de cada loja (CNPJ, inscrição municipal, código de tributação, alíquota e texto da descrição) ficam em Configurações › Unidades.</p></div>`}
 /* Ponto de integração NFS-e: substituir quando houver emissor contratado. */
 const NFSE={configurada:false,async emitir(os){throw new Error('Integração NFS-e não configurada')}};
 let pdfjsP=null;
@@ -1083,6 +1118,12 @@ function htmlUnidForm(){const u=S.unidForm;const fer=(u.feriados||[]).slice().so
  <label>Endereço<input data-uf="endereco" value="${esc(u.endereco||'')}"></label><label>WhatsApp da unidade<input data-uf="telefone" value="${esc(u.telefone||'')}"></label>
  <label>Sigla da loja (2 a 4 letras)${Q('Aparece no número da OS, no lacre e na etiqueta de cada par (ex.: CTU-0012-1). Precisa ser única para a central não confundir pares de lojas diferentes.')}<input data-uf="sigla" maxlength="4" value="${esc(u.sigla||'')}" style="text-transform:uppercase"></label>
  <label>Cor da etiqueta${Q('Cor da faixa na etiqueta em folha A4 e nas telas. Na impressora térmica (preto e branco) a loja é identificada pela faixa preta com a sigla; se quiser, use rolos ou lacres coloridos nesta cor.')}<select data-uf="cor">${CORES_ETQ.map(([c,n])=>`<option value="${c}"${(u.cor||'#f7c531')===c?' selected':''}>${n}</option>`).join('')}</select></label><label>Próximo nº de OS<input data-uf="proximo" inputmode="numeric" value="${esc(u.proximo||'')}"></label>
+ ${u.tipo!=='central'?`</div><h3 style="margin:18px 0 4px">Nota fiscal (Emissor Nacional)${Q('Dados usados na ficha de emissão da nota. Confirme o código, a alíquota e o texto com o contador. Se a loja não tiver CNPJ próprio, repita os dados da empresa que emite as notas dela.')}</h3><div class="grid">
+ <label>Inscrição municipal<input data-uf="im" value="${esc(u.im||'')}"></label>
+ <label>Código de tributação nacional${Q('O código do serviço no Emissor Nacional (lista nacional de serviços). Peça ao contador; para limpeza e conserto de calçados costuma ser um subitem do item 14, mas confirme.')}<input data-uf="nfCod" value="${esc(u.nfCod||'')}" placeholder="a confirmar"></label>
+ <label>Alíquota do ISS (%)<input data-uf="nfAliq" inputmode="decimal" value="${esc(u.nfAliq||'')}" placeholder="a confirmar"></label>
+ <label>Prazo para emitir (dias após a entrada)${Q('Opcional. Define a data limite que aparece na fila de notas. Em branco, a fila só ordena pela data de entrada.')}<input data-uf="nfPrazo" inputmode="numeric" value="${esc(u.nfPrazo??'')}" placeholder="opcional"></label></div>
+ <label style="margin-top:10px">Texto da descrição do serviço${Q('Use {os} para o número da OS, {itens} para os pares e serviços, {cliente} e {data}.')}<textarea data-uf="nfTexto" rows="2" placeholder="${esc(NF_TXT_PADRAO)}">${esc(u.nfTexto||'')}</textarea></label><div class="grid">`:''}
  <label>Situação<select data-uf="ativa"><option value="1"${u.ativa!==false?' selected':''}>Ativa</option><option value="0"${u.ativa===false?' selected':''}>Inativa</option></select></label></div>
  ${u.tipo!=='central'?`<div style="margin-top:12px"><span class="note">Padrão da etiqueta desta loja</span>${etqPreview(u)}</div>`:''}
  <div class="g2" style="margin-top:14px"><div class="card" style="margin:0"><h3>Horário de funcionamento${Q('Dias marcados como fechados não contam no prazo de entrega. O horário fica registrado para consulta.')}</h3>
@@ -1231,7 +1272,7 @@ document.addEventListener('click',async e=>{
      const sg=(u.sigla||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(u.tipo!=='central'&&(sg.length<2||sg.length>4)){toast('Sigla da loja: de 2 a 4 letras ou números.');break}
      if(sg&&Object.values(S.unid).some(x=>x.id!==u.id&&siglaDe(x)===sg)){toast('Essa sigla já é usada por outra unidade.');break}
      const id=u._novo?('u'+rid()):u.id;const ordem=u._novo?Object.keys(S.unid).length+1:(u.ordem||0);
-     const doc={nome:u.nome.trim(),tipo:u.tipo,enviarPadrao:!!u.enviarPadrao,local:!u.enviarPadrao,sigla:sg,cor:u.cor||'#f7c531',cnpj:(u.cnpj||'').trim(),endereco:u.endereco||'',telefone:digits(u.telefone),prefixo:sg?sg+'-':'',horario:u.horario,sabado:!!u.horario[6].aberto,domingo:!!u.horario[0].aberto,ativa:u.ativa!==false,feriados:[...new Set(u.feriados||[])].sort(),ordem};
+     const doc={nome:u.nome.trim(),tipo:u.tipo,enviarPadrao:!!u.enviarPadrao,local:!u.enviarPadrao,sigla:sg,cor:u.cor||'#f7c531',cnpj:(u.cnpj||'').trim(),im:(u.im||'').trim(),nfCod:(u.nfCod||'').trim(),nfAliq:String(u.nfAliq||'').trim().replace(',','.'),nfPrazo:String(u.nfPrazo??'').trim()===''?'':String(parseInt(u.nfPrazo)||0),nfTexto:(u.nfTexto||'').trim(),endereco:u.endereco||'',telefone:digits(u.telefone),prefixo:sg?sg+'-':'',horario:u.horario,sabado:!!u.horario[6].aberto,domingo:!!u.horario[0].aberto,ativa:u.ativa!==false,feriados:[...new Set(u.feriados||[])].sort(),ordem};
      if(await w('unidades/'+id,doc)){const px=parseInt(u.proximo);if(px>0)await w('seq/'+id,{proximo:px});fecharModal();toast('Unidade salva.')}break}
    case'addTx':{const l=clone(taxas());l.push({id:'f'+rid(),nome:'Nova forma',pct:0});await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
    case'rmTx':{const l=clone(taxas());l.splice(i,1);await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
@@ -1251,6 +1292,11 @@ document.addEventListener('click',async e=>{
    case'minhaSenha':S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50);break;
    case'sair':window.SB?.auth.signOut().then(()=>location.reload());break;
    case'focarBusca':{const b=$('#busca');if(b){b.focus();b.scrollIntoView({block:'center'})}break}
+   case'abrirNFE':S.nfeNum='';S.modal={t:'nfe',id:a.dataset.id};renderModal();break;
+   case'copiarCampo':{try{await navigator.clipboard.writeText(a.dataset.v||'');const t=a.textContent;a.textContent='Copiado ✓';a.classList.add('ok');setTimeout(()=>{a.textContent=t;a.classList.remove('ok')},1400)}catch(_){toast('Não foi possível copiar.')}break}
+   case'nfeOK':{const id=a.dataset.id;const num=($('#nfeNum')?.value||'').trim();if(!num){toast('Informe o número da nota.');$('#nfeNum')?.focus();break}
+     a.disabled=true;let arq=null;const f=$('#nfeArq')?.files?.[0];if(f&&S.assets){try{const up=await S.assets.upload(f);arq={id:up.id,nome:f.name}}catch(e){toast('Arquivo não anexado; a nota foi registrada sem ele.')}}
+     if(await marcarNF(id,num,arq)){S.modal=null;renderModal();toast(`Nota ${num} registrada na ${S.os[id]?.numFmt||'OS'}.`)}else a.disabled=false;break}
    case'cliOrd':S.cliOrd=a.dataset.k;S.cliLim=60;renderAll();break;
    case'cliMais':S.cliLim=(S.cliLim||60)+60;renderAll();break;
    case'cliEditar':S.cliEd=S.modal?.tel;S.cliErr='';renderModal();break;

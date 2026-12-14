@@ -47,7 +47,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612141100"></script>
+<script src="tabela.js?v=202612141130"></script>
 </head>
 <body>
 <style>
@@ -485,6 +485,12 @@ main .kgrid .kpi b{font-size:clamp(22px,2.1vw,32px);white-space:nowrap}
 .tl-i{position:relative;display:flex;gap:12px;padding:10px 8px 10px 0;cursor:pointer;border-radius:10px}.tl-i:hover{background:light-dark(#f6f7fa,#1b2747)}
 .tl-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--grn);margin-top:3px;box-shadow:0 0 0 3px var(--card);z-index:1}.tl-dot.ab{background:var(--y)}.tl-dot.x{background:var(--mut)}
 .tl-c{flex:1;min-width:0;font-size:14px;line-height:1.45}
+.nfp{margin:0 0 12px;padding-left:20px;font-size:14px;color:var(--mut)}.nfp li{margin:3px 0}
+.nfc{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--fld);margin:6px 0}
+.nfc-l{font:800 11.5px system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.nfc-l .sub{text-transform:none;letter-spacing:0;font-weight:500}
+.nfc-v{font-size:15px;font-weight:600;word-break:break-word}.nfc.g .nfc-v{font-weight:500;line-height:1.45}
+.btn.ok{background:var(--grn)!important;color:#fff!important;border-color:var(--grn)!important}
+@media(max-width:700px){.nfc{grid-template-columns:1fr auto}.nfc-l{grid-column:1/-1}}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
 <main id="app"><p class="empty">Carregando o sistema…</p></main>
@@ -492,10 +498,10 @@ main .kgrid .kpi b{font-size:clamp(22px,2.1vw,32px);white-space:nowrap}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612141100"></script>
+<script src="config.js?v=202612141130"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612141100"></script>
+<script src="supa.js?v=202612141130"></script>
 
-<script src="app.js?v=202612141100"></script>
+<script src="app.js?v=202612141130"></script>
 </body>
 </html>
