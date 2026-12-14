@@ -941,11 +941,17 @@ async function baixar(nome,blob){if(!S.dl){toast('Download indisponível nesta v
 async function pdfOS(o){
   toast('Gerando PDF…',1500);
   const [J,lg]=await Promise.all([carregarPDF(),logo()]);const d=new J({unit:'mm',format:'a4'});const u=S.unid[o.unidade]||{};const cfg=S.cfg||{};
-  d.setFillColor(247,197,49);d.rect(0,0,210,34,'F');if(lg)d.addImage(lg,'JPEG',8,3,36,28);
-  d.setTextColor(19,33,63);d.setFont('helvetica','bold');d.setFontSize(10);d.text('LAVANDERIA - TINTURA - CONSERTOS EM CALÇADOS E ACESSÓRIOS DE COURO',48,10);
-  d.setFont('helvetica','normal');d.setFontSize(9.5);d.text([`${u.nome||''}${u.endereco?' · '+u.endereco:''}`,`${u.telefone?'WhatsApp '+fone(u.telefone):''}${cfg.instagram?'  ·  '+cfg.instagram:''}`,(u.cnpj||cfg.cnpj)?`CNPJ ${u.cnpj||cfg.cnpj}`:''].filter(Boolean),48,16);
-  d.setFont('helvetica','bold');d.setFontSize(9);d.text('ORDEM DE SERVIÇO',202,10,{align:'right'});d.setFontSize(20);d.text(o.numFmt,202,20,{align:'right'});
-  let y=44;d.setFontSize(10);d.setFont('helvetica','bold');d.text('Cliente:',10,y);d.setFont('helvetica','normal');d.text(`${o.cliente.nome}   ·   ${fone(o.cliente.tel)}`,28,y);
+  // cabeçalho: logo | dados da loja (largura limitada) | caixa com o nº da OS
+  const LX=48,LW=98;d.setFont('helvetica','bold');d.setFontSize(9);const tag=d.splitTextToSize('LAVANDERIA · TINTURA · CONSERTOS EM CALÇADOS E ACESSÓRIOS DE COURO',LW);
+  d.setFont('helvetica','normal');d.setFontSize(8.5);const inf=[u.nome||'',u.endereco||'',[u.telefone?'WhatsApp '+fone(u.telefone):'',cfg.instagram||''].filter(Boolean).join('  ·  '),(u.cnpj||cfg.cnpj)?`CNPJ ${u.cnpj||cfg.cnpj}`:''].filter(Boolean).flatMap(t=>d.splitTextToSize(t,LW));
+  const hTxt=tag.length*4+2+inf.length*3.9;const H=Math.max(34,hTxt+10);
+  d.setFillColor(247,197,49);d.rect(0,0,210,H,'F');if(lg)d.addImage(lg,'JPEG',8,(H-28)/2,36,28);
+  let ty=(H-hTxt)/2+3.2;d.setTextColor(19,33,63);d.setFont('helvetica','bold');d.setFontSize(9);d.text(tag,LX,ty,{lineHeightFactor:1.25});ty+=tag.length*4+2;
+  d.setFont('helvetica','normal');d.setFontSize(8.5);d.text(inf,LX,ty,{lineHeightFactor:1.3});
+  const bx=152,bw=50,bh=22,by=(H-bh)/2;d.setFillColor(255,255,255);d.roundedRect(bx,by,bw,bh,2.5,2.5,'F');
+  d.setFont('helvetica','bold');d.setFontSize(7.5);d.setTextColor(92,102,129);d.text('ORDEM DE SERVIÇO',bx+bw/2,by+7,{align:'center'});
+  d.setTextColor(19,33,63);d.setFontSize(o.numFmt.length>9?15:18);d.text(o.numFmt,bx+bw/2,by+16.5,{align:'center'});
+  let y=H+10;d.setFontSize(10);d.setFont('helvetica','bold');d.text('Cliente:',10,y);d.setFont('helvetica','normal');d.text(`${o.cliente.nome}   ·   ${fone(o.cliente.tel)}`,28,y);
   y+=6;d.setFont('helvetica','bold');d.text('Entrada:',10,y);d.setFont('helvetica','normal');d.text(brdt(o.entrada),28,y);d.setFont('helvetica','bold');d.text('Previsão de entrega:',90,y);d.setFont('helvetica','normal');d.text(br(o.prev),128,y);
   y+=6;d.text(`Palmilha: ${o.palmilha?'Sim':'Não'}    Cadarço: ${o.cadarco?'Sim':'Não'}`,10,y);
   y+=8;const cols=[[10,'Item'],[34,'Cor'],[56,'Nº'],[66,'Marca'],[90,'Lacre'],[114,'Serviço'],[200,'Valor']];
