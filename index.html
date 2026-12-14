@@ -34,6 +34,12 @@ main .kg-rel .kpi>span:first-child,main .kg-fin .kpi>span:first-child{min-height
 main .kg-rel .kpi .sub,main .kg-rel .kpi .dl{font-size:13px}
 @media(max-width:700px){main .kg-rel,main .kg-fin{grid-template-columns:repeat(2,1fr)}main .kgrid .kpi b,main .kg-fin .kpi b{font-size:clamp(16px,4.6vw,22px)}}
 table.perm td.pc,table.perm th:not(:first-child){text-align:center}table.perm td.mut{color:var(--mut)}table.perm input{width:18px;height:18px}
+
+.nv-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:90;display:flex;align-items:center;gap:14px;max-width:min(680px,calc(100vw - 24px));padding:12px 14px 12px 18px;border-radius:14px;background:#13213f;color:#fff;font-size:14px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:nvIn .25s ease-out}
+.nv-bar .btn{flex:none;white-space:nowrap}
+@keyframes nvIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:900px){.nv-bar{bottom:calc(78px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:10px;font-size:13px}}
+@media print{.nv-bar{display:none}}
 </style>
 <style>
 :root{color-scheme:light dark;--y:#f7c531;--n:#13213f;--bg:light-dark(#fbf8ef,#0d1529);--card:light-dark(#fff,#16213d);--ink:light-dark(#13213f,#eef1f8);--mut:light-dark(#5c6681,#9aa6c2);--line:light-dark(#e4dfcf,#2a3658);--red:light-dark(#c8371e,#ff7a5c);--grn:light-dark(#1d7a4a,#5fd39a);--org:light-dark(#b8650a,#ffb35c);--hl:light-dark(#fff4cc,#2b2a17)}
@@ -57,7 +63,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612141730"></script>
+<script src="tabela.js?v=202612141800"></script>
 </head>
 <body class="carregando">
 <style>
@@ -631,10 +637,10 @@ body.carregando .top,body.carregando nav.tabs{visibility:hidden}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612141730"></script>
+<script src="config.js?v=202612141800"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612141730"></script>
+<script src="supa.js?v=202612141800"></script>
 
-<script src="app.js?v=202612141730"></script>
+<script src="app.js?v=202612141800"></script>
 </body>
 </html>
