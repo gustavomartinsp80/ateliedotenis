@@ -45,9 +45,12 @@ function porBox(unidades) {
 
 // dados = { unidades:{id:{...}}, cfg:{...}, os:[...], vendas:[...], desp:[...] }
 function montarDiario(dados, agora = Date.now()) {
-  const hoje = ymdL(local(agora)); const ontem = addDias(hoje, -1);
+  const hoje = ymdL(local(agora));
   const U = dados.unidades || {};
   const caixas = porBox(U);
+  // "ontem" = último dia em que alguma loja abriu (na segunda, o sábado; depois de feriado, o dia antes dele)
+  let ontem = addDias(hoje, -1);
+  for (let i = 0; i < 7 && caixas.length && !caixas.some(u => isUtil(ontem, u)); i++) ontem = addDias(ontem, -1);
   const linhas = []; const tot = { atrasados: 0, hoje: 0, amanha: 0, parados: 0, semAviso: 0, transito: 0 };
   const det = {};
   for (const u of caixas) det[u.id] = { u, atrasados: [], hoje: [], amanha: [], parados: [], transito: [] };
@@ -154,7 +157,7 @@ function htmlEmail(r, link) {
     h.push(`<p style="margin:0 0 12px"><b>${e(r.curto)}</b></p>`);
     for (const b of r.porBox) h.push(`<h3 style="margin:12px 0 4px">${e(b.box)}</h3><ul style="margin:0;padding-left:18px">${b.itens.map(i => `<li>${e(i)}</li>`).join('')}</ul>`);
     if (r.nf.pendentes) h.push(`<h3 style="margin:12px 0 4px">Notas fiscais</h3><p style="margin:0">${r.nf.pendentes} pendente(s). Mais antiga: ${e(r.nf.maisAntiga.num)} (${r.nf.maisAntiga.dias} dias).</p>`);
-    h.push(`<h3 style="margin:12px 0 4px">Ontem (${br(r.ontem.data)})</h3><p style="margin:0">Recebido ${brl(r.ontem.recebido)} · ${r.ontem.osAbertas} OS abertas · ${r.ontem.paresEntregues} pares entregues. A receber em OS abertas: ${brl(r.aReceber)}.</p>`);
+    h.push(`<h3 style="margin:12px 0 4px">${r.ontem.data === addDias(r.data, -1) ? 'Ontem' : 'Último dia aberto'} (${diaSem(r.ontem.data)}, ${br(r.ontem.data)})</h3><p style="margin:0">Recebido ${brl(r.ontem.recebido)} · ${r.ontem.osAbertas} OS abertas · ${r.ontem.paresEntregues} pares entregues. A receber em OS abertas: ${brl(r.aReceber)}.</p>`);
   } else {
     h.push(`<p style="margin:0 0 12px"><b>${e(r.curto)}</b></p><table cellpadding="6" style="border-collapse:collapse;font-size:14px"><tr style="background:#f7c531"><th align="left">Box</th><th align="right">Recebido</th><th align="right">OS</th><th align="right">Pares</th><th align="right">Entregues</th><th align="right">Ticket</th><th align="right">No prazo</th></tr>`);
     for (const b of r.boxes) h.push(`<tr style="border-bottom:1px solid #ddd"><td>${e(b.nome)}</td><td align="right">${brl(b.rec)}</td><td align="right">${b.os}</td><td align="right">${b.pares}</td><td align="right">${b.ent}</td><td align="right">${b.ticket ? brl(b.ticket) : '—'}</td><td align="right">${b.pctPrazo == null ? '—' : b.pctPrazo + '%'}</td></tr>`);
@@ -222,7 +225,10 @@ async function rodarAgendado() {
   const agora = Date.now(); const segunda = new Date(agora - 3 * 3600e3).getUTCDay() === 1;
   const { data: donos } = await db.from('perfis').select('id,nome,email').eq('papel', 'dono');
   const ids = (donos || []).map(p => p.id);
-  const avisos = [montarDiario(dados, agora)]; if (segunda) avisos.push(montarSemanal(dados, agora));
+  // dia em que nenhuma loja abre (feriado): sem resumo diário; o semanal da segunda continua
+  const hoje = ymdL(local(agora)); const boxes = porBox(dados.unidades || {});
+  const abreHoje = !boxes.length || boxes.some(u => isUtil(hoje, u));
+  const avisos = abreHoje ? [montarDiario(dados, agora)] : []; if (segunda) avisos.push(montarSemanal(dados, agora));
   const res = [];
   for (const a of avisos) {
     const t = textoPush(a);

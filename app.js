@@ -171,7 +171,7 @@ const DSEM_MIN=['domingo','segunda','terça','quarta','quinta','sexta','sábado'
 const diaSemana=d=>d?DSEM_MIN[fromYmd(d).getDay()]:'';
 const horaDe=iso=>{try{return new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Fortaleza'})}catch(e){return ''}};
 function vAvisos(){
-  const topo=`<div class="pg-top"><div><h1 style="margin:0">Avisos do dia</h1><p class="pg-sub">O resumo que chega por notificação às 7h30, de segunda a sábado. Às segundas vem também o resumo da semana anterior. Ficam guardados por 90 dias.</p></div><div class="row"><a class="btn" href="#painel">Ver a situação de agora</a><button class="btn" data-act="recarregarAvisos">Atualizar</button></div></div>`;
+  const topo=`<div class="pg-top"><div><h1 style="margin:0">Avisos do dia</h1><p class="pg-sub">O resumo que chega às 7h30, de segunda a sábado, antes de as lojas abrirem: o que vence hoje, o que atrasou e o movimento do último dia aberto. Às segundas vem também o resumo da semana anterior. Em feriado com todas as lojas fechadas não há resumo do dia. Ficam guardados por 90 dias.</p></div><div class="row"><a class="btn" href="#painel">Ver a situação de agora</a><button class="btn" data-act="recarregarAvisos">Atualizar</button></div></div>`;
   const l=S.avisosLista;
   if(!l){setTimeout(carregarAvisos,0);return topo+'<div class="card"><p class="empty">Carregando os avisos…</p></div>'}
   if(!l.length)return topo+`<div class="card"><p class="empty">${S.avisosErro?'Não foi possível carregar os avisos. Tente Atualizar.':'Nenhum aviso gerado ainda. O primeiro chega às 7h30 do próximo dia útil.'}</p></div>`;
@@ -190,7 +190,7 @@ function avDiario(c){const t=c.totais||{};const nf=c.nf||{};const o=c.ontem||{};
   const pb=c.porBox||[];
   h+=`<div class="g2">`;
   h+=`<div class="card"><h3>Por unidade</h3>${pb.length?pb.map(b=>`<div class="av-box"><b>${esc(b.box)}</b><ul>${(b.itens||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''):'<p class="empty" style="padding:6px 0">Nenhuma pendência nas unidades.</p>'}</div>`;
-  h+=`<div class="card"><h3>Ontem${o.data?` <span class="note">${br(o.data)}</span>`:''}</h3><div class="mini"><div><span>Recebido</span><b>${brl(o.recebido)}</b></div><div><span>OS abertas</span><b>${o.osAbertas||0}</b></div><div><span>Pares entregues</span><b>${o.paresEntregues||0}</b></div><div><span>A receber em OS abertas</span><b>${brl(c.aReceber)}</b></div></div></div>`;
+  h+=`<div class="card"><h3>${o.data&&c.data&&diasEntre(o.data,c.data)>1?'Último dia aberto':'Ontem'}${o.data?` <span class="note">${diaSemana(o.data)}, ${br(o.data)}</span>`:''}</h3><div class="mini"><div><span>Recebido</span><b>${brl(o.recebido)}</b></div><div><span>OS abertas</span><b>${o.osAbertas||0}</b></div><div><span>Pares entregues</span><b>${o.paresEntregues||0}</b></div><div><span>A receber em OS abertas</span><b>${brl(c.aReceber)}</b></div></div></div>`;
   h+=`</div>`;
   if((nf.lista||[]).length)h+=`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Notas fiscais pendentes</h3><a class="btn s" href="#notas">Abrir notas fiscais</a></div><table class="stack" style="margin-top:8px"><thead><tr><th>OS</th><th>Unidade</th><th class="num">Dias desde a entrada</th></tr></thead><tbody>${nf.lista.map(x=>`<tr><td data-l="OS"><b>${esc(x.num)}</b></td><td data-l="Unidade">${esc(S.unid[x.un]?.nome||x.un||'—')}</td><td data-l="Dias" class="num">${x.dias}</td></tr>`).join('')}</tbody></table></div>`;
   return h}
