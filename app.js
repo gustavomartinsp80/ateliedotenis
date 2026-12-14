@@ -1068,7 +1068,7 @@ const CFG_SEC=[
  ['unidades','loja','Unidades e calendário','loja box central horario feriado sigla etiqueta cor cnpj endereco'],
  ['pagamentos','caixa','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
  ['mensagens','msg','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente'],
- ['usuarios','usu','Usuários','usuario acesso funcao atendente dono contador central'],
+ ['usuarios','usu','Usuários','usuario acesso funcao atendente administrador dono contador central'],
  ['geral','config','Dados gerais','nome condicoes os termo garantia lacre etiqueta numerado'],
  ['notif','sino','Notificações','push aviso 7h30 resumo semanal celular computador'],
  ['uso','banco','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
@@ -1079,7 +1079,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'unidades':{const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));return `${u.filter(x=>x.ativa!==false).map(x=>x.nome).join(', ')||'nenhuma'} · horários, feriados e etiquetas`}
    case'pagamentos':return `${taxas().length} forma(s) · taxas da maquininha`;
    case'mensagens':return 'textos enviados na entrada e quando o par fica pronto';
-   case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} dono(s)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
+   case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} administrador(es)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
    case'geral':return `condições impressas na OS · etiqueta ${S.cfg?.lacreManual?'com lacre pré-numerado':'automática'}`;
    case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
    case'uso':{const u=S.uso;if(!u)return 'espaço usado e registro de alterações e acessos';const L=limites();const pc=Math.round(u.banco/L.banco*100);return `banco ${pc}% usado · ${u.qtd_auditoria} evento(s) de auditoria`}
@@ -1171,7 +1171,7 @@ function resumoAud(r){const m=r.mudou||{};
 function cfgUso(){const u=S.uso;const L=limites();const c=S.cfg||{};const dias=S.limpDias||90;
   const cand=Object.values(S.os).filter(o=>(o.status==='entregue'||o.status==='cancelada')&&(o.entregueEm||o.cancel?.em)&&diasEntre(ymdOf(o.entregueEm||o.cancel.em),hoje())>=dias&&o.itens.some(it=>it.fotos?.length));
   const nf=cand.reduce((a,o)=>a+o.itens.reduce((b,it)=>b+(it.fotos?.length||0),0),0);const aud=S.audLista;
-  return `<div class="g2"><div class="card"><h3>Espaço usado${Q('O plano gratuito do Supabase inclui 500 MB de banco e 1 GB de arquivos. Ajuste os limites se mudar de plano. Acima de 70% aparece um aviso no Painel para o dono.')}</h3>
+  return `<div class="g2"><div class="card"><h3>Espaço usado${Q('O plano gratuito do Supabase inclui 500 MB de banco e 1 GB de arquivos. Ajuste os limites se mudar de plano. Acima de 70% aparece um aviso no Painel para os administradores.')}</h3>
    ${u?barraUso(u.banco,L.banco,'Banco de dados')+barraUso(u.arquivos,L.arq,'Arquivos (fotos e notas)')+`<p class="note">${u.qtd_docs} registros · ${u.qtd_auditoria} eventos de auditoria (${MB(u.auditoria)}) · ${u.qtd_arquivos} arquivos · medido ${brdt(new Date(S.usoEm).toISOString())}</p>`:'<p class="empty">Carregando…</p>'}
    <div class="row"><button class="btn s" data-act="atualizarUso">Atualizar</button></div>
    <div class="grid" style="margin-top:10px"><label>Limite do banco (MB)<input id="limB" inputmode="numeric" value="${esc(c.limiteBancoMB||500)}"></label><label>Limite de arquivos (MB)<input id="limA" inputmode="numeric" value="${esc(c.limiteArquivosMB||1000)}"></label></div><p><button class="btn s p" data-act="salvarLim">Salvar limites</button></p></div>
