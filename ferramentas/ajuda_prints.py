@@ -94,11 +94,11 @@ def capturar():
 
         ir(pg, '#producao', 1200)
         tela(pg, 'fluxo', {
-            'fluxo.coluna1': '.cols-prod > div >> nth=0', 'fluxo.lacre': '.cols-prod b.click >> nth=0', 'fluxo.prazo': '.cols-prod .k-pz, .cols-prod .kard .row span >> nth=0',
+            'fluxo.coluna1': '.cols-prod > div >> nth=0 >> h3', 'fluxo.lacre': '.cols-prod b.click >> nth=0', 'fluxo.prazo': '.cols-prod .k-pz, .cols-prod .kard .row span >> nth=0',
             'fluxo.romaneio': '[data-act=romaneio] >> nth=0', 'fluxo.enviarTodos': '[data-act=lote][data-e=recebido] >> nth=0',
             'fluxo.enviar1': 'button:has-text("Enviar à central") >> nth=1', 'fluxo.recebido': 'button:has-text("Recebido, iniciar") >> nth=1',
             'fluxo.concluir': 'button:has-text("Concluir") >> nth=0', 'fluxo.chegou': 'button:has-text("Chegou no box") >> nth=1',
-            'fluxo.romaneioVolta': '[data-act=romaneio] >> nth=2', 'fluxo.avisar': '.col-cli a:has-text("Avisar") >> nth=0', 'fluxo.cliente': '.col-cli .kard >> nth=0'}, altura=900)
+            'fluxo.romaneioVolta': '[data-act=romaneio] >> nth=2', 'fluxo.avisar': '.col-cli a:has-text("Avisar") >> nth=0', 'fluxo.cliente': '.col-cli .kard >> nth=0', 'fluxo.nicho': '.col-cli .nicho >> nth=0', 'fluxo.conferencia': '[data-act=confNicho] >> nth=0'}, altura=900)
 
         ir(pg, '#ordens')
         tela(pg, 'ordens', {'ordens.busca': 'main input >> nth=0', 'ordens.situacao': 'main select >> nth=0', 'ordens.linha': 'tr.click >> nth=0'}, altura=760)
@@ -106,7 +106,7 @@ def capturar():
         # OS pronta para entrega
         pg.click('tr.click:has-text("CTU-0096")'); pg.wait_for_timeout(700)
         pg.evaluate("document.querySelector('#modal').scrollTo(0,0)")
-        tela(pg, 'os_pronto', {'osp.avisar': '#sheet a:has-text("avisar que está pronto")', 'osp.voltar': '#sheet button:has-text("Voltar etapa")',
+        tela(pg, 'os_pronto', {'osp.avisar': '#sheet a:has-text("avisar que está pronto")', 'osp.nicho': '.nicho.grande', 'osp.voltar': '#sheet button:has-text("Voltar etapa")',
             'osp.forma': '#sheet select >> nth=1', 'osp.receber': '[data-act=receberEntregar]'}, altura=1100, recorte='#sheet')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
 

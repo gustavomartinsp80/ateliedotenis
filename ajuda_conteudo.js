@@ -359,6 +359,7 @@ Para reimprimir, abra a OS em [Ordens](#ordens) ou pela busca e clique de novo.
 | Faixa colorida (CTU, Center Um) | Sigla e nome da loja de origem. A central bate o olho e sabe de onde veio. |
 | CTU-0012-1 | OS número 0012, par 1. É o código para achar o par na busca. |
 | Cliente, item e serviços | Para conferir na hora de entregar. |
+| NICHO 2 | Último número da OS (00**12** › nicho 2). Quando o par fica pronto, ele é guardado nesse nicho da prateleira de prontos. Veja [Onde guardar o par pronto](nichos). |
 | Entrega 16/12 | Data prometida ao cliente para este par. |
 | Par 1/2 | É o 1º de 2 pares da mesma OS. Evita entregar um e esquecer o outro. |
 | CENTRAL ou BOX | Onde o par vai ser feito: CENTRAL sai da loja; BOX fica e é feito na loja. |
@@ -518,7 +519,7 @@ A coluna **Em serviço na central** vem ordenada pela data de entrega. Use tamb�
 Quando os pares prontos chegam da central:
 
 :::passos Recebendo de volta
-1. fluxo.webp | fluxo.chegou | Em **Prontos, devolver ao box**, clique em **Chegou no box** em cada par que chegou (ou no botão do grupo, para todos).
+1. fluxo.webp | fluxo.chegou | Em **Prontos, devolver ao box**, clique em **Chegou no box** em cada par que chegou (ou no botão do grupo, para todos). Guarde cada par no **nicho** escrito na etiqueta.
 2. fluxo.webp | fluxo.avisar | O par passa para **No box, aguardando o cliente**. Clique em **Avisar** para mandar a mensagem de pronto no WhatsApp.
 :::
 
@@ -612,7 +613,7 @@ Quando o cliente chega para buscar:
 2. os_pronto.webp | osp.receber | Clique em **Receber R$ … e entregar**. O pagamento entra no caixa de hoje e os pares prontos são marcados como entregues.
 :::
 
-Confira a etiqueta do par com a OS antes de entregar, principalmente o **Par 1/2**: o cliente leva todos os pares prontos.
+O par está no **nicho** que aparece no alto da OS ("Prateleira · nicho 9"), que é o último número da OS. Confira a etiqueta do par com a OS antes de entregar, principalmente o **Par 1/2**: o cliente leva todos os pares prontos.
 
 ## Entrega de parte dos pares
 
@@ -627,6 +628,52 @@ Para quando o pagamento foi combinado de outro jeito. O sistema pede confirmaç�
 No bloco **Pagamento** da OS, digite o valor, escolha a forma e clique em **Registrar pagamento**. Serve para sinal pago depois ou cliente que paga antes de o par ficar pronto.
 
 > Se o mês da loja já foi fechado no financeiro, o sistema não aceita pagamento com data desse mês. Fale com o administrador.
+`
+},
+{
+  slug:"nichos",
+  titulo:"Onde guardar o par pronto (nichos da prateleira)",
+  categoria:"entrega",
+  resumo:"O par pronto fica no nicho do último número da OS: CTU-0089 vai no nicho 9.",
+  tags:["prateleira","nicho","guardar","organizar","achar o tênis","onde está","estoque","conferência","inventário","gaveta"],
+  telas:["producao","ordens"],
+  papeis:["atendente"],
+  corpo:`
+A prateleira de prontos é dividida em **10 nichos, de 0 a 9**. Cada par pronto fica no nicho do **último número da OS**. Ninguém escolhe e ninguém digita nada.
+
+| OS | Nicho |
+| --- | --- |
+| CTU-008**9** | 9 |
+| CTU-010**0** | 0 |
+| EUS-004**5** | 5 |
+
+Todos os pares da mesma OS ficam juntos no mesmo nicho.
+
+## Guardar
+
+Quando o par chega da central (**Chegou no box**) ou fica pronto no box, olhe o quadrado **NICHO** no canto da etiqueta e guarde nele.
+
+## Achar quando o cliente chega
+
+1. Busque pelo nome, telefone ou número da OS.
+2. A OS abre com **Prateleira · nicho 9** no alto. Vá direto a esse nicho e procure a etiqueta com o número da OS.
+
+O nicho também aparece no Fluxo dos pares (coluna **No box, aguardando o cliente**), na lista Ordens e nos Prontos parados do Painel.
+
+:::passos Nicho no sistema
+1. fluxo.webp | fluxo.nicho | No Fluxo dos pares, cada par pronto mostra o **nicho** ao lado do código.
+2. fluxo.webp | fluxo.conferencia | **Conferência por nicho** baixa a lista dos pares que devem estar em cada nicho.
+3. os_pronto.webp | osp.nicho | Na OS, o nicho fica no alto, ao lado da situação.
+:::
+
+## Conferência da prateleira
+
+Uma vez por semana (ou quando faltar um par), baixe a **Conferência por nicho**, passe nicho por nicho marcando o que está lá e:
+
+- par da lista que **não está** no nicho: procure nos nichos vizinhos ou pergunte se já foi entregue sem registrar;
+- par no nicho que **não está** na lista: foi entregue sem baixa no sistema ou ainda não foi marcado como "Chegou no box". Abra a OS e acerte.
+
+> Pares que ainda vão para a central ou estão esperando serviço **não** vão para os nichos. Os nichos são só para o que está pronto para o cliente.
 `
 },
 {
@@ -1163,6 +1210,8 @@ window.AJ_TAREFAS = [
   { quero:"Abrir uma OS",                                 slug:"abrir-os",          papeis:["atendente"] },
   { quero:"Avisar o cliente que o tênis está pronto",     slug:"avisar-pronto",     papeis:["atendente"] },
   { quero:"Receber o pagamento e entregar",               slug:"entregar",          papeis:["atendente"] },
+  { quero:"Achar o tênis pronto na prateleira",           slug:"nichos",            papeis:["atendente"] },
+  { quero:"Organizar a prateleira de prontos",            slug:"nichos",            papeis:["atendente"] },
   { quero:"Enviar os pares para a central",               slug:"enviar-central",    papeis:["atendente"] },
   { quero:"Receber e concluir os pares na central",       slug:"central-receber",   papeis:["central"] },
   { quero:"Imprimir ou reimprimir a etiqueta",            slug:"etiqueta",          papeis:["atendente"] },

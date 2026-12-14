@@ -44,7 +44,7 @@ window.AJ_PONTOS = {
  },
  "painel.parados": {
   "x": 94.06,
-  "y": 57.77
+  "y": 58.54
  },
  "ajuda.campo": {
   "x": 50.0,
@@ -60,7 +60,7 @@ window.AJ_PONTOS = {
  },
  "fluxo.coluna1": {
   "x": 27.89,
-  "y": 89.9
+  "y": 21.37
  },
  "fluxo.lacre": {
   "x": 26.18,
@@ -100,11 +100,19 @@ window.AJ_PONTOS = {
  },
  "fluxo.avisar": {
   "x": 88.08,
-  "y": 52.03
+  "y": 64.64
  },
  "fluxo.cliente": {
   "x": 90.56,
-  "y": 46.53
+  "y": 56.28
+ },
+ "fluxo.nicho": {
+  "x": 87.83,
+  "y": 42.25
+ },
+ "fluxo.conferencia": {
+  "x": 90.56,
+  "y": 36.7
  },
  "ordens.busca": {
   "x": 40.41,
@@ -121,6 +129,10 @@ window.AJ_PONTOS = {
  "osp.avisar": {
   "x": 38.09,
   "y": 20.82
+ },
+ "osp.nicho": {
+  "x": 83.31,
+  "y": 8.42
  },
  "osp.voltar": {
   "x": 23.78,
@@ -228,7 +240,7 @@ window.AJ_PONTOS = {
  },
  "unid.feriado": {
   "x": 76.72,
-  "y": 68.59
+  "y": 71.38
  },
  "serv.novo": {
   "x": 62.05,
