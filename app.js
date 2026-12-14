@@ -93,16 +93,16 @@ function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=docu
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(schedule,60)}});
 
 function viewsDoPapel(){const p=papel();return {
-  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
-  atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa do dia']],
-  central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens']],
-  contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais']]}[p]||[]}
+  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações'],['ajuda','Central de ajuda']],
+  atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa do dia'],['ajuda','Central de ajuda']],
+  central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens'],['ajuda','Central de ajuda']],
+  contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais'],['ajuda','Central de ajuda']]}[p]||[]}
 
-const ICON={painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+const ICON={ajuda:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 16.8h.01"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
  financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
  mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',clientes:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',usu1:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
-const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','clientes','financeiro','notas']],['Sistema',['config']]];
+const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','clientes','financeiro','notas']],['Sistema',['config','ajuda']]];
 function navGrupos(vs,v,extra=''){const nome=Object.fromEntries(vs);const usados=new Set();let h='';
   const item=k=>`<a href="#${k}" class="sd-i${k===v?' on':''}" title="${esc(nome[k])}"${k===v?' aria-current="page"':''}${extra}>${ico(k)}<span>${esc(nome[k])}</span></a>`;
   GRUPOS.forEach(([g,ks])=>{const its=vs.map(x=>x[0]).filter(k=>ks.includes(k));if(!its.length)return;its.forEach(k=>usados.add(k));h+=`<div class="sd-g">${g}</div>`+its.map(item).join('')});
@@ -233,9 +233,9 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   const sel=$('#unitSel');
   if(p==='atendente'){const u=S.unid[minhaUnidade()];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
   else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${estreito?'Todas':'Todas as unidades'}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
-  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||papel()!=='dono';$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
+  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||papel()!=='dono';$('#btAjuda').hidden=!S.uid||!p||S.login||S.recuperar;$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
-  let v=(location.hash||'').slice(1);if(!vs.some(x=>x[0]===v)&&!(v==='perfil'&&p))v=vs[0]?.[0]||null;S.view=v;
+  const hs=(location.hash||'').slice(1).split('/');let v=hs[0];S.ajArt=v==='ajuda'?decodeURIComponent(hs.slice(1).join('/')):'';if(!vs.some(x=>x[0]===v)&&!(v==='perfil'&&p))v=vs[0]?.[0]||null;S.view=v;
   $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);renderSide(vs,v);
   const app=$('#app');
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
@@ -248,12 +248,133 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   if(S.abrirAvisosAoCarregar){S.abrirAvisosAoCarregar=false;if(p==='dono')setTimeout(abrirAvisos,0)}
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
   S.nfRendered=false;
-  app.innerHTML=({perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
+  if(v==='ajuda'){const k=p+'|'+S.ajArt;if(S.ajRendered===k&&$('.aj')){renderModal();return}S.ajRendered=k}else S.ajRendered=null;
+  app.innerHTML=({ajuda:vAjuda,perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
   if(v==='nova')S.nfRendered=true;
+  if(v==='ajuda')ajLigar();
   
   renderModal()}
 
 function semAcesso(){return `<div class="card"><h2>Seu acesso ainda não foi liberado</h2><p>Peça ao responsável pelo Ateliê para cadastrar você em <b>Configurações › Usuários</b>, com a sua função e unidade.</p>${S.uid?'':'<p class="note">Não foi possível identificar seu usuário. Confirme que está logado no Claude.</p>'}</div>`}
+
+/* ============ CENTRAL DE AJUDA ============
+   Conteúdo em ajuda_conteudo.js (AJ_CATEGORIAS, AJ_ARTIGOS, AJ_TAREFAS) e pontos do passo a passo
+   em ajuda_pontos.js (AJ_PONTOS), gerados pelo capturador com o cenário de demonstração.
+   O "?" do topo abre a janela de busca; a página fica em #ajuda e cada artigo em #ajuda/slug. */
+const AJ_SEMAC=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const AJ_VAZIAS=new Set(('a o e de do da dos das em no na nos nas um uma uns umas para pra por que se me te eu voce como faco fazer faz '
+ +'quero queria preciso posso consigo onde quando qual quais meu minha seu sua com ao aos as os ou mais isso esse essa este esta '
+ +'sistema tela aqui la ja nao sim ter tem ser foi vai ir').split(' '));
+const ajRaiz=p=>p.length>5?p.slice(0,5):p;
+const ajPalavras=t=>AJ_SEMAC(t).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(p=>p.length>1&&!AJ_VAZIAS.has(p)).map(ajRaiz);
+const ajPode=x=>{const p=papel();if(!x)return false;if(x.admin&&p!=='dono')return false;return !x.papeis||x.papeis.includes(p)||p==='dono'};
+const ajCats=()=>(window.AJ_CATEGORIAS||[]).filter(c=>(!c.admin||papel()==='dono')&&ajArts().some(a=>a.categoria===c.id));
+const ajArts=()=>(window.AJ_ARTIGOS||[]).filter(ajPode);
+const ajArt=slug=>ajArts().find(a=>a.slug===slug);
+const ajTarefas=()=>(window.AJ_TAREFAS||[]).filter(x=>ajPode(x)&&ajArt(x.slug));
+const ajCatNome=id=>(window.AJ_CATEGORIAS||[]).find(c=>c.id===id)?.titulo||'';
+const ajPlano=c=>String(c||'').replace(/:::passos[^\n]*\n[\s\S]*?\n:::/g,' ').replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#>*`|]/g,' ').replace(/\s+/g,' ').trim();
+let AJ_IND=null,AJ_IND_P=null;
+function ajIndice(){const p=papel();if(AJ_IND&&AJ_IND_P===p)return AJ_IND;AJ_IND_P=p;const ts=ajTarefas();
+  AJ_IND=ajArts().map(a=>({a,tar:new Set(ts.filter(x=>x.slug===a.slug).flatMap(x=>ajPalavras(x.quero))),tit:new Set(ajPalavras(a.titulo)),tags:new Set(ajPalavras((a.tags||[]).join(' ')+' '+(a.resumo||''))),corpo:new Set(ajPalavras(ajPlano(a.corpo)))}));return AJ_IND}
+function ajTrecho(a,palavra){const pl=ajPlano(a.corpo);const i=palavra?AJ_SEMAC(pl).indexOf(palavra):-1;if(i<0)return a.resumo||pl.slice(0,110)+'…';return (i>40?'…':'')+pl.slice(Math.max(0,i-40),i+110)+'…'}
+function ajBuscar(t){const ps=[...new Set(ajPalavras(t))];if(!ps.length)return[];const bruto=AJ_SEMAC(t).trim().split(/\s+/).find(p=>!AJ_VAZIAS.has(p))||'';
+  return ajIndice().map(i=>{let peso=0,fortes=0,ach=0;for(const p of ps){if(i.tar.has(p)){peso+=12;fortes++;ach++}else if(i.tit.has(p)){peso+=10;fortes++;ach++}else if(i.tags.has(p)){peso+=6;fortes++;ach++}else if(i.corpo.has(p)){peso+=2;ach++}}
+    if(!ach||(!fortes&&ach<ps.length))return null;peso+=Math.round(ach/ps.length*10);return {a:i.a,peso,trecho:ajTrecho(i.a,bruto)}}).filter(Boolean).sort((x,y)=>y.peso-x.peso)}
+function ajDestacar(texto,busca){const rz=[...new Set(ajPalavras(busca))].filter(r=>r.length>=3);let h=esc(texto);if(!rz.length)return h;const pl=AJ_SEMAC(h);const m=[];
+  for(const r of rz){let i=pl.indexOf(r);while(i>=0){m.push([i,i+r.length]);i=pl.indexOf(r,i+r.length)}}if(!m.length)return h;m.sort((a,b)=>a[0]-b[0]);let o='',pos=0;for(let [a,b] of m){if(a<pos)continue;while(b<h.length&&/[a-zà-ÿ]/i.test(h[b]))b++;o+=h.slice(pos,a)+'<mark>'+h.slice(a,b)+'</mark>';pos=b}return o+h.slice(pos)}
+const ajLink=s=>'#ajuda/'+encodeURIComponent(s);
+/* ---- janela de busca (o "?") ---- */
+let AJB=null,ajbSel=0,ajbLista=[];
+function ajbItens(){const alvo=AJB.querySelector('.ajb-lista');const q=AJB.querySelector('input').value.trim();let h='';
+  if(!q){const tela=ajArts().filter(a=>(a.telas||[]).includes(S.view)).slice(0,4);const vis=new Set(tela.map(a=>a.slug));
+    const mais=[];ajTarefas().forEach(x=>{if(!vis.has(x.slug)&&mais.length<6){vis.add(x.slug);mais.push({...ajArt(x.slug),tituloTarefa:x.quero})}});
+    ajbLista=[...tela,...mais];let n=0;const it=a=>`<a class="ajb-item${n===ajbSel?' on':''}" data-n="${n++}" href="${ajLink(a.slug)}"><b>${esc(a.tituloTarefa||a.titulo)}</b><span class="ajb-onde">${ico('notas')}${esc(ajCatNome(a.categoria))}</span></a>`;
+    if(tela.length)h+=`<div class="ajb-rot">Sobre esta tela</div>`+tela.map(it).join('');h+=`<div class="ajb-rot">Mais procurados</div>`+mais.map(it).join('')}
+  else{ajbLista=ajBuscar(q).slice(0,8).map(r=>({...r.a,trecho:r.trecho}));
+    h=ajbLista.length?`<div class="ajb-rot">Artigos</div>`+ajbLista.map((a,n)=>`<a class="ajb-item${n===ajbSel?' on':''}" data-n="${n}" href="${ajLink(a.slug)}"><b>${ajDestacar(a.titulo,q)}</b><span class="ajb-onde">${ico('notas')}${esc(ajCatNome(a.categoria))}</span><span class="ajb-trecho">${ajDestacar(a.trecho||a.resumo||'',q)}</span></a>`).join('')
+      :`<div class="ajb-vazio">Não achei nada para “${esc(q)}”.<br>Diga de outro jeito o que você quer fazer: “abrir OS”, “avisar cliente”, “receber pagamento”, “imprimir etiqueta”.</div>`}
+  alvo.innerHTML=h;alvo.querySelectorAll('[data-n]').forEach(el=>el.addEventListener('mouseenter',()=>{ajbSel=+el.dataset.n;ajbMarcar()}))}
+function ajbMarcar(){AJB.querySelectorAll('[data-n]').forEach(el=>el.classList.toggle('on',+el.dataset.n===ajbSel));AJB.querySelector(`[data-n="${ajbSel}"]`)?.scrollIntoView({block:'nearest'})}
+function ajbFechar(){if(AJB){AJB.remove();AJB=null;document.removeEventListener('keydown',ajbTeclas,true)}}
+function ajbTeclas(e){if(!AJB)return;if(e.key==='Escape'){e.preventDefault();ajbFechar();return}
+  if(e.key==='ArrowDown'){e.preventDefault();ajbSel=Math.min(ajbSel+1,ajbLista.length-1);ajbMarcar();return}
+  if(e.key==='ArrowUp'){e.preventDefault();ajbSel=Math.max(ajbSel-1,0);ajbMarcar();return}
+  if(e.key==='Enter'&&ajbLista[ajbSel]){e.preventDefault();const s=ajbLista[ajbSel].slug;ajbFechar();location.hash=ajLink(s)}}
+function abrirAjuda(inicial=''){if(!S.uid||!papel())return;ajbFechar();ajbSel=0;AJB=document.createElement('div');AJB.className='ajb-fundo';
+  AJB.innerHTML=`<div class="ajb" role="dialog" aria-modal="true" aria-label="Central de ajuda"><div class="ajb-topo"><div class="ajb-perg">Em que podemos ajudar?</div><div class="ajb-campo">${ico('busca')}<input placeholder="O que você quer fazer? Ex.: avisar o cliente" autocomplete="off" aria-label="Buscar na ajuda" value="${esc(inicial)}"><button type="button" class="ajb-esc" title="Fechar">Esc</button></div></div>
+   <div class="ajb-lista"></div><div class="ajb-pe"><span>↑ ↓ para escolher · Enter para abrir</span><a href="#ajuda/todos" data-ajb-todos>Ver todos os artigos →</a></div></div>`;
+  document.body.appendChild(AJB);AJB.addEventListener('mousedown',e=>{if(e.target===AJB)ajbFechar()});AJB.querySelector('.ajb-esc').addEventListener('click',ajbFechar);
+  AJB.addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(ajbFechar,0)});
+  const c=AJB.querySelector('input');let t=null;c.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{ajbSel=0;ajbItens()},120)});
+  document.addEventListener('keydown',ajbTeclas,true);ajbItens();c.focus()}
+/* ---- texto do artigo (marcação simples) ---- */
+function ajInline(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,txt,href)=>{const h=href.startsWith('#')?href:ajLink(href);return `<a href="${esc(h)}">${txt}</a>`})}
+let AJ_SEQ=0;
+function ajSeqHTML(tit,linhas){const ps=linhas.map(l=>{const m=l.replace(/^\s*\d+\.\s*/,'').split('|').map(x=>x.trim());const pt=(window.AJ_PONTOS||{})[m[1]];return {img:'ajuda/'+m[0],x:pt?.x??null,y:pt?.y??null,texto:m.slice(2).join('|')}});
+  const id='ajs'+(++AJ_SEQ);
+  return `<div class="aj-seq" id="${id}" data-seq="${esc(JSON.stringify(ps))}"><div class="aj-seq-topo"><b>${esc(tit)}</b><span class="aj-seq-conta"></span><span style="flex:1"></span>
+   <button type="button" class="aj-seq-btn" data-sq="ant" title="Passo anterior" aria-label="Passo anterior">‹</button><button type="button" class="aj-seq-btn aj-seq-play" data-sq="play" title="Reproduzir" aria-label="Reproduzir ou pausar">▶</button><button type="button" class="aj-seq-btn" data-sq="prox" title="Próximo passo" aria-label="Próximo passo">›</button></div>
+   <div class="aj-seq-tela"><div class="aj-seq-in"><img src="${esc(ps[0].img)}" alt="${esc(tit)}" loading="lazy"><span class="aj-seq-alvo"></span><svg class="aj-seq-cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4L16 21l-3 1.4-3.6-8.1L4 19z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div></div>
+   <div class="aj-seq-legenda"></div><div class="aj-seq-pontos"></div></div>`}
+function ajMd(src){AJ_SEQ=0;const L=String(src||'').replace(/\r/g,'').split('\n');let h='',i=0;const toc=[];const slugT=t=>'s-'+AJ_SEMAC(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  while(i<L.length){let l=L[i];
+    if(!l.trim()){i++;continue}
+    if(l.startsWith(':::passos')){const tit=l.slice(9).trim();const ls=[];i++;while(i<L.length&&L[i].trim()!==':::'){if(L[i].trim())ls.push(L[i]);i++}i++;if(ls.length)h+=ajSeqHTML(tit,ls);continue}
+    if(l.startsWith('## ')){const t=l.slice(3).trim();const id=slugT(t);toc.push([id,t]);h+=`<h2 id="${id}">${ajInline(t)}</h2>`;i++;continue}
+    if(l.startsWith('### ')){h+=`<h3>${ajInline(l.slice(4).trim())}</h3>`;i++;continue}
+    if(l.startsWith('>')){const ps=[];while(i<L.length&&L[i].startsWith('>')){ps.push(L[i].replace(/^>\s?/,''));i++}const adm=/^\*\*(Administrador|Só administrador)/.test(ps[0]);h+=`<div class="aj-aviso${adm?' adm':''}">${ajInline(ps.join(' '))}</div>`;continue}
+    if(/^!\[/.test(l)){const m=l.match(/^!\[([^\]]*)\]\(([^)]+)\)/);if(m)h+=`<a class="aj-zoom" href="ajuda/${esc(m[2])}" target="_blank" rel="noopener"><img src="ajuda/${esc(m[2])}" alt="${esc(m[1])}" loading="lazy"><span>${esc(m[1])} · clique para ampliar</span></a>`;i++;continue}
+    if(l.startsWith('|')){const rows=[];while(i<L.length&&L[i].startsWith('|')){rows.push(L[i]);i++}const cel=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());const cab=cel(rows[0]);const corpo=rows.slice(rows[1]&&/^\|[\s:-]+\|/.test(rows[1])?2:1);
+      h+=`<div class="aj-tab"><table><thead><tr>${cab.map(c=>`<th>${ajInline(c)}</th>`).join('')}</tr></thead><tbody>${corpo.map(r=>`<tr>${cel(r).map(c=>`<td>${ajInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue}
+    if(/^\s*-\s/.test(l)){const it=[];while(i<L.length&&/^\s*-\s/.test(L[i])){it.push(L[i].replace(/^\s*-\s/,''));i++}h+=`<ul>${it.map(x=>`<li>${ajInline(x)}</li>`).join('')}</ul>`;continue}
+    if(/^\s*\d+\.\s/.test(l)){const it=[];while(i<L.length&&/^\s*\d+\.\s/.test(L[i])){it.push(L[i].replace(/^\s*\d+\.\s/,''));i++}h+=`<ol>${it.map(x=>`<li>${ajInline(x)}</li>`).join('')}</ol>`;continue}
+    const ps=[];while(i<L.length&&L[i].trim()&&!/^(#|>|\||!\[|:::|\s*-\s|\s*\d+\.\s)/.test(L[i])){ps.push(L[i]);i++}h+=`<p>${ajInline(ps.join(' '))}</p>`}
+  return {h,toc}}
+const ajLeitura=a=>Math.max(1,Math.round(ajPlano(a.corpo).split(' ').length/180));
+/* ---- página ---- */
+function ajArvore(atual){const cs=ajCats();return cs.map(c=>{const l=ajArts().filter(a=>a.categoria===c.id);const ab=atual&&l.some(a=>a.slug===atual.slug);
+  return `<details class="aj-grupo"${ab||(!atual&&cs.length<=4)?' open':''}><summary>${esc(c.titulo)}${c.admin?' <span class="aj-adm">admin</span>':''}<span class="aj-qtd">${l.length}</span></summary>${l.map(a=>`<a class="aj-folha${atual?.slug===a.slug?' on':''}" href="${ajLink(a.slug)}">${esc(a.titulo)}</a>`).join('')}</details>`}).join('')}
+function ajCapa(todos){const p=papel();const cs=ajCats();
+  if(todos)return `<p class="aj-migalha"><a href="#ajuda">Central de ajuda</a> › Todos os artigos</p><h1 class="aj-titulo">Todos os artigos</h1><p class="aj-meta">${ajArts().length} artigos para a sua função</p>
+   ${cs.map(c=>`<h2 style="font-size:18px;margin:22px 0 8px">${esc(c.titulo)}</h2><div class="aj-lista">${ajArts().filter(a=>a.categoria===c.id).map(a=>`<a href="${ajLink(a.slug)}"><b>${esc(a.titulo)}</b><small>${esc(a.resumo||'')}</small></a>`).join('')}</div>`).join('')}`;
+  const vis=new Set();const mais=ajTarefas().filter(x=>!vis.has(x.slug)&&vis.add(x.slug)).slice(0,6);
+  return `<h2 style="margin:0 0 6px">Em que podemos ajudar?</h2><p style="margin:0 0 14px">Clique na busca acima, ou no <b>?</b> do topo de qualquer tela, e escreva do jeito que você falaria: “avisar o cliente”, “imprimir etiqueta”. Ou escolha um tema.</p>
+   ${p==='dono'?'<div class="aj-aviso adm">Você é <b>administrador</b>: a lista inclui gestão e configurações, que as outras funções não enxergam.</div>':`<div class="aj-aviso">Você vê os artigos da função <b>${esc(PAPEIS[p]||'')}</b>.</div>`}
+   <p class="aj-rot">Mais procurados</p><div class="aj-lista">${mais.map(x=>`<a href="${ajLink(x.slug)}"><b>${esc(x.quero)}</b><small>${esc(ajCatNome(ajArt(x.slug).categoria))}</small></a>`).join('')}</div>
+   <p class="aj-rot">Temas</p><div class="aj-temas-g">${cs.map(c=>{const l=ajArts().filter(a=>a.categoria===c.id);return `<a href="${ajLink(l[0].slug)}"><b>${esc(c.titulo)}</b><small>${l.length} artigo(s)${c.desc?' · '+esc(c.desc):''}</small></a>`}).join('')}</div>
+   <p class="aj-rot">Atalhos de teclado</p><div class="aj-tab"><table><tbody><tr><td><code>?</code></td><td>abre esta ajuda de qualquer tela</td></tr><tr><td><code>/</code></td><td>vai para a busca de OS, lacre ou cliente</td></tr>${viewsDoPapel().some(([k])=>k==='nova')?'<tr><td><code>N</code></td><td>abre uma Nova OS</td></tr><tr><td><code>Ctrl</code> + <code>Enter</code></td><td>salva a Nova OS</td></tr>':''}<tr><td><code>Esc</code></td><td>fecha janelas</td></tr></tbody></table></div>`}
+function vAjuda(){const sl=S.ajArt||'';const todos=sl==='todos';const a=!todos&&sl?ajArt(sl):null;
+  let art,ind='';
+  if(a){const md=ajMd(a.corpo);const rel=ajArts().filter(x=>x.categoria===a.categoria&&x.slug!==a.slug).slice(0,5);
+    art=`<p class="aj-migalha"><a href="#ajuda">Central de ajuda</a> › ${esc(ajCatNome(a.categoria))}</p><h1 class="aj-titulo">${esc(a.titulo)}</h1>
+     <p class="aj-meta">${ico('relogio')} ${ajLeitura(a)} min de leitura${a.admin?' · <span class="aj-adm">só administrador</span>':''}</p>
+     ${a.resumo?`<div class="aj-resumo"><b>✦ Resumo</b>${esc(a.resumo)}</div>`:''}<div class="aj-corpo">${md.h}</div>
+     ${rel.length?`<div class="aj-rel"><b>Outros artigos de ${esc(ajCatNome(a.categoria))}</b>${rel.map(x=>`<a href="${ajLink(x.slug)}"><span>${esc(x.titulo)}</span><small>${esc(x.resumo||'')}</small></a>`).join('')}</div>`:''}`;
+    if(md.toc.length>1)ind=`<p class="aj-indice-rot">Neste artigo</p>${md.toc.map(([id,t])=>`<a href="#${id}" data-sec="${id}">${esc(t)}</a>`).join('')}`}
+  else if(sl&&!todos)art=`<h2>Artigo não encontrado</h2><p>Ele pode ter mudado de lugar ou não ser da sua função. <a href="#ajuda">Voltar ao início da ajuda</a>.</p>`;
+  else art=ajCapa(todos);
+  return `<div><h1 style="margin:0">Central de ajuda</h1><p class="pg-sub">Manual do sistema: o que cada tela faz, quando usar e o passo a passo.</p></div>
+   <div class="aj-topo"><button type="button" class="aj-buscar" data-act="abrirAjuda">${ico('busca')}<span>O que você quer fazer? Ex.: avisar o cliente</span></button><button type="button" class="aj-temas" data-act="ajTemas">☰ Temas</button></div>
+   <div class="aj"><nav class="aj-arvore${a||todos?' fechada':''}" id="ajArvore" aria-label="Temas da ajuda">${ajArvore(a)}</nav><section class="aj-artigo">${art}</section><aside class="aj-indice">${ind}</aside></div>`}
+function ajLigar(){
+  document.querySelectorAll('.aj-seq').forEach(box=>{if(box.dataset.ok)return;box.dataset.ok='1';const ps=JSON.parse(box.dataset.seq);
+    const img=box.querySelector('img'),cur=box.querySelector('.aj-seq-cursor'),alvo=box.querySelector('.aj-seq-alvo'),leg=box.querySelector('.aj-seq-legenda'),conta=box.querySelector('.aj-seq-conta'),bol=box.querySelector('.aj-seq-pontos'),play=box.querySelector('.aj-seq-play');
+    let i=0,rod=false,tm=null;img.title='Clique para ampliar';img.addEventListener('click',()=>window.open(img.src,'_blank','noopener'));bol.innerHTML=ps.map((_,n)=>`<button type="button" data-ir="${n}" aria-label="Passo ${n+1}"></button>`).join('');
+    const des=()=>{const p=ps[i];if(img.getAttribute('src')!==p.img){img.src=p.img;cur.style.transition='none';alvo.style.transition='none';setTimeout(()=>{cur.style.transition='';alvo.style.transition=''},60)}
+      const tem=p.x!=null;cur.style.opacity=alvo.style.opacity=tem?'1':'0';
+      if(tem){cur.style.left=alvo.style.left=p.x+'%';cur.style.top=alvo.style.top=p.y+'%';alvo.classList.remove('clicou');setTimeout(()=>alvo.classList.add('clicou'),820)}
+      leg.innerHTML=`<b>${i+1}.</b> `+ajInline(p.texto||'');conta.textContent=`passo ${i+1} de ${ps.length}`;bol.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('on',n===i))};
+    const ir=n=>{i=(n+ps.length)%ps.length;des()};
+    const parar=()=>{rod=false;clearTimeout(tm);play.textContent='▶';play.title='Reproduzir'};
+    const tocar=()=>{rod=true;play.textContent='❚❚';play.title='Pausar';const passo=()=>{if(!rod)return;tm=setTimeout(()=>{if(!rod||!box.isConnected)return;if(i+1>=ps.length){parar();return}ir(i+1);passo()},3200)};passo()};
+    box.querySelectorAll('[data-sq]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sq;if(k==='play'){rod?parar():(ir(i===ps.length-1?0:i),tocar());return}parar();ir(k==='ant'?i-1:i+1)}));
+    bol.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{parar();ir(+b.dataset.ir)}));
+    des();if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!rod&&i===0)tocar();else if(!e.isIntersecting&&rod)parar()}),{threshold:.45});ob.observe(box)}});
+  const links=[...document.querySelectorAll('.aj-indice [data-sec]')];
+  links.forEach(l=>l.addEventListener('click',e=>{e.preventDefault();document.getElementById(l.dataset.sec)?.scrollIntoView({behavior:'smooth',block:'start'})}));
+  if(links.length&&'IntersectionObserver' in window){const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.dataset.sec===e.target.id))}),{rootMargin:'0px 0px -70% 0px'});document.querySelectorAll('.aj-corpo h2[id]').forEach(h=>ob.observe(h))}}
 
 /* ============ PAINEL ============ */
 function itensAbertos(){const f=filtroUnid();const out=[];
@@ -1088,7 +1209,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
 function cfgNotifSec(){if(S.ntAtivo===undefined)setTimeout(estadoPush,0);return `<div class="card">${htmlNotif(true)}</div>`}
 function cardsUnidades(){const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const h=fromYmd(hoje()).getDay();
   return `<p class="cfg-cap">Unidades</p><p class="note" style="margin:-4px 0 10px">As lojas e a central de produção. Clique numa unidade para abrir o cadastro.</p><div class="cfg-cards">${u.map(x=>{const ab=x.horario?.[h];const ativa=x.ativa!==false;
-   return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="${estChip(x.cor)}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de produção':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
+   return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="${estChip(x.cor)}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de Operações':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
 function vConfig(){const ab=S.cfgAbertos||(S.cfgAbertos=new Set());const q=semAc((S.cfgQ||'').trim());
   const secs=CFG_SEC.filter(([k,,t,kw])=>!q||semAc(t+' '+kw+' '+resumoCfg(k).replace(/<[^>]+>/g,'')).includes(q));
   const render={servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,notif:cfgNotifSec,uso:cfgUso};
@@ -1109,7 +1230,7 @@ const DSEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function horarioPadrao(u){return [0,1,2,3,4,5,6].map(w=>({aberto:w===0?!!u.domingo:w===6?u.sabado!==false:true,abre:'',fecha:''}))}
 function resumoHorario(u){const h=u.horario||horarioPadrao(u);const ab=[1,2,3,4,5,6,0].filter(w=>h[w]?.aberto).map(w=>DSEM[w].slice(0,3));const hr=[1,2,3,4,5,6,0].map(w=>h[w]).find(x=>x?.aberto&&x.abre);return (ab.length?ab.join(', '):'Fechada')+(hr?` · ${hr.abre}–${hr.fecha}`:'')}
 function cfgUnid(){const l=Object.values(S.unid).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
-  return `<div class="card"><p class="note">Cada unidade tem o próprio horário de funcionamento e o próprio calendário de dias fechados. Os dias fechados não contam no prazo de entrega. Clique em Editar para mudar.</p><table class="stack"><thead><tr><th>Unidade</th><th>Tipo</th><th>Funcionamento</th><th>Dias fechados</th><th>Situação</th><th></th></tr></thead><tbody>${l.map(u=>`<tr><td><b>${esc(u.nome)}</b><div class="sub">${esc(u.endereco||'')}${u.cnpj?' · CNPJ '+esc(u.cnpj):''}</div></td><td>${u.tipo==='central'?'Central de Operações':`<span class="etqchip" style="background:${esc(u.cor||'#f7c531')}">${esc(siglaDe(u)||'—')}</span> Box · ${u.enviarPadrao?'envia à central por padrão':'faz no box por padrão'}`}</td><td>${esc(resumoHorario(u))}</td><td>${(u.feriados||[]).filter(d=>d>=hoje()).length} próximos</td><td>${u.ativa===false?'Inativa':'Ativa'}</td><td><button class="btn s" data-act="editUnid" data-id="${esc(u.id)}">Editar</button></td></tr>`).join('')}</tbody></table>
+  return `<div class="card"><p class="note">Cada unidade tem o próprio horário de funcionamento e o próprio calendário de dias fechados. Os dias fechados não contam no prazo de entrega. Clique em Editar para mudar.</p><table class="stack"><thead><tr><th>Unidade</th><th>Tipo</th><th>Funcionamento</th><th>Dias fechados</th><th>Situação</th><th></th></tr></thead><tbody>${l.map(u=>`<tr><td><b>${esc(u.nome)}</b><div class="sub">${esc(u.endereco||'')}${u.cnpj?' · CNPJ '+esc(u.cnpj):''}</div></td><td><span class="etqchip" style="${estChip(u.cor||(u.tipo==='central'?'#13213f':'#f7c531'))}">${esc(siglaDe(u)||'—')}</span> ${u.tipo==='central'?'Central · recebe os pares das lojas':`Box · ${u.enviarPadrao?'envia à central por padrão':'faz no box por padrão'}`}</td><td>${esc(resumoHorario(u))}</td><td>${(u.feriados||[]).filter(d=>d>=hoje()).length} próximos</td><td>${u.ativa===false?'Inativa':'Ativa'}</td><td><button class="btn s" data-act="editUnid" data-id="${esc(u.id)}">Editar</button></td></tr>`).join('')}</tbody></table>
   <p><button class="btn p" data-act="editUnid" data-id="">+ Nova unidade</button></p></div>`}
 function htmlUnidForm(){const u=S.unidForm;const fer=(u.feriados||[]).slice().sort();const outras=Object.values(S.unid).filter(x=>x.id!==u.id);
   return `<h2 style="margin-top:34px">${u._novo?'Nova unidade':'Editar '+esc(u.nome)}</h2><div class="grid">
@@ -1126,7 +1247,7 @@ function htmlUnidForm(){const u=S.unidForm;const fer=(u.feriados||[]).slice().so
  <label>Prazo para emitir (dias após a entrada)${Q('Opcional. Define a data limite que aparece na fila de notas. Em branco, a fila só ordena pela data de entrada.')}<input data-uf="nfPrazo" inputmode="numeric" value="${esc(u.nfPrazo??'')}" placeholder="opcional"></label></div>
  <label style="margin-top:10px">Texto da descrição do serviço${Q('Use {os} para o número da OS, {itens} para os pares e serviços, {cliente} e {data}.')}<textarea data-uf="nfTexto" rows="2" placeholder="${esc(NF_TXT_PADRAO)}">${esc(u.nfTexto||'')}</textarea></label><div class="grid">`:''}
  <label>Situação<select data-uf="ativa"><option value="1"${u.ativa!==false?' selected':''}>Ativa</option><option value="0"${u.ativa===false?' selected':''}>Inativa</option></select></label></div>
- ${u.tipo!=='central'?`<div style="margin-top:12px"><span class="note">Padrão da etiqueta desta loja</span>${etqPreview(u)}</div>`:''}
+ ${u.tipo!=='central'?`<div style="margin-top:12px"><span class="note">Como fica a etiqueta desta loja (exemplo)</span><div class="etq-wrap">${etqPreview(u)}<ol class="etq-leg"><li><b>Faixa colorida:</b> sigla e nome da loja de origem. A central bate o olho e sabe de qual loja é o par.</li><li><b>${esc((u.sigla||siglaDe(u)||'SIG').toUpperCase())}-0012-1:</b> OS nº 0012, par 1. É o código para achar o par na busca.</li><li><b>Cliente, tênis e serviços</b> do par.</li><li><b>Entrega 16/12:</b> data prometida ao cliente para esse par.</li><li><b>Par 1/2:</b> é o 1º de 2 pares da mesma OS, para ninguém entregar um par e esquecer o outro.</li><li><b>CENTRAL ou BOX:</b> onde o par vai ser feito. CENTRAL = sai da loja e vai para a Central de Operações; BOX = fica e é feito na própria loja.</li></ol></div></div>`:''}
  <div class="g2" style="margin-top:14px"><div class="card" style="margin:0"><h3>Horário de funcionamento${Q('Dias marcados como fechados não contam no prazo de entrega. O horário fica registrado para consulta.')}</h3>
   <table><thead><tr><th>Dia</th><th>Abre</th><th>Fecha</th></tr></thead><tbody>${[1,2,3,4,5,6,0].map(w=>{const h=u.horario[w];return `<tr><td style="width:40%"><label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-hr="aberto" data-w="${w}" style="width:22px;min-height:22px"${h.aberto?' checked':''}> ${DSEM[w]}</label></td><td><input type="time" data-hr="abre" data-w="${w}" value="${esc(h.abre||'')}"${h.aberto?'':' disabled'}></td><td><input type="time" data-hr="fecha" data-w="${w}" value="${esc(h.fecha||'')}"${h.aberto?'':' disabled'}></td></tr>`}).join('')}</tbody></table></div>
  <div class="card" style="margin:0"><h3>Dias fechados e feriados${Q('Feriados municipais, datas em que o shopping fecha e folgas da loja. Esses dias não contam no prazo de entrega.')}</h3>
@@ -1169,7 +1290,7 @@ async function salvarModelo(){const f=S.msgForm;const c=S.cfg||{};const texto=$(
 function htmlModelosOS(o){const ms=(S.cfg?.modelos||[]).filter(m=>m.ativo!==false&&m.texto);if(!ms.length)return '';
   return `<div class="mdl-os"><p class="cfg-cap" style="margin:0 0 6px">Outras mensagens</p>${ms.map(m=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b>${esc(m.nome)}</b>${m.desc?`<span class="sub"> · ${esc(m.desc)}</span>`:''}</span><span class="row" style="gap:6px"><button class="btn s" data-act="copiarModelo" data-id="${esc(m.id)}">Copiar</button><a class="btn s wa" href="${esc(waLink(o.cliente?.tel,montarMsg(m.texto,o)))}" target="_blank" rel="noopener">WhatsApp</a></span></div>`).join('')}</div>`}
 function cfgUsu(){const l=Object.entries(S.usu).sort((a,b)=>(a[1].papel?1:0)-(b[1].papel?1:0)||String(a[1].nome).localeCompare(String(b[1].nome)));const pend=l.filter(([,u])=>!u.papel).length;
-  return `<div class="card"><p class="note">Para dar acesso: a pessoa abre o sistema, clica em <b>Criar acesso</b> e se cadastra com o e-mail dela. Ela aparece aqui como "sem acesso"; você escolhe a função (e a loja, se for atendente) e salva. Para tirar o acesso, escolha "Sem acesso".</p>
+  return `<div class="card"><p class="note">Pessoa nova: a conta é criada no painel do Supabase (<b>Authentication › Users › Add user</b>, com o e-mail dela e uma senha provisória). Ela aparece aqui como "sem acesso": escolha a função (e a loja, se for atendente) e salve. No primeiro acesso, ela troca a senha provisória em Meu perfil. Para tirar o acesso, escolha "Sem acesso". Passo a passo em <a href="#ajuda/usuarios">Central de ajuda › Usuários e funções</a>.</p>
   ${pend?`<p class="warn">${pend} pessoa(s) aguardando liberação.</p>`:''}
   <table class="stack"><thead><tr><th>Pessoa</th><th>Função</th><th>Loja</th><th></th></tr></thead><tbody>${l.map(([id,u])=>`<tr data-usu="${esc(id)}"${u.papel?'':' style="background:var(--hl)"'}><td><b>${esc(u.nome||'—')}</b><div class="sub">${esc(u.email||'')}${id===S.uid?' · você':''}</div></td>
    <td><select data-uu="papel"${id===S.uid?' disabled':''}><option value="">Sem acesso</option>${Object.entries(PAPEIS).map(([k,n])=>`<option value="${k}"${u.papel===k?' selected':''}>${n}</option>`).join('')}</select></td>
@@ -1222,7 +1343,7 @@ function cfgMarcas(){const l=Object.entries(S.marcas||{}).sort((a,b)=>a[1].nome.
    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${at.map(([k,m])=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(m.nome)} <button class="btn s" data-act="renMarca" data-k="${esc(k)}" title="Corrigir nome">✎</button><button class="btn s r" data-act="offMarca" data-k="${esc(k)}" title="Desativar">×</button></span>`).join('')||'<p class="empty">Nenhuma marca.</p>'}</div>
    ${ina.length?`<p class="note" style="margin-top:12px">Desativadas: ${ina.map(([k,m])=>`<button class="btn s" data-act="onMarca" data-k="${esc(k)}">${esc(m.nome)} ↺</button>`).join(' ')}</p>`:''}</div>`}
 function cfgGeral(){const c=S.cfg||{};return `<div class="card"><div class="grid"><label>CNPJ padrão (usado quando a unidade não tiver)<input id="gCnpj" value="${esc(c.cnpj||'')}"></label><label>Instagram<input id="gInsta" value="${esc(c.instagram||'')}"></label></div>
- <label class="chk ${c.lacreManual?'on':''}" style="margin-top:12px"><input type="checkbox" id="gLacre"${c.lacreManual?' checked':''}> As lojas usam lacres pré-numerados (digitar o nº do lacre em cada par)</label><p class="note" style="margin:4px 0 0">Desligado (recomendado): o sistema gera a etiqueta de cada par sozinho (ex.: CTU-0012-1) e ninguém digita nada.</p>
+ <label class="chk ${c.lacreManual?'on':''}" style="margin-top:12px"><input type="checkbox" id="gLacre"${c.lacreManual?' checked':''}> Usamos lacres de plástico já numerados de fábrica (a atendente digita o número do lacre de cada par)</label><p class="note" style="margin:4px 0 0"><b>Desligado (recomendado):</b> o sistema cria o código de cada par sozinho (ex.: CTU-0012-1) e ele sai impresso na etiqueta. Ninguém digita nada. <b>Ligado:</b> só serve se as lojas comprarem lacres numerados (aqueles de plástico, tipo os de malote) e quiserem usar o número deles como código do par. Aí a Nova OS ganha o campo "Lacre nº" em cada par.</p>
  <label style="margin-top:10px">Condições gerais (impressas no PDF da OS)<textarea id="gCond" rows="8">${esc(c.condicoes||'')}</textarea></label><p><button class="btn p" data-act="salvarGeral">Salvar</button></p></div>`}
 async function resolverNomes(){if(!S.user)return;const ids=Object.keys(S.usu);if(!ids.length)return;const ps=await S.user.profiles(ids);ids.forEach(id=>{S.names[id]=ps[id]?.name||'Pessoa sem nome visível';const el=document.querySelector(`[data-nome="${CSS.escape(id)}"]`);if(el)el.textContent=S.names[id]})}
 
@@ -1327,6 +1448,8 @@ document.addEventListener('click',async e=>{
    case'sideMini':{const m=!document.body.classList.contains('sidemini');document.body.classList.toggle('sidemini',m);try{localStorage.setItem('atelie-side',m?'mini':'')}catch(e){}break}
    case'minhaSenha':S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50);break;
    case'sair':window.SB?.auth.signOut().then(()=>location.reload());break;
+   case'abrirAjuda':abrirAjuda();break;
+   case'ajTemas':$('#ajArvore')?.classList.toggle('fechada');break;
    case'focarBusca':{const b=$('#busca');if(b){b.focus();b.scrollIntoView({block:'center'})}break}
    case'abrirNFE':S.nfeNum='';S.modal={t:'nfe',id:a.dataset.id};renderModal();break;
    case'copiarCampo':{try{await navigator.clipboard.writeText(a.dataset.v||'');const t=a.textContent;a.textContent='Copiado ✓';a.classList.add('ok');setTimeout(()=>{a.textContent=t;a.classList.remove('ok')},1400)}catch(_){toast('Não foi possível copiar.')}break}
@@ -1445,7 +1568,7 @@ async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').
     else if(act==='novaSenha'){if($('#lgSenha').value!==$('#lgSenha2').value)throw {message:'As duas senhas não são iguais.'};const {error}=await sb.auth.updateUser({password:$('#lgSenha').value});if(error)throw error;S.recuperar=false;S.convite=false;S.lgMsg='';toast('Senha salva.');history.replaceState(null,'',location.pathname);location.reload();return}
   }catch(e){S.lgErro=true;S.lgMsg=msgErro(e)}renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();const m=e.target.dataset.m;login({entrar:'entrar',criar:'criarConta',esqueci:'esqueci',nova:'novaSenha'}[m])}});
-document.addEventListener('click',e=>{if(e.target.closest?.('#btNotif')){location.hash='#avisos';return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
+document.addEventListener('click',e=>{if(e.target.closest?.('#btAjuda')){abrirAjuda();return}if(e.target.closest?.('#btNotif')){location.hash='#avisos';return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
 function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snMsg?`<p class="${S.snErro?'err':'warn'}">${esc(S.snMsg)}</p>`:'';
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
@@ -1488,6 +1611,7 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&S.view==='nova'&&!S.modal&&!S.salvando){e.preventDefault();salvarNova();return}
   const tag=(e.target.tagName||'').toLowerCase();const digitando=['input','textarea','select'].includes(tag)||e.target.isContentEditable;
   if(digitando||e.metaKey||e.ctrlKey||e.altKey||!S.uid||S.login)return;
+  if(e.key==='?'){e.preventDefault();abrirAjuda();return}
   if(e.key==='/'){const b=$('#busca');if(b&&!b.hidden&&b.offsetParent){e.preventDefault();b.focus();b.select()}}
   else if((e.key==='n'||e.key==='N')&&!S.modal&&viewsDoPapel().some(([k])=>k==='nova')){e.preventDefault();location.hash='#nova'}
 });
