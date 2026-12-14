@@ -740,10 +740,13 @@ function apagarRascunho(){try{localStorage.removeItem(chaveRasc())}catch(e){}}
 function restaurarRascunho(){try{const r=JSON.parse(localStorage.getItem(chaveRasc())||'null');if(!r||Date.now()-r.em>36e5*24||!temConteudo(r.nf))return false;
   const p=papel();if(p==='atendente'&&r.nf.unidade!==minhaUnidade())return false;if(!S.unid[r.nf.unidade])return false;S.nf=r.nf;S.rascRest=true;return true}catch(e){return false}}
 function iniciarNova(){apagarRascunho();S.rascRest=false;const p=papel();let un=p==='atendente'?minhaUnidade():(S.unitSel!=='todas'&&S.unid[S.unitSel]?.tipo!=='central'?S.unitSel:boxesAtivos()[0]?.id);
-  S.nf={unidade:un||'',nome:'',tel:'',cpf:'',email:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',pagModo:'retirada',temDesc:false,forma:'pix',nfPrecisa:false,doc:'',erro:''}}
+  S.nf={unidade:un||'',nome:'',tel:'',cpf:'',email:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',pagModo:'retirada',temDesc:false,forma:'pix',nfPrecisa:false,doc:'',retro:false,dataRetro:'',motivoRetro:'',erro:''}}
 function servicosAtivos(){return Object.values(S.serv).filter(s=>s.ativo!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}
 function linhaValor(s){return s.manual?parseBRL(s.valorTxt):s.preco}
 function totaisNova(){const n=S.nf;let sub=0;n.itens.forEach(it=>it.servicos.forEach(s=>sub+=linhaValor(s)||0));const d=parseBRL(n.desconto);return {sub,d,total:Math.max(0,sub-d)}}
+const RETRO_MAX=90;
+function baseNova(){const n=S.nf;return n?.retro&&/^\d{4}-\d{2}-\d{2}$/.test(n.dataRetro||'')&&n.dataRetro<hoje()?n.dataRetro:hoje()}
+function addDiasYmd(d,k){const x=fromYmd(d);x.setDate(x.getDate()+k);return ymd(x)}
 function prevItem(it,un,base=hoje()){const sla=Math.max(0,...it.servicos.map(s=>s.sla||0));return addUteis(base,sla,S.unid[un])}
 function vNova(){
   if(!S.nf&&!restaurarRascunho())iniciarNova();const n=S.nf;const p=papel();if(n.temDesc===undefined)n.temDesc=!!parseBRL(n.desconto);
@@ -763,7 +766,9 @@ function vNova(){
    <label class="chk ${n.palmilha?'on':''}" style="margin:0"><input type="checkbox" data-nf="palmilha"${n.palmilha?' checked':''}> Deixou palmilha</label>
    <label class="chk ${n.cadarco?'on':''}" style="margin:0"><input type="checkbox" data-nf="cadarco"${n.cadarco?' checked':''}> Deixou cadarço</label>
    <label class="chk ${n.nfPrecisa?'on':''}" style="margin:0"><input type="checkbox" data-nf="nfPrecisa"${n.nfPrecisa?' checked':''}> Cliente quer nota fiscal</label>
+   <label class="chk ${n.retro?'on':''}" style="margin:0"><input type="checkbox" data-nf="retro"${n.retro?' checked':''}> Lançar com data retroativa</label>
   </div>
+  ${n.retro?`<div class="grid" style="margin-top:10px"><label><span>Data em que o cliente deixou${REQ}</span><input type="date" data-nf="dataRetro" value="${esc(n.dataRetro||'')}" min="${addDiasYmd(hoje(),-RETRO_MAX)}" max="${addDiasYmd(hoje(),-1)}"></label><label><span>Por que a OS não foi lançada no dia?${REQ}</span><input data-nf="motivoRetro" value="${esc(n.motivoRetro||'')}" placeholder="Ex.: esqueci de emitir no dia"></label></div><p class="note" style="margin:6px 0 0">A entrada, a previsão e o sinal (se houver) ficam com essa data. O motivo e quem lançou ficam registrados na OS.</p>`:''}
   <div class="grid" style="margin-top:10px"><label>Observações da OS<input data-nf="obs" value="${esc(n.obs)}"></label></div></div>
   <div class="card"><div class="pg-cols"><div class="pg-esq">
     <h3>Pagamento</h3>
@@ -777,7 +782,7 @@ function vNova(){
   <div class="barNova" id="barNova">${htmlBarNova()}</div>`}
 function pagModo(){const n=S.nf;if(!n)return 'retirada';if(!n.pagModo)n.pagModo=parseBRL(n.pagar)>0?'parcial':'retirada';return n.pagModo}
 function pagoNova(){const n=S.nf;const m=pagModo();return m==='total'?totaisNova().total:m==='parcial'?parseBRL(n.pagar):0}
-function htmlTotNova(){const n=S.nf;const t=totaisNova();const pg=pagoNova();const prevs=n.itens.filter(it=>it.servicos.length).map(it=>prevItem(it,n.unidade));const prev=prevs.sort().pop();const falta=Math.max(0,t.total-pg);
+function htmlTotNova(){const n=S.nf;const t=totaisNova();const pg=pagoNova();const prevs=n.itens.filter(it=>it.servicos.length).map(it=>prevItem(it,n.unidade,baseNova()));const prev=prevs.sort().pop();const falta=Math.max(0,t.total-pg);
   return `<p class="cfg-cap" style="margin:0 0 8px">Resumo</p><div class="pg-l"><span>Subtotal</span><b>${brl(t.sub)}</b></div>${t.d?`<div class="pg-l"><span>Desconto</span><b class="late">− ${brl(t.d)}</b></div>`:''}
   <div class="pg-l pg-tot"><span>Total</span><b>${brl(t.total)}</b></div>
   <div class="pg-l"><span>Pago agora</span><b class="${pg?'ok':''}">${brl(pg)}</b></div>
@@ -846,19 +851,21 @@ async function salvarNova(){
   if(n.itens.some(it=>it.servicos.some(s=>s.manual&&!parseBRL(s.valorTxt))))err.push('Preencha o valor dos serviços sem preço na tabela.');
   if(t.d>0&&n.motivo.trim().length<3)err.push('Informe o motivo do desconto.');if(t.d>t.sub)err.push('Desconto maior que o subtotal.');
   if(pg>t.total)err.push('Valor pago maior que o total.');if(n.itens.some(it=>it.subindo))err.push('Aguarde as fotos terminarem de enviar.');
-  if(pg>0&&fechado(n.unidade,mesAtual()))err.push('O mês está fechado no financeiro desta unidade.');
+  if(n.retro){const d=n.dataRetro||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(d))err.push('Informe a data em que o cliente deixou os pares.');else if(d>=hoje())err.push('A data retroativa precisa ser anterior a hoje.');else if(d<addDiasYmd(hoje(),-RETRO_MAX))err.push(`A data retroativa pode ser de no máximo ${RETRO_MAX} dias atrás.`);if((n.motivoRetro||'').trim().length<5)err.push('Explique por que a OS não foi lançada no dia.')}
+  if(pg>0&&fechado(n.unidade,baseNova().slice(0,7)))err.push('O mês está fechado no financeiro desta unidade.');
   if(err.length){n.erro=err.join(' ');refreshNova();return}
   S.salvando=true;refreshNova();
   try{
     const u=S.unid[n.unidade];const num=await proximoNumero(n.unidade);const numFmt=`${siglaDe(u)?siglaDe(u)+'-':''}${String(num).padStart(4,'0')}`;const id=`${n.unidade}-${num}`;
-    const agora=new Date().toISOString();const base=hoje();
+    const agoraReal=new Date();const base=baseNova();const retro=base!==hoje();
+    const agora=retro?(()=>{const [a,m,d]=base.split('-').map(Number);const x=new Date(agoraReal);x.setFullYear(a,m-1,d);return x.toISOString()})():agoraReal.toISOString();
     const itens=n.itens.map((it,i)=>({id:it.id,tipo:it.tipo,cor:it.cor.trim(),tam:it.tam.trim(),marca:marcaCanonica(it.marca),lacre:(S.cfg?.lacreManual?it.lacre.trim().toUpperCase():'')||`${numFmt}-${i+1}`,obs:it.obs.trim(),fotos:it.fotos,central:!!it.central,
       servicos:it.servicos.map(s=>({sid:s.sid,nome:s.nome,cat:s.cat,preco:linhaValor(s),sla:s.sla||0})),etapa:'recebido',prev:prevItem(it,n.unidade,base),hist:[{e:'recebido',em:agora,por:S.uid}]}));
     const tx=taxaPorId(n.forma);
     const pagamentos=pg>0?[{id:rid(),forma:tx.id,nomeForma:tx.nome,pct:tx.pct,valor:pg,taxa:Math.round(pg*tx.pct/100),em:agora,por:S.uid,momento:'entrada'}]:[];
     const doc={num,numFmt,unidade:n.unidade,cliente:{nome:n.nome.trim(),tel:digits(n.tel),...(digits(n.cpf).length?{cpf:digits(n.cpf)}:{}),...((n.email||'').trim()?{email:n.email.trim().toLowerCase()}:{})},entrada:agora,entradaYmd:base,prev:itens.map(i=>i.prev).sort().pop(),
       itens,subtotal:t.sub,desconto:t.d,motivoDesc:t.d?n.motivo.trim():'',total:t.total,pagamentos,status:'aberta',pagEntrada:pg<=0?'retirada':pg>=t.total?'total':'parcial',palmilha:n.palmilha,cadarco:n.cadarco,obs:n.obs.trim(),
-      nf:{precisa:n.nfPrecisa,status:n.nfPrecisa?'pendente':'nao',numero:'',doc:n.nfPrecisa?fmtDoc(n.cpf||n.doc||''):''},criadoPor:S.uid,envios:[]};
+      nf:{precisa:n.nfPrecisa,status:n.nfPrecisa?'pendente':'nao',numero:'',doc:n.nfPrecisa?fmtDoc(n.cpf||n.doc||''):''},criadoPor:S.uid,envios:[],...(retro?{retroativa:{motivo:n.motivoRetro.trim(),lancadoEm:agoraReal.toISOString(),por:S.uid}}:{})};
     const ok=await w('os/'+id,doc);S.salvando=false;
     if(ok)[...new Set(itens.map(x=>x.marca).filter(Boolean))].forEach(garantirMarca);
     if(!ok){refreshNova();return}
@@ -891,7 +898,7 @@ function htmlOS(o){
   <div class="os-cab" style="margin-top:${S.modal.nova?'10':'38'}px"><div class="os-cab-l">
    <div class="os-tit"><h1>OS ${esc(o.numFmt)}</h1>${o.status==='cancelada'?chip('cancelada'):o.status==='entregue'?chip('entregue'):'<span class="chip">Aberta</span>'}</div>
    <p class="os-cli">${papel()==='dono'&&o.cliente?.tel?`<b class="click lnk" data-cli="${esc(o.cliente.tel)}" title="Ver todas as OS deste cliente">${esc(o.cliente?.nome)}</b>`:`<b>${esc(o.cliente?.nome)}</b>`}<span>${esc(fone(o.cliente?.tel))}</span></p>
-   <p class="os-meta"><span>${esc(u.nome)}</span>${o.importada?'<span>OS em papel, cadastrada depois</span>':''}<span>Entrada ${brdt(o.entrada)}</span><span>Previsão <b>${br(o.prev)}</b></span>${o.palmilha?'<span>Deixou palmilha</span>':''}${o.cadarco?'<span>Deixou cadarço</span>':''}</p>${o.obs?`<p class="os-meta">Obs.: ${esc(o.obs)}</p>`:''}</div>
+   <p class="os-meta"><span>${esc(u.nome)}</span>${o.importada?'<span>OS em papel, cadastrada depois</span>':''}${o.retroativa?`<span>Lançada em ${brdt(o.retroativa.lancadoEm)} com data retroativa</span>`:''}<span>Entrada ${brdt(o.entrada)}</span><span>Previsão <b>${br(o.prev)}</b></span>${o.palmilha?'<span>Deixou palmilha</span>':''}${o.cadarco?'<span>Deixou cadarço</span>':''}</p>${o.obs?`<p class="os-meta">Obs.: ${esc(o.obs)}</p>`:''}${o.retroativa?`<p class="os-meta">Motivo da data retroativa: ${esc(o.retroativa.motivo)} · lançada por ${esc(nomeUsu(o.retroativa.por))}</p>`:''}</div>
    ${o.status==='aberta'&&nicho(o)!==''?`<div class="os-nicho${prontos.length?' on':''}" title="Prateleira de prontos: os pares desta OS ficam no nicho do último número da OS"><small>${prontos.length?'Está no nicho':'Quando ficar pronto'}</small><b>${nicho(o)}</b><small>prateleira de prontos</small></div>`:''}</div>
   <div class="os-acoes">
    <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">WhatsApp: enviar OS</a>
@@ -1586,6 +1593,8 @@ document.addEventListener('change',async e=>{const t=e.target;
   else if(t.dataset.it==='central'){refreshNova()}
   else if(t.dataset.uf==='cor'||t.dataset.uf==='sigla'){renderModal()}
   else if(t.dataset.nf==='nfPrecisa'){S.nf.nfPrecisa=t.checked;refreshNova()}
+  else if(t.dataset.nf==='retro'){S.nf.retro=t.checked;if(!t.checked){S.nf.dataRetro='';S.nf.motivoRetro=''}refreshNova()}
+  else if(t.dataset.nf==='dataRetro'){S.nf.dataRetro=t.value;refreshTot()}
   else if(t.dataset.nf==='temDesc'){S.nf.temDesc=t.checked;if(!t.checked){S.nf.desconto='';S.nf.motivo=''}refreshNova()}
   else if(t.dataset.nf==='palmilha'||t.dataset.nf==='cadarco'){t.closest('.chk')?.classList.toggle('on',t.checked)}
   else if(t.dataset.vf==='item'){S.vendaForm.item=t.value;t.blur();renderAll()}

@@ -263,6 +263,14 @@ Os campos com **\\*** são obrigatórios: unidade, WhatsApp, nome e pelo menos u
 
 O sistema calcula sozinho: pega o serviço de maior prazo do par e conta os **dias úteis** pelo calendário da loja (domingos, feriados e dias em que a loja fecha não contam). Quando a OS tem vários pares, a previsão da OS é a do par que fica pronto por último.
 
+## Esqueceu de lançar no dia?
+
+Se o cliente deixou os pares num dia e a OS só está sendo lançada depois, marque **Lançar com data retroativa** em *Entrada do cliente*. Informe a data em que o cliente deixou (até 90 dias atrás) e escreva o motivo, por exemplo "esqueci de emitir no dia".
+
+- A entrada, a previsão de entrega e o sinal pago (se houver) ficam com a data informada.
+- A OS mostra quando foi lançada de verdade, por quem e o motivo.
+- Se o mês daquela data já estiver fechado no financeiro, não dá para registrar sinal: lance a OS como *Paga na retirada*.
+
 > O formulário guarda o que você digitou se a tela recarregar. Para começar do zero, use **Limpar formulário** no fim da página.
 
 ## Depois de salvar
