@@ -93,7 +93,7 @@ function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=docu
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(schedule,60)}});
 
 function viewsDoPapel(){const p=papel();return {
-  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
+  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
   atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa do dia']],
   central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens']],
   contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais']]}[p]||[]}
@@ -101,8 +101,8 @@ function viewsDoPapel(){const p=papel();return {
 const ICON={painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
  financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
- mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',usu1:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
-const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','financeiro','notas']],['Sistema',['config']]];
+ mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',clientes:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',usu1:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
+const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','clientes','financeiro','notas']],['Sistema',['config']]];
 function navGrupos(vs,v,extra=''){const nome=Object.fromEntries(vs);const usados=new Set();let h='';
   const item=k=>`<a href="#${k}" class="sd-i${k===v?' on':''}" title="${esc(nome[k])}"${k===v?' aria-current="page"':''}${extra}>${ico(k)}<span>${esc(nome[k])}</span></a>`;
   GRUPOS.forEach(([g,ks])=>{const its=vs.map(x=>x[0]).filter(k=>ks.includes(k));if(!its.length)return;its.forEach(k=>usados.add(k));h+=`<div class="sd-g">${g}</div>`+its.map(item).join('')});
@@ -222,7 +222,7 @@ async function salvarNome(){const n=($('#pfNome')?.value||'').trim();S.pfErro=fa
   catch(e){S.pfErro=true;S.pfMsg=/entre 2 e 80/.test(e.message||'')?'O nome precisa ter entre 2 e 80 letras.':msgErro(e)}renderAll()}
 function reduzFoto(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=()=>ko(new Error('Não foi possível ler a imagem.'));r.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error('Arquivo não é uma imagem válida.'));im.onload=()=>{const L=256;const s=Math.min(im.width,im.height);const cv=document.createElement('canvas');cv.width=cv.height=L;const cx=cv.getContext('2d');cx.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,L,L);let q=.85,d=cv.toDataURL('image/jpeg',q);while(d.length>85000&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}ok(d)};im.src=r.result};r.readAsDataURL(file)})}
 async function salvarFoto(d){S.pfErro=false;try{const {error}=await window.AtelieDB.sb.rpc('alterar_minha_foto',{img:d||''});if(error)throw error;if(S.usu?.[S.uid])S.usu[S.uid].foto=d||'';S.pfMsg=d?'Foto atualizada.':'Foto removida.'}catch(e){S.pfErro=true;S.pfMsg=e.message==='Foto inválida.'?'Não foi possível usar essa imagem.':msgErro(e)}renderAll()}
-document.addEventListener('submit',e=>{if(e.target.id==='pfForm'){e.preventDefault();salvarNome()}});
+document.addEventListener('submit',e=>{if(e.target.id==='pfForm'){e.preventDefault();salvarNome()}if(e.target.id==='cliForm'){e.preventDefault();if(S.modal?.t==='cli')salvarCli(S.modal.tel)}});
 document.addEventListener('change',async e=>{if(e.target.id==='pfFoto'&&e.target.files?.[0]){try{salvarFoto(await reduzFoto(e.target.files[0]))}catch(er){S.pfErro=true;S.pfMsg=er.message;renderAll()}}});
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const eu=S.usu?.[S.uid];
   return `<h2>Menu</h2><a href="#perfil" class="mais-eu" data-act="fecharMais">${avatar(eu)}<span><b>${esc(eu?.nome||'')}</b><span class="note">${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''} · ver meu perfil</span></span></a>
@@ -248,7 +248,7 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   if(S.abrirAvisosAoCarregar){S.abrirAvisosAoCarregar=false;if(p==='dono')setTimeout(abrirAvisos,0)}
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
   S.nfRendered=false;
-  app.innerHTML=({perfil:vPerfil,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
+  app.innerHTML=({perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,notas:vNotas,config:vConfig}[v]||(()=>''))();
   if(v==='nova')S.nfRendered=true;
   
   renderModal()}
@@ -424,6 +424,68 @@ function htmlMix(M){const cs=Object.entries(M.cat).map(([c,v])=>[c,v,v.reduce((a
   const top=cs.slice(0,7);const outras=cs.slice(7);const series=top.map(([c,v],k)=>({nome:c,cor:corS(k),vals:v}));if(outras.length)series.push({nome:'Outras',cor:corS(-1),vals:M.ms.map((_,i)=>outras.reduce((a,x)=>a+x[1][i],0))});
   const labels=M.ms.map(m=>({l:rotMes(m),s:rotMes(m)}));
   return `<h3>Mix de serviços por mês${Q('Valor vendido em OS por categoria de serviço, mês a mês. Mostra se os serviços de maior valor estão crescendo.')}</h3>${colunas({labels,series,modo:'stack',fmt:brl,destaque:M.ms.length-1})}`}
+
+/* ============ CLIENTES ============ */
+function baseClientes(){const m={};
+  Object.values(S.clis||{}).forEach(c=>{if(c.tel)m[c.tel]={tel:c.tel,nome:c.nome||'',cpf:c.cpf||'',email:c.email||'',primeira:c.primeira||'',ultima:c.ultima||'',os:[]}});
+  Object.values(S.os).forEach(o=>{const t=o.cliente?.tel;if(!t)return;const c=m[t]=m[t]||{tel:t,nome:o.cliente.nome||'',cpf:o.cliente.cpf||'',email:o.cliente.email||'',primeira:'',ultima:'',os:[]};c.os.push(o);
+    if(!c.cpf&&o.cliente.cpf)c.cpf=o.cliente.cpf;if(!c.email&&o.cliente.email)c.email=o.cliente.email});
+  Object.values(m).forEach(c=>{const vs=c.os.filter(o=>o.status!=='cancelada');c.qtd=vs.length;c.gasto=vs.reduce((a,o)=>a+o.total,0);c.pares=vs.reduce((a,o)=>a+o.itens.length,0);
+    const ds=vs.map(o=>o.entradaYmd).filter(Boolean).sort();if(ds.length){if(!c.primeira||ds[0]<c.primeira)c.primeira=ds[0];if(!c.ultima||ds[ds.length-1]>c.ultima)c.ultima=ds[ds.length-1]}
+    const lj={};vs.forEach(o=>lj[o.unidade]=(lj[o.unidade]||0)+1);c.loja=Object.entries(lj).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+    c.aberto=c.os.filter(o=>o.status==='aberta').reduce((a,o)=>a+saldo(o),0);c.abertas=c.os.filter(o=>o.status==='aberta').length;
+    const ult=vs.slice().sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(ult?.cliente?.nome)c.nome=c.nome||ult.cliente.nome});
+  return Object.values(m)}
+const semNum=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function vClientes(){if(!S.cliSub){S.cliSub=true;subCol('clientes','clis')}
+  const fu=filtroUnid();const todos=baseClientes().filter(c=>!fu||fu==='todas'||c.os.some(o=>o.unidade===fu));const h=hoje();const ini=mesAtual()+'-01';
+  const d90=(()=>{const d=fromYmd(h);d.setDate(d.getDate()-90);return ymd(d)})();
+  const novosMes=todos.filter(c=>c.primeira>=ini).length;const ativos=todos.filter(c=>c.qtd>0);const recorr=ativos.filter(c=>c.qtd>1).length;const sumidos=ativos.filter(c=>c.ultima&&c.ultima<d90).length;
+  const q=semNum(S.cliQ||'').trim();const qd=digits(S.cliQ||'');
+  let l=todos.filter(c=>!q||semNum(c.nome).includes(q)||(qd.length>=3&&(c.tel.includes(qd)||(c.cpf||'').includes(qd)))||(c.email||'').toLowerCase().includes(q));
+  const ord=S.cliOrd||'recentes';
+  const cmp={recentes:(a,b)=>(b.ultima||'').localeCompare(a.ultima||''),os:(a,b)=>b.qtd-a.qtd||b.gasto-a.gasto,valor:(a,b)=>b.gasto-a.gasto,nome:(a,b)=>a.nome.localeCompare(b.nome,'pt-BR'),sumidos:(a,b)=>(a.ultima||'9').localeCompare(b.ultima||'9')}[ord];
+  l.sort(cmp);if(ord==='sumidos')l=l.filter(c=>c.qtd>0&&c.ultima<d90);
+  const lim=S.cliLim||60;const vis=l.slice(0,lim);
+  return `<div><h1 style="margin:0">Clientes</h1><p class="pg-sub">Todos os clientes das lojas, montados a partir das OS. Clique num cliente para ver toda a movimentação dele. O seletor de unidade no topo mostra só quem já foi àquela loja.</p></div>
+  <div class="kgrid">
+   <div class="kpi"><span>Clientes${Q('Clientes diferentes (pelo celular) com pelo menos um cadastro ou OS.')}</span><b>${todos.length}</b></div>
+   <div class="kpi b"><span>Novos no mês${Q('Clientes cuja primeira OS foi neste mês.')}</span><b>${novosMes}</b></div>
+   <div class="kpi g"><span>Voltaram${Q('Clientes com duas OS ou mais, sobre o total de clientes atendidos.')}</span><b>${ativos.length?Math.round(recorr/ativos.length*100)+'%':'—'}</b><span class="sub">${recorr} com 2 OS ou mais</span></div>
+   <div class="kpi o"><span>Sem voltar há 90 dias${Q('Clientes cuja última OS foi há mais de 90 dias. Bons para uma mensagem de reativação.')}</span><b>${sumidos}</b></div>
+  </div>
+  <div class="card"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><input id="cliQ" type="search" placeholder="Buscar por nome, celular, CPF ou e-mail" value="${esc(S.cliQ||'')}" style="flex:1;min-width:220px" autocomplete="off">
+   <div class="subtabs" style="margin:0">${[['recentes','Mais recentes'],['os','Mais OS'],['valor','Maior valor'],['nome','Nome'],['sumidos','Sem voltar 90+ dias']].map(([k,n])=>`<button class="btn s ${ord===k?'p':''}" data-act="cliOrd" data-k="${k}">${n}</button>`).join('')}</div></div>
+   <p class="note" style="margin:10px 0 0">${l.length} cliente(s)${q?' encontrados':''}</p>
+   ${vis.length?`<table class="stack cli-t"><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Cliente desde</th><th>Última visita</th><th class="num">OS</th><th class="num">Total</th><th>Loja</th></tr></thead><tbody>${vis.map(c=>`<tr class="click" data-cli="${esc(c.tel)}"><td data-l="Cliente"><b>${esc(c.nome||'Sem nome')}</b>${c.abertas?` <span class="chip c-pronto">${c.abertas} em aberto</span>`:''}</td><td data-l="WhatsApp">${esc(fone(c.tel))}</td><td data-l="Desde">${c.primeira?br(c.primeira):'—'}</td><td data-l="Última" class="${c.ultima&&c.ultima<d90?'late':''}">${c.ultima?br(c.ultima):'—'}</td><td data-l="OS" class="num">${c.qtd}</td><td data-l="Total" class="num">${brl(c.gasto)}</td><td data-l="Loja">${esc(S.unid[c.loja]?.nome||'—')}</td></tr>`).join('')}</tbody></table>${l.length>lim?`<p style="text-align:center;margin:12px 0 0"><button class="btn" data-act="cliMais">Mostrar mais ${Math.min(60,l.length-lim)}</button></p>`:''}`:`<p class="empty">${q?'Nenhum cliente encontrado.':'Ainda não há clientes. Eles entram aqui ao salvar a primeira OS de cada um.'}</p>`}</div>`}
+function htmlCliente(tel){const c=baseClientes().find(x=>x.tel===tel);if(!c)return '<h2>Cliente</h2><p class="empty">Cliente não encontrado.</p>';
+  const vs=c.os.filter(o=>o.status!=='cancelada');const os=c.os.slice().sort((a,b)=>a.entrada<b.entrada?1:-1);
+  const cats={};vs.forEach(o=>o.itens.forEach(it=>it.servicos.forEach(s=>{const k=s.cat||'Outros';cats[k]=(cats[k]||0)+(s.preco||0)})));
+  const marcas={};vs.forEach(o=>o.itens.forEach(it=>{if(it.marca)marcas[it.marca]=(marcas[it.marca]||0)+1}));
+  const pagEnt=vs.filter(o=>o.pagEntrada==='total'||o.pagEntrada==='parcial').length;
+  const intervalos=[];const dd=vs.map(o=>o.entradaYmd).filter(Boolean).sort();for(let i=1;i<dd.length;i++)intervalos.push(diasEntre(dd[i-1],dd[i]));const freq=intervalos.length?Math.round(intervalos.reduce((a,b)=>a+b,0)/intervalos.length):null;
+  const ed=S.cliEd===tel;
+  const st={aberta:'Em andamento',entregue:'Entregue',cancelada:'Cancelada'};
+  return `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;padding-right:84px"><div><h2 style="margin:0">${esc(c.nome||'Sem nome')}</h2><p class="note" style="margin:4px 0 0">Cliente desde ${c.primeira?br(c.primeira):'—'} · última visita ${c.ultima?br(c.ultima):'—'}${S.unid[c.loja]?` · costuma ir ao ${esc(S.unid[c.loja].nome)}`:''}</p></div>
+   <div class="row" style="gap:6px"><a class="btn s wa" href="${esc(waLink(c.tel,''))}" target="_blank" rel="noopener">WhatsApp</a>${ed?'':'<button class="btn s" data-act="cliEditar">Editar dados</button>'}</div></div>
+  ${ed?`<form id="cliForm" class="card" style="margin-top:12px"><div class="grid"><label><span>Nome${REQ}</span><input id="ceNome" value="${esc(c.nome)}" maxlength="120" required></label><label>CPF ou CNPJ<input id="ceCpf" value="${esc(c.cpf?fmtDoc(c.cpf):'')}" inputmode="numeric"></label><label>E-mail<input id="ceEmail" type="email" value="${esc(c.email||'')}"></label></div>${S.cliErr?`<p class="err">${esc(S.cliErr)}</p>`:''}<p class="row" style="margin:12px 0 0;gap:8px"><button class="btn p" type="submit">Salvar</button><button type="button" class="btn" data-act="cliCancelar">Cancelar</button></p><p class="note" style="margin:8px 0 0">O celular é a identificação do cliente e não muda aqui. As OS antigas continuam com o nome que tinham na época.</p></form>`:
+  `<p class="note" style="margin:10px 0 0">WhatsApp <b>${esc(fone(c.tel))}</b>${c.cpf?` · CPF/CNPJ <b>${esc(fmtDoc(c.cpf))}</b>`:''}${c.email?` · <b>${esc(c.email)}</b>`:''}</p>`}
+  <div class="kgrid" style="margin-top:14px">
+   <div class="kpi y"><span>Total gasto</span><b>${brl(c.gasto)}</b><span class="sub">${c.qtd} OS · ${c.pares} pares</span></div>
+   <div class="kpi"><span>Ticket médio</span><b>${c.qtd?brl(Math.round(c.gasto/c.qtd)):'—'}</b></div>
+   <div class="kpi b"><span>Volta a cada</span><b>${freq!=null?freq+' dias':'—'}</b><span class="sub">${freq!=null?'em média':'só uma visita'}</span></div>
+   <div class="kpi ${c.aberto?'red':'g'}"><span>Em aberto agora</span><b>${brl(c.aberto)}</b><span class="sub">${c.abertas} OS em andamento</span></div>
+  </div>
+  <div class="g2" style="margin-top:4px"><div class="card"><h3>O que ele mais faz</h3>${Object.keys(cats).length?hbars(Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v})),brl):'<p class="empty">—</p>'}</div>
+   <div class="card"><h3>Perfil</h3><p style="margin:0 0 6px">Marcas: <b>${Object.entries(marcas).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([m,n])=>`${esc(m)} (${n})`).join(', ')||'—'}</b></p><p style="margin:0 0 6px">Paga na entrada: <b>${vs.length?Math.round(pagEnt/vs.length*100)+'% das OS':'—'}</b></p><p style="margin:0">Pediu nota fiscal: <b>${vs.filter(o=>o.nf?.precisa).length} vez(es)</b></p></div></div>
+  <div class="card"><h3>Movimentação</h3><div class="tl">${os.map(o=>`<div class="tl-i click" data-os="${esc(o.id)}"><span class="tl-dot ${o.status==='cancelada'?'x':o.status==='aberta'?'ab':''}"></span><div class="tl-c"><div class="row" style="justify-content:space-between;gap:8px"><b>${br(o.entradaYmd)} · ${esc(o.numFmt)}</b><b>${brl(o.total)}</b></div>
+   <div class="sub">${esc(S.unid[o.unidade]?.nome||'')} · ${st[o.status]||o.status}${o.status==='aberta'&&saldo(o)?` · falta receber ${brl(saldo(o))}`:''}</div>
+   <div>${o.itens.map(it=>`${esc(descItem(it))}: ${esc(it.servicos.map(s=>s.nome).join(' + '))}`).join('<br>')}</div></div></div>`).join('')||'<p class="empty">Sem OS.</p>'}</div></div>`}
+async function salvarCli(tel){const nome=($('#ceNome')?.value||'').trim();const cpf=digits($('#ceCpf')?.value||'');const email=($('#ceEmail')?.value||'').trim().toLowerCase();S.cliErr='';
+  if(nome.length<2)S.cliErr='Informe o nome.';else if(cpf&&!(cpf.length===11?cpfOk(cpf):cpf.length===14))S.cliErr='CPF ou CNPJ inválido.';else if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))S.cliErr='E-mail inválido.';
+  if(S.cliErr){renderModal();return}
+  const ex=S.clis?.[tel];const d={nome,cpf,email,tel};const ok=ex?await w('clientes/'+tel,d,'update'):await w('clientes/'+tel,{...d,primeira:baseClientes().find(x=>x.tel===tel)?.primeira||hoje(),qtd:0},'set');
+  if(ok){S.cliEd=null;if(S.clis){S.clis[tel]={...(S.clis[tel]||{}),...d}}toast('Dados do cliente salvos.')}renderModal()}
 
 function vRelatorios(){
   const [ini,fim]=periodo();const un=S.unitSel;const inP=d=>d&&d>=ini&&d<=fim;const okU=o=>un==='todas'||o.unidade===un;
@@ -641,6 +703,7 @@ function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet'
   m.hidden=false;let h='';
   if(S.modal.t==='os')h=htmlOS(S.os[S.modal.id]);
   else if(S.modal.t==='unid')h=htmlUnidForm();
+  else if(S.modal.t==='cli')h=htmlCliente(S.modal.tel);
   else if(S.modal.t==='senha')h=htmlSenha();
   else if(S.modal.t==='mais')h=htmlMais();
   else if(S.modal.t==='notif')h=htmlNotif();
@@ -654,7 +717,7 @@ function htmlOS(o){
   const pf=S.payForm;if(pf.valor===undefined)pf.valor=fmtIn(sd);if(!pf.forma)pf.forma='pix';
   return `${S.modal.nova?`<p class="warn" style="margin-top:34px">OS salva. Envie para o cliente pelo WhatsApp e, se quiser, baixe o PDF e as etiquetas.</p>`:''}
   <div class="row" style="margin-top:${S.modal.nova?'8':'34'}px;justify-content:space-between"><h1 style="margin:0">OS ${esc(o.numFmt)}</h1><span>${o.status==='cancelada'?chip('cancelada'):o.status==='entregue'?chip('entregue'):'<span class="chip">Aberta</span>'}</span></div>
-  <p><b>${esc(o.cliente?.nome)}</b> · ${esc(fone(o.cliente?.tel))}<br><span class="sub">${esc(u.nome)} · entrada ${brdt(o.entrada)} · previsão ${br(o.prev)}${o.palmilha?' · deixou palmilha':''}${o.cadarco?' · deixou cadarço':''}</span>${o.obs?`<br><span class="sub">Obs.: ${esc(o.obs)}</span>`:''}</p>
+  <p>${papel()==='dono'&&o.cliente?.tel?`<b class="click lnk" data-cli="${esc(o.cliente.tel)}" title="Ver todas as OS deste cliente">${esc(o.cliente?.nome)}</b>`:`<b>${esc(o.cliente?.nome)}</b>`} · ${esc(fone(o.cliente?.tel))}<br><span class="sub">${esc(u.nome)} · entrada ${brdt(o.entrada)} · previsão ${br(o.prev)}${o.palmilha?' · deixou palmilha':''}${o.cadarco?' · deixou cadarço':''}</span>${o.obs?`<br><span class="sub">Obs.: ${esc(o.obs)}</span>`:''}</p>
   <div class="row" style="margin-bottom:12px">
    <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">WhatsApp: enviar OS</a>
    ${prontos.length?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgPr))}" target="_blank" rel="noopener" data-env="pronto">WhatsApp: avisar que está pronto</a>`:''}
@@ -804,7 +867,7 @@ function colCliente(l){const showU=filtroUnid()==='todas';
   const card=x=>{const av=(x.o.envios||[]).some(e=>e.tipo==='pronto');return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
    <div>${esc(descItem(x.it))} · ${esc(x.o.cliente?.nome)}</div>
    <div class="sub">${av?'Avisado':'<span class="late">Não avisado</span>'} · ${saldo(x.o)>0?`a receber ${brl(saldo(x.o))}`:'já pago'}</div>
-   <div class="row" style="margin-top:6px;gap:6px"><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${av?'Avisar de novo':'Avisar'}</a><button type="button" class="btn s p" data-os="${esc(x.o.id)}">Entregar</button></div></div>`};
+   <div class="row" style="margin-top:6px;gap:6px"><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${av?'Avisar de novo':'Avisar'}</a><button type="button" class="btn s p" data-act="verOS" data-os="${esc(x.o.id)}">Entregar</button></div></div>`};
   let corpo='';
   if(!l.length)corpo='<p class="empty">Vazio</p>';
   else if(showU){const por={};l.forEach(x=>{(por[x.o.unidade]=por[x.o.unidade]||[]).push(x)});corpo=Object.entries(por).sort((a,b)=>(S.unid[a[0]]?.ordem||0)-(S.unid[b[0]]?.ordem||0)).map(([un,g])=>{const u=S.unid[un];return `<div class="grp"><div class="row" style="justify-content:space-between"><b><span class="etqchip" style="${estChip(u?.cor)}">${esc(siglaDe(u))}</span>No: ${esc(u?.nome||un)}</b><span class="chip">${g.length} par(es)</span></div>${g.map(card).join('')}</div>`}).join('')}
@@ -1098,7 +1161,8 @@ document.addEventListener('click',async e=>{
   const envL=e.target.closest('[data-envos]');if(envL){const o=S.os[envL.dataset.envos];if(o)w('os/'+o.id,{envios:[...(o.envios||[]),{tipo:'pronto',em:new Date().toISOString(),por:S.uid}]},'update');return}
   const env=e.target.closest('[data-env]');if(env){const o=S.os[S.modal?.id];if(o)w('os/'+o.id,{envios:[...(o.envios||[]),{tipo:env.dataset.env,em:new Date().toISOString(),por:S.uid}]},'update');return}
   const a=e.target.closest('[data-act]');
-  if(!a){const r=e.target.closest('[data-os]');if(r&&!e.target.closest('input,button,a')){abrirOS(r.dataset.os)}if(e.target.id==='modal')fecharModal();return}
+  if(!a){const cl=e.target.closest('[data-cli]');if(cl&&!e.target.closest('input,button,a')){S.cliEd=null;S.cliErr='';S.modal={t:'cli',tel:cl.dataset.cli};renderModal();return}
+  const r=e.target.closest('[data-os]');if(r&&!e.target.closest('input,button,a')){abrirOS(r.dataset.os)}if(e.target.id==='modal')fecharModal();return}
   const act=a.dataset.act,i=+a.dataset.i;const n=S.nf;
   switch(act){
    case'fechar':fecharModal();break;
@@ -1187,6 +1251,11 @@ document.addEventListener('click',async e=>{
    case'minhaSenha':S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50);break;
    case'sair':window.SB?.auth.signOut().then(()=>location.reload());break;
    case'focarBusca':{const b=$('#busca');if(b){b.focus();b.scrollIntoView({block:'center'})}break}
+   case'cliOrd':S.cliOrd=a.dataset.k;S.cliLim=60;renderAll();break;
+   case'cliMais':S.cliLim=(S.cliLim||60)+60;renderAll();break;
+   case'cliEditar':S.cliEd=S.modal?.tel;S.cliErr='';renderModal();break;
+   case'cliCancelar':S.cliEd=null;renderModal();break;
+   case'verOS':abrirOS(a.dataset.os);break;
    case'relEvo':S.relEvo=a.dataset.k;renderAll();break;
    case'pagModo':if(S.nf){S.nf.pagModo=a.dataset.m;if(a.dataset.m!=='parcial')S.nf.pagar='';refreshNova();salvarRascunho?.()}break;
    case'abrirMais':S.modal={t:'mais'};renderModal();break;
@@ -1216,6 +1285,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(d.hr!==undefined){const x=S.unidForm.horario[+d.w];if(d.hr==='aberto'){x.aberto=t.checked;renderModal()}else x[d.hr]=val}
   else if(d.ns==='catSel'){const b=$('#nsNovaBox');if(b)b.style.display=val==='__nova'?'':'none'}
   else if(d.uf!==undefined){S.unidForm[d.uf]=['local','ativa','enviarPadrao'].includes(d.uf)?val==='1':val}
+  else if(t.id==='cliQ'){S.cliQ=val;S.cliLim=60;clearTimeout(S.clq);S.clq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cliQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='cfgQ'){S.cfgQ=val;clearTimeout(S.cq);S.cq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cfgQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
