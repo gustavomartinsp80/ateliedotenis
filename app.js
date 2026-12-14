@@ -49,7 +49,7 @@ const CORES_ETQ=[['#f7c531','Amarelo'],['#1f6fd1','Azul'],['#1d9a5b','Verde'],['
 function localPar(it,u){const c=vaiCentral(it,u);const e=it.etapa;if(e==='entregue')return 'Com o cliente';if(!c)return 'No box '+(u?.nome||'');if(e==='recebido')return 'No box '+(u?.nome||'')+', a enviar';if(e==='enviado')return 'A caminho da central';if(e==='servico'||e==='pronto')return 'Na central';if(e==='devolvido')return 'No box '+(u?.nome||'')+', pronto';return ''}
 function readyIso(it,u){const alvo=u?.local?'pronto':'devolvido';const x=(it.hist||[]).filter(h=>h.e===alvo).pop();return x?.em||null}
 function avisado(o,it,u){const r=readyIso(it,u);if(!r)return false;return (o.envios||[]).some(e=>e.tipo==='pronto'&&e.em>=r)}
-const TIPOS=['Tênis','Sapato','Bota','Sandália','Chinelo','Bolsa','Roupa','Outro'];
+const TIPOS=['Tênis','Sapato','Sapatilha','Bota','Sandália','Chinelo','Bolsa','Camisa','Blusa','Calça','Bermuda','Saia','Vestido','Macacão','Jaqueta','Outro'];
 const CATS_DESP=['Aluguel e condomínio','Pessoal','Produtos e insumos','Energia e água','Internet e telefone','Marketing','Manutenção e equipamentos','Logística (motoboy)','Impostos','Contador','Tarifas bancárias','Outros'];
 const PAPEIS={dono:'Administrador',atendente:'Atendente do box',central:'Central de Operações',contador:'Contador'};
 
@@ -790,7 +790,7 @@ function htmlItemNova(it,i){
   return `<div class="item" data-i="${i}"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Par ${i+1}${it.servicos.length?` · entrega ${br(prevItem(it,n.unidade))}`:''}${S.cfg?.lacreManual?'':` <span class="lacre-tag" title="Etiqueta gerada ao salvar: sigla da loja, número da OS e número do par. Não precisa digitar.">Etiqueta ${esc(siglaDe(S.unid[n.unidade])||'OS')}-<i>nº</i>-${i+1}</span>`}</h3><div class="row">${it.servicos.length?`<button class="btn s" data-act="dupItem" data-i="${i}">Duplicar par</button>`:''}${n.itens.length>1?`<button class="btn s r" data-act="rmItem" data-i="${i}">Remover</button>`:''}</div></div>
   ${temCentral()&&S.unid[n.unidade]?.tipo!=='central'?`<label class="chk ${it.central?'on':''}"><input type="checkbox" data-it="central" data-i="${i}"${it.central?' checked':''}> Enviar este par para a central${Q('Marque quando o serviço for feito na operação central. Desmarcado, o par é feito no próprio box. O padrão de cada loja fica no cadastro da unidade.')}</label>`:''}
   <div class="grid" style="margin-top:8px">
-   <label>Item<select data-it="tipo" data-i="${i}">${TIPOS.map(t=>`<option${it.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
+   <label>Item<select data-it="tipo" data-i="${i}">${(TIPOS.includes(it.tipo)||!it.tipo?TIPOS:[it.tipo,...TIPOS]).map(t=>`<option${it.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
    <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" autocomplete="off" autocapitalize="words" placeholder="toque para escolher" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
