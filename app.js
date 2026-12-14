@@ -497,7 +497,7 @@ const corS=i=>i<0?'light-dark(#9aa3b5,#5d6a8a)':`light-dark(${CORES[i%8][0]},${C
 const rotMes=ym=>`${MESES[+ym.slice(5,7)-1]}/${ym.slice(2,4)}`;
 function ultimosMeses(n=12){const out=[];const d=fromYmd(mesAtual()+'-01');for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(ymd(x).slice(0,7))}return out}
 const brlK=v=>{const r=v/100;return Math.abs(r)>=10000?'R$ '+(r/1000).toFixed(0)+' mil':Math.abs(r)>=1000?'R$ '+(r/1000).toFixed(1).replace('.',',')+' mil':'R$ '+Math.round(r)};
-const nomeUsu=id=>S.usu?.[id]?.nome||S.pn?.[id]||'Sem registro';
+const nomeUsu=id=>id==='importacao'?'OS em papel (importada)':S.usu?.[id]?.nome||S.pn?.[id]||'Sem registro';
 const d1=v=>v==null||isNaN(v)?'—':v.toFixed(1).replace('.',',');
 /* gráfico de colunas em HTML: simples, empilhado ou agrupado, com linha opcional no mesmo eixo */
 function colunas({labels,series,modo='single',fmt=v=>String(v),linha=null,destaque=-1,altura=170,legenda=true,rodape=null}){
@@ -534,7 +534,7 @@ function delta(a,b,{pp=false,inv=false}={}){if(a==null||b==null)return '';if(!pp
 /* tempo médio entre etapas */
 const SEGS=[['box','Espera no box'],['ida','Ida à central'],['serv','Em serviço'],['volta','Volta ao box'],['cli','Esperando o cliente']];
 function temposEtapas(inP,un){const res={};const add=(k,seg,h)=>{res[k]=res[k]||{};const r=res[k][seg]=res[k][seg]||{s:0,n:0};r.s+=h;r.n++};
-  Object.values(S.os).forEach(o=>{if(o.status==='cancelada'||(un!=='todas'&&o.unidade!==un))return;const u0=S.unid[o.unidade];
+  Object.values(S.os).forEach(o=>{if(o.status==='cancelada'||o.importada||(un!=='todas'&&o.unidade!==un))return;const u0=S.unid[o.unidade];
     o.itens.forEach(it=>{const u=uv(it,u0);const t={};(it.hist||[]).forEach(h=>{t[h.e]=h.em});if(!t.recebido)t.recebido=o.entrada;
       const pares=u?.local?[['box','recebido','servico'],['serv','servico','pronto'],['cli','pronto','entregue']]:[['box','recebido','enviado'],['ida','enviado','servico'],['serv','servico','pronto'],['volta','pronto','devolvido'],['cli','devolvido','entregue']];
       pares.forEach(([seg,a,b])=>{if(t[a]&&t[b]&&inP(ymdOf(t[b]))){const h=(new Date(t[b])-new Date(t[a]))/864e5;if(h>=0&&h<120){add(o.unidade,seg,h);add('_todas',seg,h)}}})})});
@@ -891,7 +891,7 @@ function htmlOS(o){
   <div class="os-cab" style="margin-top:${S.modal.nova?'10':'38'}px"><div class="os-cab-l">
    <div class="os-tit"><h1>OS ${esc(o.numFmt)}</h1>${o.status==='cancelada'?chip('cancelada'):o.status==='entregue'?chip('entregue'):'<span class="chip">Aberta</span>'}</div>
    <p class="os-cli">${papel()==='dono'&&o.cliente?.tel?`<b class="click lnk" data-cli="${esc(o.cliente.tel)}" title="Ver todas as OS deste cliente">${esc(o.cliente?.nome)}</b>`:`<b>${esc(o.cliente?.nome)}</b>`}<span>${esc(fone(o.cliente?.tel))}</span></p>
-   <p class="os-meta"><span>${esc(u.nome)}</span><span>Entrada ${brdt(o.entrada)}</span><span>Previsão <b>${br(o.prev)}</b></span>${o.palmilha?'<span>Deixou palmilha</span>':''}${o.cadarco?'<span>Deixou cadarço</span>':''}</p>${o.obs?`<p class="os-meta">Obs.: ${esc(o.obs)}</p>`:''}</div>
+   <p class="os-meta"><span>${esc(u.nome)}</span>${o.importada?'<span>OS em papel, cadastrada depois</span>':''}<span>Entrada ${brdt(o.entrada)}</span><span>Previsão <b>${br(o.prev)}</b></span>${o.palmilha?'<span>Deixou palmilha</span>':''}${o.cadarco?'<span>Deixou cadarço</span>':''}</p>${o.obs?`<p class="os-meta">Obs.: ${esc(o.obs)}</p>`:''}</div>
    ${o.status==='aberta'&&nicho(o)!==''?`<div class="os-nicho${prontos.length?' on':''}" title="Prateleira de prontos: os pares desta OS ficam no nicho do último número da OS"><small>${prontos.length?'Está no nicho':'Quando ficar pronto'}</small><b>${nicho(o)}</b><small>prateleira de prontos</small></div>`:''}</div>
   <div class="os-acoes">
    <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">WhatsApp: enviar OS</a>
