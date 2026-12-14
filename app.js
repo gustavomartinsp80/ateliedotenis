@@ -4,7 +4,7 @@ if(window.top!==window.self){try{window.top.location=window.self.location.href}c
 /* ============ utilidades ============ */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const brl=c=>((c||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const FMT_BRL=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});const brl=c=>FMT_BRL.format((c||0)/100);
 const parseBRL=s=>{s=String(s??'').trim().replace(/[^\d,.-]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:Math.round(n*100)};
 const fmtIn=c=>c==null||c===''?'':(c/100).toFixed(2).replace('.',',');
 const pad=n=>String(n).padStart(2,'0');
@@ -14,7 +14,7 @@ const mesAtual=()=>hoje().slice(0,7);
 const fromYmd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const br=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:'—';
 const brCurto=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}`:'—';
-const ymdOf=iso=>ymd(new Date(iso));
+const YMD_C=new Map();const ymdOf=iso=>{let r=YMD_C.get(iso);if(r===undefined){r=ymd(new Date(iso));if(YMD_C.size>50000)YMD_C.clear();YMD_C.set(iso,r)}return r};
 const brdt=iso=>{if(!iso)return'—';const d=new Date(iso);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const rid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -83,10 +83,14 @@ async function w(path,data,mode='set'){
   catch(e){console.error(e);toast(e?.code==='invalid_argument'?'Sem permissão para salvar isso (ou dado inválido).':e?.code==='quota_exceeded'?'Limite do banco atingido: avise o administrador.':'Não foi possível salvar. Tente de novo.');return false}}
 function subCol(name,key,q){
   const t=setTimeout(()=>{if(!S.ready[key]){S.slow=true;schedule()}},10000);
-  (q||S.db.collection(name)).onSnapshot(s=>{S[key]=Object.fromEntries(s.docs.map(d=>[d.id,{id:d.id,...clone(d.data())}]));if(!s.metadata.fromCache){S.ready[key]=true;clearTimeout(t)}schedule()},
+  (q||S.db.collection(name)).onSnapshot(s=>{const m=s.mudanca;
+    // alteração de um documento: atualiza só ele (antes recopiava a coleção inteira a cada mudança)
+    if(m&&S.ready[key]&&S[key]){if(m.data==null)delete S[key][m.id];else S[key][m.id]={id:m.id,...clone(m.data)}}
+    else S[key]=Object.fromEntries(s.docs.map(d=>[d.id,{id:d.id,...clone(d.data())}]));
+    S.dataVer=(S.dataVer||0)+1;if(!s.metadata.fromCache){S.ready[key]=true;clearTimeout(t)}schedule()},
    e=>{clearTimeout(t);S.ready[key]=true;S.dbErr=e?.code;schedule()})}
 function subDoc(path,key){
-  S.db.doc(path).onSnapshot(s=>{S[key]=s.exists?clone(s.data()):null;if(!s.metadata.fromCache)S.ready[key]=true;schedule()},e=>{S.ready[key]=true;schedule()})}
+  S.db.doc(path).onSnapshot(s=>{S[key]=s.exists?clone(s.data()):null;S.dataVer=(S.dataVer||0)+1;if(!s.metadata.fromCache)S.ready[key]=true;schedule()},e=>{S.ready[key]=true;schedule()})}
 async function proximoNumero(un){return await window.AtelieDB.proximoNumero(un)}
 
 /* ============ render principal ============ */
@@ -229,7 +233,7 @@ document.addEventListener('change',async e=>{if(e.target.id==='pfFoto'&&e.target
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const eu=S.usu?.[S.uid];
   return `<h2>Menu</h2><a href="#perfil" class="mais-eu" data-act="fecharMais">${avatar(eu)}<span><b>${esc(eu?.nome||'')}</b><span class="note">${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''} · ver meu perfil</span></span></a>
   <div class="mais-lista"><div class="sd-g">Tema</div><div class="sd-tema" style="padding:0">${seletorTema()}</div>${navGrupos(vs,S.view,' data-act="fecharMais"')}${navConta()}</div>`}
-function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
+function renderAll(){document.body.classList.remove('carregando');setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
   const p=papel();
   // cabeçalho
   const sel=$('#unitSel');
@@ -243,9 +247,9 @@ function renderAll(){setTimeout(checaSenha,0);document.body.dataset.papel=papel(
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
   document.body.classList.toggle('tela-login',!!(S.login||S.recuperar));
   if(S.login||S.recuperar){app.innerHTML=vLogin();return}
-  if(!S.db){app.innerHTML='<p class="empty">Carregando…</p>';return}
+  if(!S.db){app.innerHTML='<p class="empty boot">Carregando…</p>';return}
   if(false){app.innerHTML=`<div class="card"><h2>Banco de dados indisponível</h2><p>Abra este sistema logado no Claude. Se já estiver logado, recarregue a página.</p></div>`;return}
-  if(!S.ready.unid||!S.ready.cfg||!S.ready.usu){app.innerHTML=`<p class="empty">${S.slow?'O banco está demorando para responder. Os dados aparecem assim que ele voltar.':'Carregando dados…'}</p>`;return}
+  if(!S.ready.unid||!S.ready.cfg||!S.ready.usu){app.innerHTML=`<p class="empty${S.slow?'':' boot'}">${S.slow?'O banco está demorando para responder. Os dados aparecem assim que ele voltar.':'Carregando dados…'}</p>`;return}
   if(!p){app.innerHTML=semAcesso();return}
   if(S.abrirAvisosAoCarregar){S.abrirAvisosAoCarregar=false;if(p==='dono')setTimeout(abrirAvisos,0)}
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
@@ -263,6 +267,13 @@ function semAcesso(){return `<div class="card"><h2>Seu acesso ainda não foi lib
    Conteúdo em ajuda_conteudo.js (AJ_CATEGORIAS, AJ_ARTIGOS, AJ_TAREFAS) e pontos do passo a passo
    em ajuda_pontos.js (AJ_PONTOS), gerados pelo capturador com o cenário de demonstração.
    O "?" do topo abre a janela de busca; a página fica em #ajuda e cada artigo em #ajuda/slug. */
+// o conteúdo da ajuda (≈70 KB) só é baixado quando alguém abre a ajuda
+let AJ_CARGA=null;
+function carregarAjuda(){if(window.AJ_ARTIGOS&&window.AJ_PONTOS)return Promise.resolve();if(AJ_CARGA)return AJ_CARGA;
+  const v=(document.querySelector('script[src*="app.js"]')?.src.split('?v=')[1])||'';
+  const um=f=>new Promise((ok,erro)=>{const el=document.createElement('script');el.src=f+(v?'?v='+v:'');el.onload=ok;el.onerror=erro;document.body.appendChild(el)});
+  AJ_CARGA=Promise.all([window.AJ_ARTIGOS?0:um('ajuda_conteudo.js'),window.AJ_PONTOS?0:um('ajuda_pontos.js')]).then(()=>{AJ_IND=null;S.ajRendered=null;if(S.view==='ajuda')renderAll()}).catch(()=>{AJ_CARGA=null;toast('Não foi possível carregar a ajuda. Confira a internet.')});
+  return AJ_CARGA}
 const AJ_SEMAC=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const AJ_VAZIAS=new Set(('a o e de do da dos das em no na nos nas um uma uns umas para pra por que se me te eu voce como faco fazer faz '
  +'quero queria preciso posso consigo onde quando qual quais meu minha seu sua com ao aos as os ou mais isso esse essa este esta '
@@ -303,7 +314,7 @@ function ajbTeclas(e){if(!AJB)return;if(e.key==='Escape'){e.preventDefault();ajb
   if(e.key==='ArrowDown'){e.preventDefault();ajbSel=Math.min(ajbSel+1,ajbLista.length-1);ajbMarcar();return}
   if(e.key==='ArrowUp'){e.preventDefault();ajbSel=Math.max(ajbSel-1,0);ajbMarcar();return}
   if(e.key==='Enter'&&ajbLista[ajbSel]){e.preventDefault();const s=ajbLista[ajbSel].slug;ajbFechar();location.hash=ajLink(s)}}
-function abrirAjuda(inicial=''){if(!S.uid||!papel())return;ajbFechar();ajbSel=0;AJB=document.createElement('div');AJB.className='ajb-fundo';
+function abrirAjuda(inicial=''){if(!S.uid||!papel())return;if(!window.AJ_ARTIGOS){carregarAjuda().then(()=>{if(window.AJ_ARTIGOS)abrirAjuda(inicial)});return}ajbFechar();ajbSel=0;AJB=document.createElement('div');AJB.className='ajb-fundo';
   AJB.innerHTML=`<div class="ajb" role="dialog" aria-modal="true" aria-label="Central de ajuda"><div class="ajb-topo"><div class="ajb-perg">Em que podemos ajudar?</div><div class="ajb-campo">${ico('busca')}<input placeholder="O que você quer fazer? Ex.: avisar o cliente" autocomplete="off" aria-label="Buscar na ajuda" value="${esc(inicial)}"><button type="button" class="ajb-esc" title="Fechar">Esc</button></div></div>
    <div class="ajb-lista"></div><div class="ajb-pe"><span>↑ ↓ para escolher · Enter para abrir</span><a href="#ajuda/todos" data-ajb-todos>Ver todos os artigos →</a></div></div>`;
   document.body.appendChild(AJB);AJB.addEventListener('mousedown',e=>{if(e.target===AJB)ajbFechar()});AJB.querySelector('.ajb-esc').addEventListener('click',ajbFechar);
@@ -369,7 +380,7 @@ function ajCapa(todos){const p=papel();const cs=ajCats();
    <p class="aj-rot">Mais procurados</p><div class="aj-lista">${mais.map(x=>`<a href="${ajLink(x.slug)}"><b>${esc(x.quero)}</b><small>${esc(ajCatNome(ajArt(x.slug).categoria))}</small></a>`).join('')}</div>
    <p class="aj-rot">Temas</p><div class="aj-temas-g">${cs.map(c=>{const l=ajArts().filter(a=>a.categoria===c.id);return `<a href="${ajLink(l[0].slug)}"><b>${esc(c.titulo)}</b><small>${l.length} artigo(s)${c.desc?' · '+esc(c.desc):''}</small></a>`}).join('')}</div>
    <p class="aj-rot">Atalhos de teclado</p><div class="aj-tab"><table><tbody><tr><td><code>?</code></td><td>abre esta ajuda de qualquer tela</td></tr><tr><td><code>/</code></td><td>vai para a busca de OS, lacre ou cliente</td></tr>${viewsDoPapel().some(([k])=>k==='nova')?'<tr><td><code>N</code></td><td>abre uma Nova OS</td></tr><tr><td><code>Ctrl</code> + <code>Enter</code></td><td>salva a Nova OS</td></tr>':''}<tr><td><code>Esc</code></td><td>fecha janelas</td></tr></tbody></table></div>`}
-function vAjuda(){const sl=S.ajArt||'';const todos=sl==='todos';const a=!todos&&sl?ajArt(sl):null;
+function vAjuda(){if(!window.AJ_ARTIGOS||!window.AJ_PONTOS){carregarAjuda();S.ajRendered=null;return '<div><h1 style="margin:0">Central de ajuda</h1></div><p class="empty">Carregando a ajuda…</p>'}const sl=S.ajArt||'';const todos=sl==='todos';const a=!todos&&sl?ajArt(sl):null;
   let art,ind='';
   if(a){const md=ajMd(a.corpo);const rel=ajArts().filter(x=>x.categoria===a.categoria&&x.slug!==a.slug).slice(0,5);
     art=`<p class="aj-migalha"><a href="#ajuda">Central de ajuda</a> › ${esc(ajCatNome(a.categoria))}</p><h1 class="aj-titulo">${esc(a.titulo)}</h1>
@@ -410,6 +421,8 @@ function ajLigar(){
       if(fim)id=hs[hs.length-1].id;else hs.forEach(h=>{if(h.getBoundingClientRect().top<=200)id=h.id});marcar(id)};
     addEventListener('scroll',atual,{passive:true});atual()}}
 
+/* cálculos pesados guardados até os dados mudarem (S.dataVer) ou o dia virar */
+function memo(k,f){const c=memo.c||(memo.c=new Map());const v=(S.dataVer||0)+'|'+hoje();const e=c.get(k);if(e&&e.v===v)return e.r;const r=f();c.set(k,{v,r});if(c.size>80)c.delete(c.keys().next().value);return r}
 /* ============ PAINEL ============ */
 function itensAbertos(){const f=filtroUnid();const out=[];
   for(const o of Object.values(S.os)){if(o.status!=='aberta')continue;if(f&&f!=='todas'&&o.unidade!==f)continue;const u=S.unid[o.unidade];
@@ -510,7 +523,8 @@ function colunas({labels,series,modo='single',fmt=v=>String(v),linha=null,destaq
   document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-tip]');if(el){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top)}});
   document.addEventListener('focusout',hide);addEventListener('scroll',hide,{passive:true})})();
 /* métricas de um período, para comparar com o anterior */
-function metricas(ini,fim,un){const inP=d=>d&&d>=ini&&d<=fim;const okU=o=>un==='todas'||o.unidade===un;
+function metricas(ini,fim,un){return memo('metricas|'+[ini,fim,un].join('|'),()=>metricas_(ini,fim,un))}
+function metricas_(ini,fim,un){const inP=d=>d&&d>=ini&&d<=fim;const okU=o=>un==='todas'||o.unidade===un;
   const os=Object.values(S.os).filter(o=>inP(o.entradaYmd)&&o.status!=='cancelada'&&okU(o));const l=lancamentos(inP,un);
   let np=0,cp=0;Object.values(S.os).forEach(o=>{if(!okU(o)||o.status==='cancelada')return;const u=S.unid[o.unidade];o.itens.forEach(it=>{const r=readyDate(it,uv(it,u));if(r&&inP(r)){cp++;if(r<=it.prev)np++}})});
   const vend=os.reduce((a,o)=>a+o.total,0);
@@ -551,7 +565,8 @@ function htmlAtendentes(osP){if(!osP.length)return '<p class="empty">Sem OS no p
   osP.forEach(o=>{const k=o.criadoPor||'_';const x=g[k]=g[k]||{os:0,pares:0,v:0,d:0,sub:0,ent:0};x.os++;x.pares+=o.itens.length;x.v+=o.total;x.d+=o.desconto||0;x.sub+=o.subtotal||0;if(o.pagEntrada==='total'||o.pagEntrada==='parcial'||(!o.pagEntrada&&(o.pagamentos||[]).some(p=>p.momento==='entrada')))x.ent++});
   return `<table class="stack"><thead><tr><th>Quem abriu</th><th class="num">OS</th><th class="num">Pares</th><th class="num">Vendido</th><th class="num">Ticket médio</th><th class="num">Descontos</th><th class="num">Pagaram na entrada</th></tr></thead><tbody>${Object.entries(g).sort((a,b)=>b[1].v-a[1].v).map(([k,x])=>`<tr><td data-l="Quem abriu"><b>${esc(k==='_'?'Sem registro':nomeUsu(k))}</b></td><td data-l="OS" class="num">${x.os}</td><td data-l="Pares" class="num">${x.pares}</td><td data-l="Vendido" class="num">${brl(x.v)}</td><td data-l="Ticket médio" class="num">${brl(Math.round(x.v/x.os))}</td><td data-l="Descontos" class="num">${brl(x.d)}${x.sub?` <span class="sub">(${(x.d/x.sub*100).toFixed(1).replace('.',',')}%)</span>`:''}</td><td data-l="Pagaram na entrada" class="num">${Math.round(x.ent/x.os*100)}%</td></tr>`).join('')}</tbody></table>`}
 /* séries mensais (últimos 12 meses) */
-function mensal(un){const ms=ultimosMeses(12);const ini=ms[0]+'-01';const okU=o=>un==='todas'||o.unidade===un;const ix=Object.fromEntries(ms.map((m,i)=>[m,i]));const z=()=>ms.map(()=>0);
+function mensal(un){return memo('mensal|'+[un].join('|'),()=>mensal_(un))}
+function mensal_(un){const ms=ultimosMeses(12);const ini=ms[0]+'-01';const okU=o=>un==='todas'||o.unidade===un;const ix=Object.fromEntries(ms.map((m,i)=>[m,i]));const z=()=>ms.map(()=>0);
   const r={ms,rec:z(),taxa:z(),desp:z(),os:z(),pares:z(),vend:z(),novos:z(),recorr:z(),cat:{}};
   lancamentos(d=>d>=ini,un).forEach(l=>{const i=ix[l.data.slice(0,7)];if(i!=null){r.rec[i]+=l.valor;r.taxa[i]+=l.taxa||0}});
   despesasDe(d=>d>=ini,un).forEach(d=>{const i=ix[d.data.slice(0,7)];if(i!=null)r.desp[i]+=d.valor});
@@ -581,7 +596,8 @@ function htmlMix(M){const cs=Object.entries(M.cat).map(([c,v])=>[c,v,v.reduce((a
   return `<h3>Mix de serviços por mês${Q('Valor vendido em OS por categoria de serviço, mês a mês. Mostra se os serviços de maior valor estão crescendo.')}</h3>${colunas({labels,series,modo:'stack',fmt:brl,destaque:M.ms.length-1})}`}
 
 /* ============ CLIENTES ============ */
-function baseClientes(){const m={};
+function baseClientes(){return memo('baseClientes|'+[].join('|'),()=>baseClientes_())}
+function baseClientes_(){const m={};
   Object.values(S.clis||{}).forEach(c=>{if(c.tel)m[c.tel]={tel:c.tel,nome:c.nome||'',cpf:c.cpf||'',email:c.email||'',primeira:c.primeira||'',ultima:c.ultima||'',os:[]}});
   Object.values(S.os).forEach(o=>{const t=o.cliente?.tel;if(!t)return;const c=m[t]=m[t]||{tel:t,nome:o.cliente.nome||'',cpf:o.cliente.cpf||'',email:o.cliente.email||'',primeira:'',ultima:'',os:[]};c.os.push(o);
     if(!c.cpf&&o.cliente.cpf)c.cpf=o.cliente.cpf;if(!c.email&&o.cliente.email)c.email=o.cliente.email});
@@ -1072,7 +1088,8 @@ async function pdfRomaneio(un,etapa){
   await baixar(`Romaneio ${etapa==='pronto'?'devolucao':'envio'} ${u.nome} ${hoje()}.pdf`,d.output('blob'))}
 
 /* ============ financeiro: dados ============ */
-function lancamentos(filtroData,un){ // receitas (pagamentos de OS + vendas avulsas)
+function lancamentos(filtroData,un){return memo('lanc|'+(un||''),()=>lancamentos_(()=>true,un)).filter(l=>filtroData(l.data))}
+function lancamentos_(filtroData,un){ // receitas (pagamentos de OS + vendas avulsas)
   const out=[];for(const o of Object.values(S.os)){if(un&&un!=='todas'&&o.unidade!==un)continue;for(const p of o.pagamentos||[]){const d=ymdOf(p.em);if(filtroData(d))out.push({data:d,em:p.em,unidade:o.unidade,origem:'OS '+o.numFmt,cliente:o.cliente?.nome,forma:p.nomeForma,formaId:p.forma,valor:p.valor,taxa:p.taxa,osId:o.id})}}
   for(const v of Object.values(S.vend)){if(un&&un!=='todas'&&v.unidade!==un)continue;if(filtroData(v.data))out.push({data:v.data,em:v.em,unidade:v.unidade,origem:'Venda: '+v.desc,cliente:'',forma:v.nomeForma,formaId:v.forma,valor:v.valor,taxa:v.taxa,vendaId:v.id})}
   return out.sort((a,b)=>a.em<b.em?-1:1)}
@@ -1506,7 +1523,7 @@ document.addEventListener('click',async e=>{
    case'verSenha':{const inp=$('#'+a.dataset.id);if(inp){const v=inp.type==='password';inp.type=v?'text':'password';a.setAttribute('aria-label',v?'Ocultar senha':'Mostrar senha');a.classList.toggle('on',v)}break}
    case'sideMini':{const m=!document.body.classList.contains('sidemini');document.body.classList.toggle('sidemini',m);try{localStorage.setItem('atelie-side',m?'mini':'')}catch(e){}break}
    case'minhaSenha':S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50);break;
-   case'sair':window.SB?.auth.signOut().then(()=>location.reload());break;
+   case'sair':sairAgora();break;
    case'abrirAjuda':abrirAjuda();break;
    case'ajTemas':$('#ajArvore')?.classList.toggle('fechada');break;
    case'focarBusca':{const b=$('#busca');if(b){b.focus();b.scrollIntoView({block:'center'})}break}
@@ -1627,7 +1644,7 @@ async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').
     else if(act==='novaSenha'){if($('#lgSenha').value!==$('#lgSenha2').value)throw {message:'As duas senhas não são iguais.'};const {error}=await sb.auth.updateUser({password:$('#lgSenha').value});if(error)throw error;S.recuperar=false;S.convite=false;S.lgMsg='';toast('Senha salva.');history.replaceState(null,'',location.pathname);location.reload();return}
   }catch(e){S.lgErro=true;S.lgMsg=msgErro(e)}renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();const m=e.target.dataset.m;login({entrar:'entrar',criar:'criarConta',esqueci:'esqueci',nova:'novaSenha'}[m])}});
-document.addEventListener('click',e=>{if(e.target.closest?.('#btAjuda')){abrirAjuda();return}if(e.target.closest?.('#btNotif')){location.hash='#avisos';return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){window.SB?.auth.signOut().then(()=>location.reload())}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
+document.addEventListener('click',e=>{if(e.target.closest?.('#btAjuda')){abrirAjuda();return}if(e.target.closest?.('#btNotif')){location.hash='#avisos';return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){sairAgora()}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
 function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snMsg?`<p class="${S.snErro?'err':'warn'}">${esc(S.snMsg)}</p>`:'';
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
@@ -1654,11 +1671,17 @@ function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.em
   subCol('vendas','vend',db.collection('vendas').orderBy('data','desc').limit(3000));
   subCol('fech','fech');
   setInterval(()=>{if(S._dia!==hoje()){S._dia=hoje();schedule()}},60000);S._dia=hoje();setTimeout(carregarUso,4000);setInterval(carregarUso,6*3600e3);renderAll()}
+/* sair: a tela de entrada aparece na hora; depois a página recarrega para limpar os dados da memória */
+function sairAgora(){if(S.saindo)return;S.saindo=true;ajbFechar?.();S.modal=null;try{renderModal()}catch(e){}S.login=true;S.lgModo='entrar';S.lgMsg='';
+  try{renderAll()}catch(e){}document.body.classList.add('saindo');
+  Promise.resolve(window.SB?.auth.signOut()).catch(()=>{}).finally(()=>location.replace(location.pathname))}
 /* ============ início ============ */
 (async()=>{
   const A=window.AtelieDB;if(!A||!A.sb){S.semConfig=true;renderAll();return}
   if(/type=(recovery|invite)/.test(location.hash)){S.recuperar=true;S.login=true;S.convite=/type=invite/.test(location.hash)}
-  A.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){S.recuperar=true;S.login=true;renderAll();return}if(ses&&!S.recuperar)setTimeout(()=>iniciarSessao(ses),0);if(ev==='SIGNED_OUT'&&S.uid)location.reload()});
+  A.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){S.recuperar=true;S.login=true;renderAll();return}if(ses&&!S.recuperar)setTimeout(()=>iniciarSessao(ses),0);if(ev==='SIGNED_OUT'&&S.uid&&!S.saindo)location.reload()});
+  // sem sessão guardada no aparelho: mostra a tela de entrada na hora, sem passar por "Carregando"
+  try{if(!S.recuperar&&!Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))){S.login=true;renderAll()}}catch(e){}
   const {data:{session}}=await A.sb.auth.getSession();
   if(session&&!S.recuperar)iniciarSessao(session);else{S.login=true;renderAll()}
 })();

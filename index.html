@@ -14,7 +14,7 @@
 <meta name="description" content="Sistema interno do Ateliê do Tênis: ordens de serviço, produção e central, caixa, financeiro, notas fiscais e relatórios das lojas.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://soikuujjoiyuvuswbmzl.supabase.co; connect-src 'self' https://soikuujjoiyuvuswbmzl.supabase.co wss://soikuujjoiyuvuswbmzl.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://soikuujjoiyuvuswbmzl.supabase.co; connect-src 'self' https://soikuujjoiyuvuswbmzl.supabase.co wss://soikuujjoiyuvuswbmzl.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ateliê do Tênis">
 <meta property="og:title" content="Ateliê do Tênis · Gestão das lojas">
@@ -23,8 +23,9 @@
 <meta property="og:url" content="https://lucianotmelo.github.io/ateliedotenis/">
 <meta name="theme-color" content="#f7c531">
 <link rel="icon" href="logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/roboto-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-condensed-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/roboto-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/roboto-condensed-latin-800-normal.woff2) format('woff2')}</style>
 <style>
 :root{color-scheme:light dark;--y:#f7c531;--n:#13213f;--bg:light-dark(#fbf8ef,#0d1529);--card:light-dark(#fff,#16213d);--ink:light-dark(#13213f,#eef1f8);--mut:light-dark(#5c6681,#9aa6c2);--line:light-dark(#e4dfcf,#2a3658);--red:light-dark(#c8371e,#ff7a5c);--grn:light-dark(#1d7a4a,#5fd39a);--org:light-dark(#b8650a,#ffb35c);--hl:light-dark(#fff4cc,#2b2a17)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -47,9 +48,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612141930"></script>
+<script src="tabela.js?v=202612142000"></script>
 </head>
-<body>
+<body class="carregando">
 <style>
 .top{background:var(--y);color:var(--n)}
 .top .in{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -611,19 +612,20 @@ body.aj-cheia{overflow:hidden}
 .ni-cel{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:8px;border:1.5px dashed var(--line);color:var(--mut);font:800 17px 'Roboto Condensed',sans-serif}
 .ni-cel.on{border:0;background:var(--n);color:var(--y)}
 @media(max-width:700px){.ko .k-ni{grid-column:2;grid-row:4;justify-self:end}.ko .k-pares{grid-column:1!important}.ko .ni-cel{min-width:26px;height:26px;font-size:15px}}
+/* aviso de carregamento só aparece se demorar: evita o lampejo ao entrar e ao sair */
+.boot{animation:aparece .2s ease .7s both}@keyframes aparece{from{opacity:0}to{opacity:1}}
+body.carregando .top,body.carregando nav.tabs{visibility:hidden}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
-<main id="app"><p class="empty">Carregando o sistema…</p></main>
+<main id="app"><p class="empty boot">Carregando o sistema…</p></main>
 <nav class="bnav" id="bnav" hidden aria-label="Navegação principal"></nav>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612141930"></script>
+<script src="config.js?v=202612142000"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612141930"></script>
+<script src="supa.js?v=202612142000"></script>
 
-<script src="ajuda_conteudo.js?v=202612141930"></script>
-<script src="ajuda_pontos.js?v=202612141930"></script>
-<script src="app.js?v=202612141930"></script>
+<script src="app.js?v=202612142000"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@ window.supabase={createClient(){return {
  auth:{async getSession(){return {data:{session:sess}}},onAuthStateChange(cb){cbs.push(cb);return {data:{subscription:{unsubscribe(){}}}}},
   async signInWithPassword({email,password}){const u=[...DB.perfis.values()].find(p=>p.email===email);if(!u||password!=='senha1234')return {error:{message:'Invalid login credentials'}};sess={user:{id:u.id,email}};localStorage.setItem('mocksess',JSON.stringify(sess));cbs.forEach(c=>c('SIGNED_IN',sess));return {error:null}},
   async signUp(){return {error:null}},async resetPasswordForEmail(){return {error:null}},async updateUser(){return {error:null}},async signOut(){sess=null;localStorage.removeItem('mocksess');return {}}},
- channel(){const c={on(){return c},subscribe(){return c}};return c},
+ channel(){const c={on(ev,f,cb){(window.__RT=window.__RT||[]).push({f:f,cb:cb});return c},subscribe(){return c}};return c},
  storage:{from(){return {async upload(p,file){files[p]=URL.createObjectURL(file);return {error:null}},async createSignedUrl(p){return {data:{signedUrl:files[p]||''},error:null}}}}}
 }}};
 window.__MOCK=DB;

@@ -7,7 +7,7 @@ window.SB=sb;
 const erro=e=>{const m=e?.message||String(e);const rls=e?.code==='42501'||/row-level security|permiss/i.test(m);return {code:rls?'invalid_argument':'unavailable',message:m}};
 const snapDoc=(id,data)=>({id,exists:data!==undefined&&data!==null,data:()=>data??undefined,metadata:{fromCache:false,hasPendingWrites:false}});
 const cache={};const ouvintes={};const prontos={};
-function aplicar(col,id,data){(cache[col]=cache[col]||new Map());if(data===null)cache[col].delete(id);else cache[col].set(id,data);(ouvintes[col]||[]).forEach(f=>f())}
+function aplicar(col,id,data){(cache[col]=cache[col]||new Map());if(data===null)cache[col].delete(id);else cache[col].set(id,data);(ouvintes[col]||[]).forEach(f=>f({id,data}))}
 async function carregar(col){
   if(col==='usuarios'){const {data,error}=await sb.from('perfis').select('id,email,nome,papel,unidade,precisa_trocar,foto');if(error)throw erro(error);cache.usuarios=new Map(data.map(r=>[r.id,{papel:r.papel,unidade:r.unidade,nome:r.nome,email:r.email,precisa_trocar:!!r.precisa_trocar,foto:r.foto||''}]));prontos.usuarios=true;return}
   const m=new Map();let de=0;const passo=1000;
@@ -24,11 +24,14 @@ function tempoReal(){if(canal||!sb)return;canal=sb.channel('docs-'+Math.random()
 function consulta(col,ordem,lim){
   return {orderBy(f,dir='asc'){return consulta(col,{f,dir},lim)},limit(n){return consulta(col,ordem,n)},where(){return this},
     async get(){if(!prontos[col])await carregar(col);return montar()},
-    onSnapshot(next,fail){let vivo=true;tempoReal();const f=()=>{if(vivo)next(montar())};(ouvintes[col]=ouvintes[col]||[]).push(f);
-      (prontos[col]?Promise.resolve():carregar(col)).then(f,e=>fail&&fail(erro(e)));return ()=>{vivo=false;ouvintes[col]=(ouvintes[col]||[]).filter(x=>x!==f)}}};
-  function montar(){let arr=[...(cache[col]||new Map()).entries()].map(([id,d])=>snapDoc(id,d));
+    onSnapshot(next,fail){let vivo=true;tempoReal();const f=m=>{if(vivo)next(montar(m))};(ouvintes[col]=ouvintes[col]||[]).push(f);
+      (prontos[col]?Promise.resolve():carregar(col)).then(()=>f(),e=>fail&&fail(erro(e)));return ()=>{vivo=false;ouvintes[col]=(ouvintes[col]||[]).filter(x=>x!==f)}}};
+  // mudanca = {id,data} quando veio de uma alteração (tempo real ou gravação): quem ouve pode atualizar só aquele item.
+  // A lista completa só é montada se alguém pedir .docs (montagem preguiçosa).
+  function montar(mudanca){let arr=null;const lista=()=>{if(arr)return arr;arr=[...(cache[col]||new Map()).entries()].map(([id,d])=>snapDoc(id,d));
     if(ordem){const k=ordem.f,s=ordem.dir==='desc'?-1:1;arr.sort((a,b)=>{const x=a.data()?.[k],y=b.data()?.[k];return x===y?0:(x===undefined?1:y===undefined?-1:(x<y?-s:s))})}
-    if(lim)arr=arr.slice(0,lim);return {docs:arr,size:arr.length,empty:!arr.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}}}
+    if(lim)arr=arr.slice(0,lim);return arr};
+    return {get docs(){return lista()},get size(){return lista().length},get empty(){return !lista().length},mudanca:mudanca||null,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}}}
 function docRef(path){const i=path.indexOf('/');const col=path.slice(0,i),id=path.slice(i+1);
   return {id,path,
     async get(){if(col==='usuarios'){if(!prontos.usuarios)await carregar('usuarios');return snapDoc(id,cache.usuarios.get(id))}
@@ -38,7 +41,7 @@ function docRef(path){const i=path.indexOf('/');const col=path.slice(0,i),id=pat
     async update(d){const {data,error}=await sb.rpc('doc_merge',{p_path:path,p_data:d});if(error)throw erro(error);if(cache[col])aplicar(col,id,data)},
     async delete(){if(col==='usuarios'){const {error}=await sb.from('perfis').update({papel:null,unidade:null}).eq('id',id);if(error)throw erro(error);const at=cache.usuarios?.get(id)||{};aplicar('usuarios',id,{...at,papel:null,unidade:null});return}
       const {error}=await sb.from('docs').delete().eq('path',path);if(error)throw erro(error);if(cache[col])aplicar(col,id,null)},
-    onSnapshot(next,fail){return consulta(col).onSnapshot(s=>next(s.docs.find(x=>x.id===id)||snapDoc(id,undefined)),fail)},
+    onSnapshot(next,fail){return consulta(col).onSnapshot(s=>{if(s.mudanca&&s.mudanca.id!==id)return;next(s.mudanca?snapDoc(id,s.mudanca.data??undefined):(s.docs.find(x=>x.id===id)||snapDoc(id,undefined)))},fail)},
     collection(){throw new TypeError('subcoleções não suportadas')}}}
 window.AtelieDB={sb,
   db:sb?{doc:docRef,collection:col=>Object.assign(consulta(col),{path:col,doc:id=>docRef(col+'/'+(id||crypto.randomUUID().replace(/-/g,'').slice(0,16))),async add(d){const r=docRef(col+'/'+crypto.randomUUID().replace(/-/g,'').slice(0,16));await r.set(d);return r}})}:null,
