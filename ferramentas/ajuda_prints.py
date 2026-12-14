@@ -22,6 +22,7 @@ def montar_site():
         if os.path.exists(os.path.join(RAIZ, f)): shutil.copy(os.path.join(RAIZ, f), d)
     if os.path.exists(os.path.join(RAIZ, 'ajuda_pontos.js')): shutil.copy(os.path.join(RAIZ, 'ajuda_pontos.js'), d)
     else: open(os.path.join(d, 'ajuda_pontos.js'), 'w').write('window.AJ_PONTOS={};')
+    if os.path.isdir(os.path.join(RAIZ, 'fonts')): shutil.copytree(os.path.join(RAIZ, 'fonts'), os.path.join(d, 'fonts'))
     os.makedirs(os.path.join(d, 'vendor'))
     shutil.copy(os.path.join(RAIZ, 'ferramentas', 'supabase_simulado.js'), os.path.join(d, 'vendor', 'supabase.js'))
     if os.path.isdir(SAIDA): shutil.copytree(SAIDA, os.path.join(d, 'ajuda'))
