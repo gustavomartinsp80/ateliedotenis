@@ -308,6 +308,28 @@ function abrirAjuda(inicial=''){if(!S.uid||!papel())return;ajbFechar();ajbSel=0;
   AJB.addEventListener('click',e=>{if(e.target.closest('a'))setTimeout(ajbFechar,0)});
   const c=AJB.querySelector('input');let t=null;c.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{ajbSel=0;ajbItens()},120)});
   document.addEventListener('keydown',ajbTeclas,true);ajbItens();c.focus()}
+
+/* ---- busca dentro da página da ajuda (sem janela) ---- */
+let ajqSel=0,ajqLista=[];
+function ajqDesenhar(){const el=$('#ajRes'),c=$('#ajQ');if(!el||!c)return;const q=c.value.trim();let h='';
+  if(!q){const vis=new Set();ajqLista=ajTarefas().filter(x=>!vis.has(x.slug)&&vis.add(x.slug)).slice(0,6).map(x=>({...ajArt(x.slug),tituloTarefa:x.quero}));
+    h=`<div class="ajb-rot">Mais procurados</div>`+ajqLista.map((a,n)=>`<a class="ajb-item${n===ajqSel?' on':''}" data-n="${n}" href="${ajLink(a.slug)}"><b>${esc(a.tituloTarefa)}</b><span class="ajb-onde">${esc(ajCatNome(a.categoria))}</span></a>`).join('')}
+  else{ajqLista=ajBuscar(q).slice(0,8).map(r=>({...r.a,trecho:r.trecho}));
+    h=ajqLista.length?ajqLista.map((a,n)=>`<a class="ajb-item${n===ajqSel?' on':''}" data-n="${n}" href="${ajLink(a.slug)}"><b>${ajDestacar(a.titulo,q)}</b><span class="ajb-onde">${esc(ajCatNome(a.categoria))}</span><span class="ajb-trecho">${ajDestacar(a.trecho||a.resumo||'',q)}</span></a>`).join('')
+      :`<div class="ajb-vazio">Não achei nada para “${esc(q)}”. Tente de outro jeito: “abrir OS”, “avisar cliente”, “receber pagamento”.</div>`}
+  el.innerHTML=h;el.hidden=false}
+function ajqMarcar(){$('#ajRes')?.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle('on',+e.dataset.n===ajqSel));$(`#ajRes [data-n="${ajqSel}"]`)?.scrollIntoView({block:'nearest'})}
+let ajqT=null;
+document.addEventListener('input',e=>{if(e.target.id==='ajQ'){clearTimeout(ajqT);ajqT=setTimeout(()=>{ajqSel=0;ajqDesenhar()},100)}});
+document.addEventListener('focusin',e=>{if(e.target.id==='ajQ'){ajqSel=0;ajqDesenhar()}});
+document.addEventListener('focusout',e=>{if(e.target.id==='ajQ')setTimeout(()=>{const r=$('#ajRes');if(r&&!r.contains(document.activeElement))r.hidden=true},180)});
+document.addEventListener('mouseover',e=>{const it=e.target.closest?.('#ajRes [data-n]');if(it){ajqSel=+it.dataset.n;ajqMarcar()}});
+document.addEventListener('click',e=>{if(e.target.closest?.('#ajRes a')){const r=$('#ajRes');if(r)r.hidden=true;const c=$('#ajQ');if(c)c.value=''}});
+document.addEventListener('keydown',e=>{if(e.target.id!=='ajQ')return;
+  if(e.key==='ArrowDown'){e.preventDefault();ajqSel=Math.min(ajqSel+1,ajqLista.length-1);ajqMarcar()}
+  else if(e.key==='ArrowUp'){e.preventDefault();ajqSel=Math.max(ajqSel-1,0);ajqMarcar()}
+  else if(e.key==='Enter'&&ajqLista[ajqSel]){e.preventDefault();const sl=ajqLista[ajqSel].slug;e.target.value='';$('#ajRes').hidden=true;e.target.blur();location.hash=ajLink(sl)}
+  else if(e.key==='Escape'){e.stopPropagation();$('#ajRes').hidden=true;e.target.blur()}});
 /* ---- texto do artigo (marcação simples) ---- */
 function ajInline(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
   .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,txt,href)=>{const h=href.startsWith('#')?href:ajLink(href);return `<a href="${esc(h)}">${txt}</a>`})}
@@ -315,7 +337,7 @@ let AJ_SEQ=0;
 function ajSeqHTML(tit,linhas){const ps=linhas.map(l=>{const m=l.replace(/^\s*\d+\.\s*/,'').split('|').map(x=>x.trim());const pt=(window.AJ_PONTOS||{})[m[1]];return {img:'ajuda/'+m[0],x:pt?.x??null,y:pt?.y??null,texto:m.slice(2).join('|')}});
   const id='ajs'+(++AJ_SEQ);
   return `<div class="aj-seq" id="${id}" data-seq="${esc(JSON.stringify(ps))}"><div class="aj-seq-topo"><b>${esc(tit)}</b><span class="aj-seq-conta"></span><span style="flex:1"></span>
-   <button type="button" class="aj-seq-btn" data-sq="ant" title="Passo anterior" aria-label="Passo anterior">‹</button><button type="button" class="aj-seq-btn aj-seq-play" data-sq="play" title="Reproduzir" aria-label="Reproduzir ou pausar">▶</button><button type="button" class="aj-seq-btn" data-sq="prox" title="Próximo passo" aria-label="Próximo passo">›</button></div>
+   <button type="button" class="aj-seq-btn" data-sq="ant" title="Passo anterior" aria-label="Passo anterior">‹</button><button type="button" class="aj-seq-btn aj-seq-play" data-sq="play" title="Reproduzir" aria-label="Reproduzir ou pausar">▶</button><button type="button" class="aj-seq-btn" data-sq="prox" title="Próximo passo" aria-label="Próximo passo">›</button><button type="button" class="aj-seq-btn" data-sq="zoom" title="Ver a imagem ampliada" aria-label="Ver a imagem ampliada">⤢</button></div>
    <div class="aj-seq-tela"><div class="aj-seq-in"><img src="${esc(ps[0].img)}" alt="${esc(tit)}" loading="lazy"><span class="aj-seq-alvo"></span><svg class="aj-seq-cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4L16 21l-3 1.4-3.6-8.1L4 19z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div></div>
    <div class="aj-seq-legenda"></div><div class="aj-seq-pontos"></div></div>`}
 function ajMd(src){AJ_SEQ=0;const L=String(src||'').replace(/\r/g,'').split('\n');let h='',i=0;const toc=[];const slugT=t=>'s-'+AJ_SEMAC(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -356,20 +378,21 @@ function vAjuda(){const sl=S.ajArt||'';const todos=sl==='todos';const a=!todos&&
   else if(sl&&!todos)art=`<h2>Artigo não encontrado</h2><p>Ele pode ter mudado de lugar ou não ser da sua função. <a href="#ajuda">Voltar ao início da ajuda</a>.</p>`;
   else art=ajCapa(todos);
   return `<div><h1 style="margin:0">Central de ajuda</h1><p class="pg-sub">Manual do sistema: o que cada tela faz, quando usar e o passo a passo.</p></div>
-   <div class="aj-topo"><button type="button" class="aj-buscar" data-act="abrirAjuda">${ico('busca')}<span>O que você quer fazer? Ex.: avisar o cliente</span></button><button type="button" class="aj-temas" data-act="ajTemas">☰ Temas</button></div>
+   <div class="aj-topo"><div class="aj-bwrap">${ico('busca')}<input id="ajQ" type="search" autocomplete="off" placeholder="O que você quer fazer? Ex.: avisar o cliente" aria-label="Buscar na ajuda"><div class="aj-res" id="ajRes" hidden></div></div><button type="button" class="aj-temas" data-act="ajTemas">☰ Temas</button></div>
    <div class="aj"><nav class="aj-arvore${a||todos?' fechada':''}" id="ajArvore" aria-label="Temas da ajuda">${ajArvore(a)}</nav><section class="aj-artigo">${art}</section><aside class="aj-indice">${ind}</aside></div>`}
 function ajLigar(){
   document.querySelectorAll('.aj-seq').forEach(box=>{if(box.dataset.ok)return;box.dataset.ok='1';const ps=JSON.parse(box.dataset.seq);
     const img=box.querySelector('img'),cur=box.querySelector('.aj-seq-cursor'),alvo=box.querySelector('.aj-seq-alvo'),leg=box.querySelector('.aj-seq-legenda'),conta=box.querySelector('.aj-seq-conta'),bol=box.querySelector('.aj-seq-pontos'),play=box.querySelector('.aj-seq-play');
-    let i=0,rod=false,tm=null;img.title='Clique para ampliar';img.addEventListener('click',()=>window.open(img.src,'_blank','noopener'));bol.innerHTML=ps.map((_,n)=>`<button type="button" data-ir="${n}" aria-label="Passo ${n+1}"></button>`).join('');
+    let i=0,rod=false,tm=null;img.title='Clique para pausar ou continuar';bol.innerHTML=ps.map((_,n)=>`<button type="button" data-ir="${n}" aria-label="Passo ${n+1}"></button>`).join('');
     const des=()=>{const p=ps[i];if(img.getAttribute('src')!==p.img){img.src=p.img;cur.style.transition='none';alvo.style.transition='none';setTimeout(()=>{cur.style.transition='';alvo.style.transition=''},60)}
       const tem=p.x!=null;cur.style.opacity=alvo.style.opacity=tem?'1':'0';
       if(tem){cur.style.left=alvo.style.left=p.x+'%';cur.style.top=alvo.style.top=p.y+'%';alvo.classList.remove('clicou');setTimeout(()=>alvo.classList.add('clicou'),820)}
       leg.innerHTML=`<b>${i+1}.</b> `+ajInline(p.texto||'');conta.textContent=`passo ${i+1} de ${ps.length}`;bol.querySelectorAll('button').forEach((b,n)=>b.classList.toggle('on',n===i))};
     const ir=n=>{i=(n+ps.length)%ps.length;des()};
     const parar=()=>{rod=false;clearTimeout(tm);play.textContent='▶';play.title='Reproduzir'};
-    const tocar=()=>{rod=true;play.textContent='❚❚';play.title='Pausar';const passo=()=>{if(!rod)return;tm=setTimeout(()=>{if(!rod||!box.isConnected)return;if(i+1>=ps.length){parar();return}ir(i+1);passo()},3200)};passo()};
-    box.querySelectorAll('[data-sq]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sq;if(k==='play'){rod?parar():(ir(i===ps.length-1?0:i),tocar());return}parar();ir(k==='ant'?i-1:i+1)}));
+    const tocar=()=>{rod=true;play.textContent='❚❚';play.title='Pausar';const passo=()=>{if(!rod)return;tm=setTimeout(()=>{if(!rod||!box.isConnected)return;ir(i+1>=ps.length?0:i+1);passo()},i+1>=ps.length?4200:3200)};passo()};
+    box.querySelectorAll('[data-sq]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sq;if(k==='zoom'){window.open(img.src,'_blank','noopener');return}if(k==='play'){rod?parar():tocar();return}parar();ir(k==='ant'?i-1:i+1)}));
+    img.addEventListener('click',()=>{rod?parar():tocar()});
     bol.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{parar();ir(+b.dataset.ir)}));
     des();if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!rod&&i===0)tocar();else if(!e.isIntersecting&&rod)parar()}),{threshold:.45});ob.observe(box)}});
   const links=[...document.querySelectorAll('.aj-indice [data-sec]')];
@@ -1611,7 +1634,7 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&S.view==='nova'&&!S.modal&&!S.salvando){e.preventDefault();salvarNova();return}
   const tag=(e.target.tagName||'').toLowerCase();const digitando=['input','textarea','select'].includes(tag)||e.target.isContentEditable;
   if(digitando||e.metaKey||e.ctrlKey||e.altKey||!S.uid||S.login)return;
-  if(e.key==='?'){e.preventDefault();abrirAjuda();return}
+  if(e.key==='?'){e.preventDefault();if(S.view==='ajuda'&&$('#ajQ')){$('#ajQ').focus()}else abrirAjuda();return}
   if(e.key==='/'){const b=$('#busca');if(b&&!b.hidden&&b.offsetParent){e.preventDefault();b.focus();b.select()}}
   else if((e.key==='n'||e.key==='N')&&!S.modal&&viewsDoPapel().some(([k])=>k==='nova')){e.preventDefault();location.hash='#nova'}
 });
