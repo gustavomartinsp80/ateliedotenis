@@ -93,8 +93,8 @@ function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=docu
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(schedule,60)}});
 
 function viewsDoPapel(){const p=papel();return {
-  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['nova','Nova OS'],['ordens','Ordens'],['producao','Produção'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
-  atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Envios'],['caixa','Caixa do dia']],
+  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações']],
+  atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa do dia']],
   central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens']],
   contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais']]}[p]||[]}
 
@@ -123,7 +123,7 @@ const BNAV={dono:['painel','ordens','nova','producao'],atendente:['painel','orde
 function renderBnav(vs,v){const b=$('#bnav');if(!b)return;const p=papel();if(!S.uid||!p||S.login||S.recuperar){b.hidden=true;document.body.classList.remove('combnav');return}
   const nome=Object.fromEntries(vs);const prim=(BNAV[p]||[]).filter(k=>nome[k]);const resto=vs.filter(([k])=>!prim.includes(k));
   const emMais=resto.some(([k])=>k===v);
-  b.innerHTML=prim.map(k=>`<a href="#${k}" class="${k===v?'on':''} ${k==='nova'?'bn-nova':''}" aria-label="${esc(nome[k])}"${k===v?' aria-current="page"':''}>${ico(k)}<span>${esc(k==='nova'?'Nova OS':nome[k])}</span></a>`).join('')+
+  b.innerHTML=prim.map(k=>`<a href="#${k}" class="${k===v?'on':''} ${k==='nova'?'bn-nova':''}" aria-label="${esc(nome[k])}"${k===v?' aria-current="page"':''}>${ico(k)}<span>${esc(k==='nova'?'Nova OS':k==='producao'&&p!=='central'?'Fluxo':nome[k])}</span></a>`).join('')+
     `<button type="button" data-act="abrirMais" class="${emMais?'on':''}" aria-label="Mais opções">${ico('mais')}<span>Mais</span></button>`;
   b.hidden=false;document.body.classList.add('combnav')}
 /* ===== notificações push ===== */
@@ -280,7 +280,7 @@ function acoesRapidas(){const p=papel();const vs=Object.fromEntries(viewsDoPapel
   const ln=(h,ic,n)=>`<a class="acao" href="#${h}">${ico(ic)}${n}</a>`;
   if(vs.nova)a.push(ln('nova','nova','Nova OS'));
   if(p!=='contador')a.push(`<button type="button" class="acao" data-act="focarBusca">${ico('busca')}Buscar OS ou lacre</button>`);
-  if(vs.producao)a.push(ln('producao','producao',p==='atendente'?'Envios e devoluções':'Produção'));
+  if(vs.producao)a.push(ln('producao','producao',p==='central'?'Produção':'Fluxo dos pares'));
   if(vs.caixa)a.push(ln('caixa','caixa','Caixa do dia'));
   if(p==='dono')a.push(`<button type="button" class="acao" data-act="abrirAvisos">${ico('avisos')}Avisos do dia</button>`);
   if(vs.relatorios&&p==='dono')a.push(ln('relatorios','relatorios','Relatórios'));
@@ -667,9 +667,20 @@ function grupoBox(lista,etapa){
     ${l.map(cardProd).join('')}</div>`}).join('')}
 function vProducao(){
   const xs=itensProd();const central=xs.filter(x=>!x.u?.local);const locais=xs.filter(x=>x.u?.local&&['recebido','servico'].includes(x.it.etapa));const p=papel();
-  return `<h1>${p==='atendente'?'Envios e devoluções':'Produção e logística'}</h1><p class="note">Fluxo: box recebe → envia à central → central executa → devolve ao box → cliente retira. Clique no lacre para abrir a OS.</p>
-  <div class="cols">${COLS_PROD.map(([e,n,t])=>{const l=central.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}${Q(t)}</span><span class="chip">${l.length}</span></h3>${l.length?(e==='servico'?l.map(cardProd).join(''):grupoBox(l,e)):'<p class="empty">Vazio</p>'}</div>`}).join('')}</div>
+  const cli=p==='central'?[]:xs.filter(x=>prontoCliente(x.it,x.u)).map(x=>({...x,d:(()=>{const r=readyDate(x.it,x.u);return r?Math.max(0,diasEntre(r,hoje())):0})()})).sort((a,b)=>b.d-a.d);
+  return `<h1>${p==='central'?'Produção e logística':'Fluxo dos pares'}</h1><p class="pg-sub" style="margin:4px 0 14px">${p==='central'?'Do recebimento na central até a devolução ao box.':'Do box à central e de volta ao box, até o cliente retirar.'} Clique no lacre para abrir a OS. Use o seletor de unidade no topo para ver uma loja só.</p>
+  <div class="cols cols-prod${p==='central'?'':' c5'}">${COLS_PROD.map(([e,n,t])=>{const l=central.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}${Q(t)}</span><span class="chip">${l.length}</span></h3>${l.length?(e==='servico'?l.map(cardProd).join(''):grupoBox(l,e)):'<p class="empty">Vazio</p>'}</div>`}).join('')}${p==='central'?'':colCliente(cli)}</div>
   ${locais.length?`<div class="card" style="margin-top:16px"><h2>Pares feitos no próprio box${Q('Pares em que a caixa "Enviar este par para a central" ficou desmarcada na abertura da OS. São executados no box, sem passar pela central.')}</h2><div class="cols">${[['recebido','Recebido'],['servico','Em serviço']].map(([e,n])=>{const l=locais.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}</span><span class="chip">${l.length}</span></h3>${l.map(cardProd).join('')||'<p class="empty">Vazio</p>'}</div>`}).join('')}</div></div>`:''}`}
+function colCliente(l){const showU=filtroUnid()==='todas';
+  const card=x=>{const av=(x.o.envios||[]).some(e=>e.tipo==='pronto');return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
+   <div>${esc(descItem(x.it))} · ${esc(x.o.cliente?.nome)}</div>
+   <div class="sub">${av?'Avisado':'<span class="late">Não avisado</span>'} · ${saldo(x.o)>0?`a receber ${brl(saldo(x.o))}`:'já pago'}</div>
+   <div class="row" style="margin-top:6px;gap:6px"><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${av?'Avisar de novo':'Avisar'}</a><button type="button" class="btn s p" data-os="${esc(x.o.id)}">Entregar</button></div></div>`};
+  let corpo='';
+  if(!l.length)corpo='<p class="empty">Vazio</p>';
+  else if(showU){const por={};l.forEach(x=>{(por[x.o.unidade]=por[x.o.unidade]||[]).push(x)});corpo=Object.entries(por).sort((a,b)=>(S.unid[a[0]]?.ordem||0)-(S.unid[b[0]]?.ordem||0)).map(([un,g])=>{const u=S.unid[un];return `<div class="grp"><div class="row" style="justify-content:space-between"><b><span class="etqchip" style="${estChip(u?.cor)}">${esc(siglaDe(u))}</span>No: ${esc(u?.nome||un)}</b><span class="chip">${g.length} par(es)</span></div>${g.map(card).join('')}</div>`}).join('')}
+  else corpo=l.map(card).join('');
+  return `<div class="col col-cli"><h3><span>No box, aguardando o cliente${Q('Pares prontos que já estão na loja esperando o cliente buscar, do mais antigo para o mais novo. A partir de 3 dias ficam em vermelho. Use Avisar para mandar a mensagem de pronto no WhatsApp e Entregar para abrir a OS e receber.')}</span><span class="chip">${l.length}</span></h3>${corpo}</div>`}
 async function moverLote(un,etapa){const nx={recebido:'enviado',enviado:'servico',pronto:'devolvido'}[etapa];const u=S.unid[un];
   const l=itensProd().filter(x=>x.o.unidade===un&&x.it.etapa===etapa&&!x.u?.local);const por={};l.forEach(x=>{(por[x.o.id]=por[x.o.id]||[]).push(x.i)});
   const agora=new Date().toISOString();let n=0;
