@@ -98,11 +98,16 @@ let rq=0;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=document.activeElement;if(a&&a.matches('input,select,textarea')&&!a.matches('[type=file]')&&(a.closest('#app')||a.closest('#modal'))){S.pending=true;return}renderAll()})}
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(schedule,60)}});
 
-function viewsDoPapel(){const p=papel();return {
-  dono:[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações'],['ajuda','Central de ajuda']],
-  atendente:[['painel','Painel'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa do dia'],['ajuda','Central de ajuda']],
-  central:[['producao','Produção'],['painel','Prazos'],['ordens','Ordens'],['ajuda','Central de ajuda']],
-  contador:[['financeiro','Financeiro'],['relatorios','Relatórios'],['notas','Notas fiscais'],['ajuda','Central de ajuda']]}[p]||[]}
+const TELAS=[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['notas','Notas fiscais'],['config','Configurações'],['ajuda','Central de ajuda']];
+// telas que cada perfil pode receber (respeita o que o banco deixa cada perfil gravar)
+const PERM_OPC={atendente:['painel','nova','ordens','producao','caixa','clientes','relatorios','financeiro','notas'],central:['producao','painel','ordens','clientes','relatorios','financeiro','notas'],contador:['painel','ordens','clientes','relatorios','financeiro','notas']};
+const PERM_PAD={atendente:['painel','nova','ordens','producao','caixa'],central:['producao','painel','ordens'],contador:['financeiro','relatorios','notas']};
+const PERM_ROT={atendente:{caixa:'Caixa do dia'},central:{producao:'Produção',painel:'Prazos'}};
+const PAPEIS_PERM=[['atendente','Atendente'],['central','Central'],['contador','Contador']];
+function permDe(p){const c=S.cfg?.permissoes?.[p];const op=PERM_OPC[p]||[];return Array.isArray(c)?c.filter(x=>op.includes(x)):(PERM_PAD[p]||[])}
+function viewsDoPapel(){const p=papel();if(!p)return [];if(p==='dono')return TELAS;
+  const ok=new Set(permDe(p));const pad=PERM_PAD[p]||[];const ord=[...pad,...TELAS.map(t=>t[0]).filter(k=>!pad.includes(k))];
+  return [...ord.filter(k=>ok.has(k)).map(k=>[k,PERM_ROT[p]?.[k]||TELAS.find(t=>t[0]===k)[1]]),['ajuda','Central de ajuda']]}
 
 const ICON={ajuda:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 16.8h.01"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
@@ -467,7 +472,9 @@ function vPainel(){
   const etapas={};xs.forEach(x=>{const k=prontoCliente(x.it,x.u)?'cliente':x.it.etapa;etapas[k]=(etapas[k]||0)+1});
   const parados=g.pronto.map(x=>({...x,d:diasEntre(readyDate(x.it,x.u)||h,h)})).filter(x=>x.d>=3).sort((a,b)=>b.d-a.d);
   const maxE=Math.max(1,...Object.values(etapas));
-  return `${alertaEspaco()}<div><h1 style="margin:0">${papel()==='central'?'Prazos':'Painel'}</h1><p class="pg-sub">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}. O que precisa de atenção nas lojas.</p></div>${acoesRapidas()}
+  const pendC=papel()==='dono'?Object.values(S.os).filter(o=>pedidoCancPend(o)&&(showU||o.unidade===f0)).sort((a,b)=>a.cancelPedido.em<b.cancelPedido.em?-1:1):[];
+  const alertaCanc=pendC.length?`<div class="warn" style="margin-bottom:12px"><b>${pendC.length} ${pendC.length>1?'cancelamentos aguardando':'cancelamento aguardando'} sua aprovação</b>${pendC.map(o=>`<div class="click" data-os="${esc(o.id)}" style="margin-top:6px;cursor:pointer"><u>${esc(o.numFmt)}</u> · ${esc(o.cliente?.nome||'')} · pedido por ${esc(nomeUsu(o.cancelPedido.por))}: ${esc(o.cancelPedido.motivo)}</div>`).join('')}</div>`:'';
+  return `${alertaEspaco()}${alertaCanc}<div><h1 style="margin:0">${papel()==='central'?'Prazos':'Painel'}</h1><p class="pg-sub">Hoje ${br(h)} · próximo dia útil ${u?br(proxUtil(u)):'—'}. O que precisa de atenção nas lojas.</p></div>${acoesRapidas()}
   <div class="kgrid">${FILTROS.map(([k,n,t])=>`<div role="button" tabindex="0" class="kpi ${cor[k]} ${f===k?'sel':''}" data-act="painelF" data-f="${k}"><span>${n}${Q(t)}</span><b>${g[k].length}</b></div>`).join('')}</div>
   <div class="pn-row">
    <div class="card pn-pipe"><h3>Onde estão os pares${Q('Quantos pares em andamento estão em cada etapa agora. "Com o cliente" = prontos esperando retirada.')}</h3>
@@ -529,7 +536,7 @@ function metricas_(ini,fim,un){const inP=d=>d&&d>=ini&&d<=fim;const okU=o=>un===
   let np=0,cp=0;Object.values(S.os).forEach(o=>{if(!okU(o)||o.status==='cancelada')return;const u=S.unid[o.unidade];o.itens.forEach(it=>{const r=readyDate(it,uv(it,u));if(r&&inP(r)){cp++;if(r<=it.prev)np++}})});
   const vend=os.reduce((a,o)=>a+o.total,0);
   return {rec:l.reduce((a,x)=>a+x.valor,0),vend,os:os.length,tk:os.length?vend/os.length:null,pct:cp?np/cp*100:null,cli:new Set(os.map(o=>o.cliente?.tel||o.id)).size,pares:os.reduce((a,o)=>a+o.itens.length,0)}}
-function delta(a,b,{pp=false,inv=false}={}){if(a==null||b==null)return '';if(!pp&&!b)return '';const d=pp?a-b:(a-b)/b*100;if(Math.abs(d)<0.5)return `<span class="dl">= período anterior</span>`;const bom=inv?d<0:d>0;
+function delta(a,b,{pp=false,inv=false}={}){if(a==null||b==null)return '';if(!pp&&!b)return '';const d=pp?a-b:(a-b)/b*100;if(Math.abs(d)<0.5)return `<span class="dl">= período anterior</span>`;if(!pp&&d>300)return `<span class="dl" title="O período anterior tem pouco movimento para comparar">sem base de comparação</span>`;const bom=inv?d<0:d>0;
   return `<span class="dl ${bom?'up':'down'}" title="Comparado com o período anterior de mesmo tamanho">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(0)}${pp?' p.p.':'%'}</span>`}
 /* tempo médio entre etapas */
 const SEGS=[['box','Espera no box'],['ida','Ida à central'],['serv','Em serviço'],['volta','Volta ao box'],['cli','Esperando o cliente']];
@@ -685,7 +692,7 @@ function vRelatorios(){
   return `<div class="row" style="justify-content:space-between;align-items:flex-end"><h1 style="margin:0">Relatórios${un!=='todas'?' · '+esc(S.unid[un]?.nome):''}</h1>
    <div class="row"><div class="subtabs" style="margin:0">${[['7','7 dias'],['30','30 dias'],['mes','Mês'],['custom','Escolher datas']].map(([k,n])=>`<button class="btn s ${(S.relP||'30')===k?'p':''}" data-act="relP" data-p="${k}">${n}</button>`).join('')}</div>${(S.relP||'30')==='mes'?`<input type="month" id="relMes" value="${esc(S.relMes||mesAtual())}" style="width:auto">`:''}${S.relP==='custom'?`<label style="width:auto">De<input type="date" id="relIni" value="${esc(ini)}"></label><label style="width:auto">Até<input type="date" id="relFim" value="${esc(fim)}" max="${hoje()}"></label>`:''}</div></div>
   <p class="note">${br(ini)} a ${br(fim)} · ${dias.length} dias · as setas comparam com ${br(ymd(pi))} a ${br(ymd(pf))}</p>
-  <div class="kgrid">
+  <div class="kgrid kg-rel">
    <div class="kpi y"><span>Recebido${Q('Dinheiro que entrou no período (pagamentos de OS e vendas no balcão), antes das taxas.')}</span><b>${brl(receb)}</b>${delta(receb,ant.rec)}<span class="sub" style="color:inherit">taxas ${brl(taxa)}</span></div>
    <div class="kpi"><span>Vendido em OS${Q('Soma do valor das OS abertas no período, já com desconto. Parte pode ainda não ter sido paga.')}</span><b>${brl(vendido)}</b>${delta(vendido,ant.vend)}<span class="sub">${osP.length} OS · ${pares} pares</span></div>
    <div class="kpi"><span>Ticket médio${Q('Valor médio por OS e por par no período.')}</span><b>${osP.length?brl(Math.round(vendido/osP.length)):'—'}</b>${delta(osP.length?vendido/osP.length:null,ant.tk)}<span class="sub">${pares?brl(Math.round(vendido/pares))+' por par':''}</span></div>
@@ -873,8 +880,8 @@ async function salvarNova(){
   }catch(e){console.error(e);S.salvando=false;n.erro='Não consegui gerar o número da OS agora. Tente salvar de novo.';refreshNova()}}
 
 /* ============ DETALHE DA OS (modal) ============ */
-function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;renderModal();nomesOS(id)}
-async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por)].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
+function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;S.recusando=false;renderModal();nomesOS(id)}
+async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por),o.cancelPedido?.por,o.cancelPedido?.decididoPor,o.retroativa?.por,o.cancel?.por].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
   const ps=await S.user.profiles(ids);ids.forEach(x=>S.pn[x]=(ps[x]?.name||'').split(' ')[0]);if(S.modal?.id===id)schedule()}
 function fecharModal(){if(S.modal?.forcar)return;S.modal=null;renderModal()}
 function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet').innerHTML='';return}
@@ -927,9 +934,19 @@ function htmlOS(o){
    ${o.status==='entregue'?`<p class="ok">Entregue em ${brdt(o.entregueEm)}</p>`:''}
    <p style="margin-top:12px"><b>Nota fiscal:</b> ${o.nf?.precisa?(o.nf.status==='emitida'?`emitida${o.nf.numero?' nº '+esc(o.nf.numero):''}`:'pendente'):'não solicitada'}${o.nf?.doc?` · doc. ${esc(o.nf.doc)}`:''}${(o.nf?.arquivos||[]).map(f=>` · <a href="#" data-blobhref="${esc(f.id)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join('')}</p>
    ${!ro&&!o.nf?.precisa&&o.status!=='cancelada'?`<button class="btn s" data-act="pedirNF">Cliente quer nota</button>`:''}
-   ${p==='dono'&&o.status==='aberta'?(S.cancelando?`<div style="margin-top:14px"><label>Motivo do cancelamento<input id="motCanc"></label><div class="row" style="margin-top:6px"><button class="btn r" data-act="cancelarOK">Confirmar cancelamento</button><button class="btn" data-act="cancelarNao">Desistir</button></div></div>`:`<p style="margin-top:14px"><button class="btn r s" data-act="cancelar">Cancelar OS</button></p>`):''}
+   ${htmlCancelamento(o,p)}
    ${o.status==='cancelada'?`<p class="late">Cancelada: ${esc(o.cancel?.motivo||'')}</p>`:''}
   </div></div>`}
+const pedidoCancPend=o=>o.status==='aberta'&&o.cancelPedido&&!o.cancelPedido.decisao;
+function htmlCancelamento(o,p){if(o.status!=='aberta')return '';const pc=o.cancelPedido;let h='';
+  if(pc&&pc.decisao==='recusado')h+=`<p class="note" style="margin-top:14px">Pedido de cancelamento de ${esc(nomeUsu(pc.por))} recusado por ${esc(nomeUsu(pc.decididoPor))} em ${brdt(pc.decididoEm)}${pc.motivoRecusa?`: ${esc(pc.motivoRecusa)}`:''}.</p>`;
+  if(pedidoCancPend(o)){h+=`<div class="warn" style="margin-top:14px"><b>Cancelamento pendente de aprovação</b><br>Pedido por ${esc(nomeUsu(pc.por))} em ${brdt(pc.em)}. Motivo: ${esc(pc.motivo)}</div>`;
+    if(p==='dono')h+=S.recusando?`<div style="margin-top:8px"><label>Por que recusar? (opcional)<input id="motRecusa"></label><div class="row" style="margin-top:6px"><button class="btn" data-act="cancRecusarOK">Confirmar recusa</button><button class="btn" data-act="cancRecusarNao">Voltar</button></div></div>`:`<div class="row" style="margin-top:8px"><button class="btn r" data-act="cancAprovar">Aprovar cancelamento</button><button class="btn" data-act="cancRecusar">Recusar</button></div>`;
+    else h+=`<p class="note" style="margin-top:6px">Um administrador precisa aprovar. Até lá a OS continua aberta.</p>`;return h}
+  if(!['dono','atendente','central'].includes(p))return h;
+  const dono=p==='dono';
+  h+=S.cancelando?`<div style="margin-top:14px"><label>Motivo do cancelamento${REQ}<input id="motCanc"></label><div class="row" style="margin-top:6px"><button class="btn r" data-act="cancelarOK">${dono?'Confirmar cancelamento':'Enviar para aprovação'}</button><button class="btn" data-act="cancelarNao">Desistir</button></div>${dono?'':'<p class="note" style="margin:6px 0 0">O cancelamento só vale depois que um administrador aprovar.</p>'}</div>`:`<p style="margin-top:14px"><button class="btn r s" data-act="cancelar">${dono?'Cancelar OS':'Solicitar cancelamento'}</button></p>`;
+  return h}
 async function moverItem(id,i,para){
   const o=S.os[id];const it=o.itens[i];const u=uv(it,S.unid[o.unidade]);if(!podeMover(it.etapa,para,u))return;
   if(para==='entregue'){S.entregaWarn=false;return entregar(id,false,[i])}
@@ -1135,7 +1152,7 @@ function vFinanceiro(){
   const p=papel();const ro=p!=='dono';const ym=S.finMes;const un=S.unitSel;const inM=d=>d&&d.slice(0,7)===ym;
   const ls=lancamentos(inM,un);const ds=despesasDe(inM,un);
   const bruto=ls.reduce((a,l)=>a+l.valor,0),tx=ls.reduce((a,l)=>a+l.taxa,0),liq=bruto-tx,dsp=ds.reduce((a,x)=>a+x.valor,0),res=liq-dsp;
-  const pf=porForma(ls);const porCat={};ds.forEach(x=>porCat[x.cat]=(porCat[x.cat]||0)+x.valor);const maxCat=Math.max(1,...Object.values(porCat));
+  const pf=porForma(ls);const porCat={};ds.forEach(x=>porCat[x.cat||"Sem categoria"]=(porCat[x.cat||"Sem categoria"]||0)+x.valor);const maxCat=Math.max(1,...Object.values(porCat));
   const aReceber=Object.values(S.os).filter(o=>o.status!=='cancelada'&&saldo(o)>0&&(un==='todas'||o.unidade===un));const totRec=aReceber.reduce((a,o)=>a+saldo(o),0);
   const descontos=Object.values(S.os).filter(o=>inM(o.entradaYmd)&&o.desconto>0&&o.status!=='cancelada'&&(un==='todas'||o.unidade===un));
   const nOS=Object.values(S.os).filter(o=>inM(o.entradaYmd)&&o.status!=='cancelada'&&(un==='todas'||o.unidade===un));const pares=nOS.reduce((a,o)=>a+o.itens.length,0);
@@ -1154,8 +1171,8 @@ function vFinanceiro(){
   ${p==='dono'?(fechados.length===unids.length&&unids.length?`<button class="btn r" data-act="reabrir" style="align-self:flex-end">Reabrir mês</button>`:`<button class="btn" data-act="fecharMes" style="align-self:flex-end">Fechar mês</button>`):''}</div>
   ${fechados.length?`<p class="warn">Mês fechado em: ${fechados.map(u=>esc(u.nome)).join(', ')}. Pagamentos, vendas e despesas desse mês ficam travados.</p>`:''}
   <p class="note">Regime de caixa: receitas na data em que o dinheiro entrou. Taxas de cartão e Pix na maquininha são absorvidas pelo ateliê.</p>
-  <div class="grid" style="margin-bottom:16px"><div class="kpi y"><span>Receita bruta${Q("Tudo o que entrou no mês (pagamentos de OS e vendas no balcão), antes das taxas da maquininha.")}</span><b>${brl(bruto)}</b></div><div class="kpi"><span>Taxas${Q("Quanto a maquininha descontou (cartão e Pix na maquininha). O ateliê absorve esse custo.")}</span><b>${brl(tx)}</b></div><div class="kpi"><span>Receita líquida${Q("Receita bruta menos as taxas.")}</span><b>${brl(liq)}</b></div><div class="kpi"><span>Despesas${Q("Despesas lançadas no mês, incluindo as saídas do caixa.")}</span><b>${brl(dsp)}</b></div><div class="kpi ${res<0?'red':'n'}"><span>Resultado${Q("Receita líquida menos despesas, no regime de caixa.")}</span><b>${brl(res)}</b></div></div>
-  <div class="grid" style="margin-bottom:16px"><div class="kpi"><span>OS abertas no mês</span><b>${nOS.length}</b></div><div class="kpi"><span>Pares recebidos</span><b>${pares}</b></div><div class="kpi"><span>Ticket médio por par</span><b>${pares?brl(Math.round(nOS.reduce((a,o)=>a+o.total,0)/pares)):'—'}</b></div><div class="kpi"><span>A receber (hoje)${Q("Saldo em aberto de todas as OS não canceladas, inclusive as entregues com saldo pendente.")}</span><b>${brl(totRec)}</b></div></div>
+  <div class="kgrid kg-fin" style="margin-bottom:16px"><div class="kpi y"><span>Receita bruta${Q("Tudo o que entrou no mês (pagamentos de OS e vendas no balcão), antes das taxas da maquininha.")}</span><b>${brl(bruto)}</b></div><div class="kpi"><span>Taxas${Q("Quanto a maquininha descontou (cartão e Pix na maquininha). O ateliê absorve esse custo.")}</span><b>${brl(tx)}</b></div><div class="kpi"><span>Receita líquida${Q("Receita bruta menos as taxas.")}</span><b>${brl(liq)}</b></div><div class="kpi"><span>Despesas${Q("Despesas lançadas no mês, incluindo as saídas do caixa.")}</span><b>${brl(dsp)}</b></div><div class="kpi ${res<0?'red':'n'}"><span>Resultado${Q("Receita líquida menos despesas, no regime de caixa.")}</span><b>${brl(res)}</b></div></div>
+  <div class="kgrid kg-fin" style="margin-bottom:16px"><div class="kpi"><span>OS abertas no mês</span><b>${nOS.length}</b></div><div class="kpi"><span>Pares recebidos</span><b>${pares}</b></div><div class="kpi"><span>Ticket médio por par</span><b>${pares?brl(Math.round(nOS.reduce((a,o)=>a+o.total,0)/pares)):'—'}</b></div><div class="kpi"><span>A receber (hoje)${Q("Saldo em aberto de todas as OS não canceladas, inclusive as entregues com saldo pendente.")}</span><b>${brl(totRec)}</b></div></div>
   ${rateio}
   <div class="g2"><div class="card"><h3>Receita por forma de pagamento</h3>${Object.keys(pf).length?`<table><thead><tr><th>Forma</th><th class="num">Bruto</th><th class="num">Taxa</th></tr></thead><tbody>${Object.entries(pf).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${brl(v.v)}</td><td class="num">${brl(v.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Sem receitas no mês.</p>'}</div>
   <div class="card"><h3>Despesas por categoria</h3>${Object.keys(porCat).length?Object.entries(porCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${esc(c)}</span><b>${brl(v)}</b></div><div class="bar" style="width:${Math.max(2,v/maxCat*100)}%"></div></div>`).join(''):'<p class="empty">Sem despesas no mês.</p>'}</div></div>
@@ -1273,6 +1290,7 @@ const CFG_SEC=[
  ['pagamentos','caixa','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
  ['mensagens','msg','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente modelo mensagem variavel'],
  ['usuarios','usu','Usuários','usuario acesso funcao atendente administrador dono contador central'],
+ ['permissoes','usu','Permissões por perfil','permissao acesso tela menu atendente central contador relatorio financeiro configuracao'],
  ['geral','config','Dados gerais','nome condicoes os termo garantia lacre etiqueta numerado'],
  ['notif','sino','Notificações','push aviso 7h30 resumo semanal celular computador'],
  ['uso','banco','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
@@ -1284,6 +1302,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'pagamentos':return `${taxas().length} forma(s) · taxas da maquininha`;
    case'mensagens':{const n=(S.cfg?.modelos||[]).length;return `modelos de abertura e de pronto${n?` + ${n} modelo(s) próprio(s)`:''} · copiar ou abrir no WhatsApp a partir da OS`}
    case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} administrador(es)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
+   case'permissoes':return PAPEIS_PERM.map(([k,n])=>`${n}: ${permDe(k).length} tela(s)`).join(' · ');
    case'geral':return `condições impressas na OS · etiqueta ${S.cfg?.lacreManual?'com lacre pré-numerado':'automática'}`;
    case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
    case'uso':{const u=S.uso;if(!u)return 'espaço usado e registro de alterações e acessos';const L=limites();const pc=Math.round(u.banco/L.banco*100);return `banco ${pc}% usado · ${u.qtd_auditoria} evento(s) de auditoria`}
@@ -1294,7 +1313,7 @@ function cardsUnidades(){const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem|
    return `<button class="cfg-ucard ${ativa?'':'ina'}" data-act="editUnid" data-id="${esc(x.id)}"><span class="etqchip" style="${estChip(x.cor)}">${esc(siglaDe(x))}</span><b>${esc(x.nome)}</b><span class="note">${x.tipo==='central'?'Central de Operações':'Box de atendimento'}</span><span class="cfg-st ${ativa?(ab?.aberto?'ok':'mut'):'mut'}">● ${!ativa?'inativa':ab?.aberto?`aberta hoje${ab.abre?` · ${esc(ab.abre)}–${esc(ab.fecha||'')}`:''}`:'fechada hoje'}</span></button>`}).join('')}</div>`}
 function vConfig(){const ab=S.cfgAbertos||(S.cfgAbertos=new Set());const q=semAc((S.cfgQ||'').trim());
   const secs=CFG_SEC.filter(([k,,t,kw])=>!q||semAc(t+' '+kw+' '+resumoCfg(k).replace(/<[^>]+>/g,'')).includes(q));
-  const render={servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,geral:cfgGeral,notif:cfgNotifSec,uso:cfgUso};
+  const render={servicos:cfgServ,marcas:cfgMarcas,unidades:cfgUnid,pagamentos:cfgPag,mensagens:cfgMsg,usuarios:cfgUsu,permissoes:cfgPerm,geral:cfgGeral,notif:cfgNotifSec,uso:cfgUso};
   return `<div class="cfg-top"><div><h1 style="margin:0">Configurações</h1><p class="note" style="margin:4px 0 0">Tudo organizado por assunto. Clique numa seção para abrir.</p></div></div>
   <div class="cfg-busca"><input id="cfgQ" type="search" placeholder="Buscar nas configurações: preço, feriado, taxa, usuário, marca…" value="${esc(S.cfgQ||'')}" autocomplete="off"><button class="btn s" data-act="cfgTudo" data-v="1">Abrir tudo</button><button class="btn s" data-act="cfgTudo" data-v="0">Fechar tudo</button></div>
   ${q?'':cardsUnidades()}
@@ -1371,6 +1390,14 @@ async function salvarModelo(){const f=S.msgForm;const c=S.cfg||{};const texto=$(
   if(await w('cfg/geral',{...c,modelos:l})){S.msgSel=reg.id;S.msgForm=null;toast('Modelo salvo.');renderAll()}}
 function htmlModelosOS(o){const ms=(S.cfg?.modelos||[]).filter(m=>m.ativo!==false&&m.texto);if(!ms.length)return '';
   return `<div class="mdl-os"><p class="cfg-cap" style="margin:0 0 6px">Outras mensagens</p>${ms.map(m=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b>${esc(m.nome)}</b>${m.desc?`<span class="sub"> · ${esc(m.desc)}</span>`:''}</span><span class="row" style="gap:6px"><button class="btn s" data-act="copiarModelo" data-id="${esc(m.id)}">Copiar</button><a class="btn s wa" href="${esc(waLink(o.cliente?.tel,montarMsg(m.texto,o)))}" target="_blank" rel="noopener">WhatsApp</a></span></div>`).join('')}</div>`}
+function cfgPerm(){const f=S.permForm||(S.permForm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,new Set(permDe(k))])));
+  const linhas=TELAS.filter(t=>t[0]!=='ajuda');
+  return `<div class="card"><p class="note" style="margin-top:0">Escolha quais telas cada perfil enxerga no menu. O <b>Administrador</b> sempre vê tudo. <b>Configurações</b> e <b>Avisos do dia</b> são só do administrador. Telas que o perfil não pode usar aparecem com —. A Central de ajuda fica liberada para todos.</p>
+  <div class="tbl-wrap"><table class="perm"><thead><tr><th>Tela</th><th>Administrador</th>${PAPEIS_PERM.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>
+  ${linhas.map(([k,n])=>`<tr><td>${n}</td><td class="pc">✓</td>${PAPEIS_PERM.map(([pk])=>(PERM_OPC[pk]||[]).includes(k)?`<td class="pc"><input type="checkbox" data-perm="${pk}" data-tela="${k}" aria-label="${esc(n)} para ${pk}"${f[pk].has(k)?' checked':''}></td>`:'<td class="pc mut">—</td>').join('')}</tr>`).join('')}
+  </tbody></table></div>
+  <p class="note">A permissão controla o que aparece na tela. O que cada perfil pode gravar continua protegido no banco: atendente não cancela OS nem altera valores, e Financeiro e Relatórios ficam só para consulta para quem não é administrador.</p>
+  <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="permPadrao">Voltar ao padrão</button><button class="btn p" data-act="salvarPerm">Salvar permissões</button></div></div>`}
 function cfgUsu(){const l=Object.entries(S.usu).sort((a,b)=>(a[1].papel?1:0)-(b[1].papel?1:0)||String(a[1].nome).localeCompare(String(b[1].nome)));const pend=l.filter(([,u])=>!u.papel).length;
   return `<div class="card"><p class="note">Pessoa nova: a conta é criada no painel do Supabase (<b>Authentication › Users › Add user</b>, com o e-mail dela e uma senha provisória). Ela aparece aqui como "sem acesso": escolha a função (e a loja, se for atendente) e salve. No primeiro acesso, ela troca a senha provisória em Meu perfil. Para tirar o acesso, escolha "Sem acesso". Passo a passo em <a href="#ajuda/usuarios">Central de ajuda › Usuários e funções</a>.</p>
   ${pend?`<p class="warn">${pend} pessoa(s) aguardando liberação.</p>`:''}
@@ -1458,7 +1485,15 @@ document.addEventListener('click',async e=>{
    case'pedirNF':{const o=S.os[S.modal.id];w('os/'+o.id,{nf:{...(o.nf||{}),precisa:true,status:'pendente'}},'update');break}
    case'cancelar':S.cancelando=true;renderModal();break;
    case'cancelarNao':S.cancelando=false;renderModal();break;
-   case'cancelarOK':{const m=($('#motCanc')?.value||'').trim();if(m.length<3){toast('Informe o motivo.');break}const o=S.os[S.modal.id];if(await w('os/'+o.id,{status:'cancelada',cancel:{motivo:m,em:new Date().toISOString(),por:S.uid}},'update')){S.cancelando=false;toast('OS cancelada.')}break}
+   case'cancelarOK':{const m=($('#motCanc')?.value||'').trim();if(m.length<3){toast('Informe o motivo.');break}const o=S.os[S.modal.id];const agora=new Date().toISOString();
+     if(papel()==='dono'){if(await w('os/'+o.id,{status:'cancelada',cancel:{motivo:m,em:agora,por:S.uid}},'update')){S.cancelando=false;toast('OS cancelada.')}}
+     else if(await w('os/'+o.id,{cancelPedido:{motivo:m,em:agora,por:S.uid}},'update')){S.cancelando=false;toast('Pedido enviado. Um administrador precisa aprovar.')}break}
+   case'cancAprovar':{const o=S.os[S.modal.id];const pc=o?.cancelPedido;if(!pc||papel()!=='dono')break;const agora=new Date().toISOString();
+     if(await w('os/'+o.id,{status:'cancelada',cancel:{motivo:pc.motivo,em:agora,por:S.uid,solicitadoPor:pc.por,solicitadoEm:pc.em},cancelPedido:{...pc,decisao:'aprovado',decididoPor:S.uid,decididoEm:agora}},'update'))toast('Cancelamento aprovado.');break}
+   case'cancRecusar':{S.recusando=true;renderModal();break}
+   case'cancRecusarNao':{S.recusando=false;renderModal();break}
+   case'cancRecusarOK':{const o=S.os[S.modal.id];const pc=o?.cancelPedido;if(!pc||papel()!=='dono')break;const mr=($('#motRecusa')?.value||'').trim();
+     if(await w('os/'+o.id,{cancelPedido:{...pc,decisao:'recusado',decididoPor:S.uid,decididoEm:new Date().toISOString(),...(mr?{motivoRecusa:mr}:{})}},'update')){S.recusando=false;toast('Pedido recusado. A OS continua aberta.')}break}
    case'vender':vender();break;
    case'saida':saida();break;
    case'addDesp':{const f=S.despForm;const v=parseBRL(f.valor);if(!f.desc.trim()||!v||!f.unidade){toast('Preencha unidade, descrição e valor.');break}if(fechado(f.unidade,f.data.slice(0,7))){toast('Mês fechado para essa unidade.');break}
@@ -1553,6 +1588,9 @@ document.addEventListener('click',async e=>{
    case'renMarca':{const k=a.dataset.k;const m=S.marcas[k];const nm=prompt('Nome da marca',m.nome);if(nm&&nm.trim()&&nm.trim()!==m.nome)await w('marcas/'+k,{nome:nm.trim()},'update');break}
    case'offMarca':await w('marcas/'+a.dataset.k,{ativo:false},'update');break;
    case'onMarca':await w('marcas/'+a.dataset.k,{ativo:true},'update');break;
+   case'salvarPerm':{const f=S.permForm;if(!f)break;const perm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,[...f[k]]]));if(PAPEIS_PERM.some(([k])=>!perm[k].length)){toast('Cada perfil precisa de pelo menos uma tela.');break}
+     if(await w('cfg/geral',{...(S.cfg||{}),permissoes:perm})){S.permForm=null;toast('Permissões salvas.');renderAll()}break}
+   case'permPadrao':{S.permForm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,new Set(PERM_PAD[k])]));renderAll();break}
    case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value,lacreManual:!!$('#gLacre')?.checked}))toast('Dados salvos.');break;
    case'salvarUsu':{const tr=a.closest('tr');const pp=tr.querySelector('[data-uu="papel"]').value,uu=tr.querySelector('[data-uu="unidade"]').value;if(pp==='atendente'&&!uu){toast('Escolha a loja do atendente.');break}if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:pp==='atendente'?uu:''}))toast('Acesso atualizado.');break}
    case'entrar':case'criarConta':case'esqueci':case'novaSenha':login(act);break;
@@ -1593,6 +1631,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   else if(t.dataset.it==='central'){refreshNova()}
   else if(t.dataset.uf==='cor'||t.dataset.uf==='sigla'){renderModal()}
   else if(t.dataset.nf==='nfPrecisa'){S.nf.nfPrecisa=t.checked;refreshNova()}
+  else if(t.dataset.perm!==undefined){const f=S.permForm;if(f){t.checked?f[t.dataset.perm].add(t.dataset.tela):f[t.dataset.perm].delete(t.dataset.tela)}}
   else if(t.dataset.nf==='retro'){S.nf.retro=t.checked;if(!t.checked){S.nf.dataRetro='';S.nf.motivoRetro=''}refreshNova()}
   else if(t.dataset.nf==='dataRetro'){S.nf.dataRetro=t.value;refreshTot()}
   else if(t.dataset.nf==='temDesc'){S.nf.temDesc=t.checked;if(!t.checked){S.nf.desconto='';S.nf.motivo=''}refreshNova()}

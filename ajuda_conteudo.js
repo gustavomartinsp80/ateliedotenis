@@ -689,17 +689,25 @@ Uma vez por semana (ou quando faltar um par), baixe a **Conferência por nicho**
   titulo:"Cancelar uma OS",
   categoria:"entrega",
   resumo:"Quando o cliente desiste ou a OS foi aberta por engano.",
-  tags:["cancelar","desistiu","excluir","apagar","errada","duplicada"],
+  tags:["cancelar","desistiu","excluir","apagar","errada","duplicada","aprovar","pedido","solicitar"],
   telas:["ordens"],
   papeis:["atendente"],
   corpo:`
-Só o **administrador** cancela OS. A atendente pede o cancelamento a ele, dizendo o número da OS e o motivo.
+Quem cancela de fato é o **administrador**. A atendente e a central **solicitam** o cancelamento, e ele só vale depois da aprovação.
+
+**Atendente ou central: solicitar**
 
 1. Abra a OS.
-2. Em **Entrega e nota fiscal**, clique em **Cancelar OS**.
-3. Escreva o **motivo** (obrigatório) e confirme.
+2. Em **Entrega e nota fiscal**, clique em **Solicitar cancelamento**.
+3. Escreva o **motivo** (obrigatório) e clique em **Enviar para aprovação**.
 
-A OS não é apagada: ela fica em Ordens › Canceladas, com o motivo, a data e quem cancelou. O número não é reaproveitado.
+A OS continua aberta, com o aviso *Cancelamento pendente de aprovação*. Se o administrador recusar, a OS segue normalmente e aparece quem recusou e por quê.
+
+**Administrador: aprovar ou recusar**
+
+Os pedidos aparecem no topo do **Painel**, em amarelo. Clique no pedido para abrir a OS e escolha **Aprovar cancelamento** ou **Recusar**. O administrador também pode cancelar direto, pelo botão **Cancelar OS**.
+
+A OS não é apagada: ela fica em Ordens › Canceladas, com o motivo, a data, quem pediu e quem aprovou. O número não é reaproveitado. Toda alteração fica registrada na auditoria, com o nome de quem fez.
 
 > Se o cliente já pagou algo, resolva a devolução do dinheiro antes e registre como saída no caixa, se foi em dinheiro. Veja [Saída de dinheiro do caixa](caixa-saida).
 `
@@ -1146,7 +1154,7 @@ Em **Configurações › Mensagens do WhatsApp** ficam os textos que saem pronto
   titulo:"Usuários e funções",
   categoria:"config",
   resumo:"Dar acesso a uma pessoa nova, mudar a função e tirar o acesso.",
-  tags:["usuário","acesso","funcionário","cadastrar pessoa","função","permissão","demitido","novo atendente"],
+  tags:["usuário","acesso","funcionário","cadastrar pessoa","função","permissão","permissões","perfil","demitido","novo atendente","menu"],
   telas:["config"],
   admin:true,
   corpo:`
@@ -1168,6 +1176,18 @@ Em **Configurações › Mensagens do WhatsApp** ficam os textos que saem pronto
 Escolha **Sem acesso** e salve. A pessoa continua conseguindo entrar com a senha, mas não vê nada. O que ela registrou continua no nome dela.
 
 > Ninguém consegue mudar a própria função. Mantenha pelo menos dois administradores, para não ficar sem acesso às configurações.
+
+## O que cada função enxerga
+
+Em **Configurações › Permissões por perfil** o administrador marca quais telas aparecem para Atendente, Central e Contador. O administrador sempre vê tudo. **Configurações** e **Avisos do dia** são só dele. **Voltar ao padrão** restaura a configuração original.
+
+| Função | Telas no padrão |
+|---|---|
+| Atendente | Painel, Nova OS, Ordens, Fluxo dos pares, Caixa do dia |
+| Central | Produção, Prazos, Ordens |
+| Contador | Financeiro, Relatórios, Notas fiscais |
+
+> A permissão decide o que aparece no menu. O que cada função pode gravar é protegido no banco: quem não é administrador não cancela OS (só pede), não muda valores nem pagamentos já registrados, e vê Financeiro e Relatórios só para consulta.
 `
 },
 {

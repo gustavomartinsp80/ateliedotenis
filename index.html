@@ -25,7 +25,16 @@
 <link rel="icon" href="logo.jpg">
 <link rel="preload" href="fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/roboto-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-condensed-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/roboto-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/roboto-condensed-latin-800-normal.woff2) format('woff2')}</style>
+<style>@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/roboto-condensed-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/roboto-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/roboto-condensed-latin-800-normal.woff2) format('woff2')}
+/* indicadores: tamanho contido e grades estáveis (Relatórios e Financeiro) */
+main .kgrid .kpi b,main .kg-fin .kpi b{font-size:clamp(20px,1.7vw,28px);white-space:nowrap;letter-spacing:-.01em}
+main .kg-rel{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+main .kg-fin{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+main .kg-rel .kpi>span:first-child,main .kg-fin .kpi>span:first-child{min-height:0}
+main .kg-rel .kpi .sub,main .kg-rel .kpi .dl{font-size:13px}
+@media(max-width:700px){main .kg-rel,main .kg-fin{grid-template-columns:repeat(2,1fr)}main .kgrid .kpi b,main .kg-fin .kpi b{font-size:clamp(16px,4.6vw,22px)}}
+table.perm td.pc,table.perm th:not(:first-child){text-align:center}table.perm td.mut{color:var(--mut)}table.perm input{width:18px;height:18px}
+</style>
 <style>
 :root{color-scheme:light dark;--y:#f7c531;--n:#13213f;--bg:light-dark(#fbf8ef,#0d1529);--card:light-dark(#fff,#16213d);--ink:light-dark(#13213f,#eef1f8);--mut:light-dark(#5c6681,#9aa6c2);--line:light-dark(#e4dfcf,#2a3658);--red:light-dark(#c8371e,#ff7a5c);--grn:light-dark(#1d7a4a,#5fd39a);--org:light-dark(#b8650a,#ffb35c);--hl:light-dark(#fff4cc,#2b2a17)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -48,7 +57,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612141700"></script>
+<script src="tabela.js?v=202612141730"></script>
 </head>
 <body class="carregando">
 <style>
@@ -622,10 +631,10 @@ body.carregando .top,body.carregando nav.tabs{visibility:hidden}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612141700"></script>
+<script src="config.js?v=202612141730"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612141700"></script>
+<script src="supa.js?v=202612141730"></script>
 
-<script src="app.js?v=202612141700"></script>
+<script src="app.js?v=202612141730"></script>
 </body>
 </html>
