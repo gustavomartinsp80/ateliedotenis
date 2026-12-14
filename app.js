@@ -929,7 +929,7 @@ async function pdfOS(o){
   y=Math.max(y+14,272);if(y>285){d.addPage();y=40}d.line(10,y,100,y);d.setFontSize(9);d.text('Assinatura do cliente',10,y+5);
   await baixar(`OS ${o.numFmt}.pdf`,d.output('blob'))}
 function etqPreview(u){const sg=(u.sigla||siglaDe(u)||'SIG').toUpperCase();const c=u.cor||'#f7c531';
-  return `<div class="etqprev"><div class="etqband" style="background:${esc(c)};color:${c==='#f7c531'?'#13213f':'#fff'}"><b>${esc(sg)}</b><span>${esc(u.nome||'Loja')}</span></div><div class="etqbody"><b>${esc(sg)}-0012-1</b><div>Cliente · Tênis Branco 42</div><div>Lavagem + Colagem</div><div class="etqfoot"><span>Entrega 16/12</span><span>Par 1/2 · CENTRAL</span></div></div></div>`}
+  return `<div class="etqprev"><div class="etqband" style="background:${esc(c)};color:${c==='#f7c531'?'#13213f':'#fff'}"><b>${esc(sg)}</b><span>${esc(u.nome||'Loja')}</span></div><div class="etqbody"><b>${esc(sg)}-0012-1</b><div>Cliente · Tênis Branco 42</div><div>Lavagem + Colagem</div><div class="etqfoot"><span>Entrega 16/12</span><span>Par 1/2 · ${u.enviarPadrao?'CENTRAL':'BOX'}</span></div></div></div>`}
 function hexRGB(c){const n=parseInt((c||'#13213f').slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]}
 function desenharEtq(d,x,y,w,hh,o,it,i,u,cor){
   const sg=siglaDe(u)||'';const band=Math.min(9,hh*.24);const ui=uv(it,u);
