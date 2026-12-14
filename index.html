@@ -47,7 +47,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612141155"></script>
+<script src="tabela.js?v=202612141220"></script>
 </head>
 <body>
 <style>
@@ -491,6 +491,17 @@ main .kgrid .kpi b{font-size:clamp(22px,2.1vw,32px);white-space:nowrap}
 .nfc-v{font-size:15px;font-weight:600;word-break:break-word}.nfc.g .nfc-v{font-weight:500;line-height:1.45}
 .btn.ok{background:var(--grn)!important;color:#fff!important;border-color:var(--grn)!important}
 @media(max-width:700px){.nfc{grid-template-columns:1fr auto}.nfc-l{grid-column:1/-1}}
+.mdl-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.mdl-lista{padding:12px;position:sticky;top:76px}
+.mdl-it{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;padding:10px 12px;margin-top:8px;border-radius:12px;border:1px solid var(--line);border-left:4px solid transparent;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.mdl-it:hover{background:light-dark(#f6f7fa,#1b2747)}.mdl-it.on{border-left-color:var(--y);background:var(--ytint)}.mdl-it.off{opacity:.6}
+.mdl-it .sub{font-size:12.5px}.mdl-t{font-style:italic}
+.var-l{display:flex;flex-wrap:wrap;gap:6px}
+.var-chip{border:1px solid light-dark(#f2dc8f,#4d4420);background:var(--ytint);color:var(--ytx);border-radius:99px;padding:4px 10px;font:700 13px system-ui,sans-serif;cursor:grab}.var-chip:active{cursor:grabbing}
+.mdl-prev{padding:14px 16px;border-radius:14px;background:light-dark(#e7f6ee,#12301f);border:1px solid light-dark(#c9ead6,#245a3a);font-size:14.5px;line-height:1.55;white-space:normal}
+.mdl-prev mark{background:light-dark(#fff1b8,#4d4420);color:inherit;border-radius:4px;padding:0 2px}
+.mdl-os{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--fld)}
+@media(max-width:900px){.mdl-wrap{grid-template-columns:1fr}.mdl-lista{position:static}}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
 <main id="app"><p class="empty">Carregando o sistema…</p></main>
@@ -498,10 +509,10 @@ main .kgrid .kpi b{font-size:clamp(22px,2.1vw,32px);white-space:nowrap}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612141155"></script>
+<script src="config.js?v=202612141220"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612141155"></script>
+<script src="supa.js?v=202612141220"></script>
 
-<script src="app.js?v=202612141155"></script>
+<script src="app.js?v=202612141220"></script>
 </body>
 </html>

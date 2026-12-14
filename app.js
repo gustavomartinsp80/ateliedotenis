@@ -724,6 +724,7 @@ function htmlOS(o){
    ${prontos.length?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgPr))}" target="_blank" rel="noopener" data-env="pronto">WhatsApp: avisar que está pronto</a>`:''}
    ${S.dl?`<button class="btn" data-act="pdfOS">Baixar PDF</button><button class="btn" data-act="pdfEtq">Etiqueta térmica</button><button class="btn" data-act="pdfEtq" data-m="a4">Etiquetas em folha A4</button>`:''}
    <button class="btn" data-act="copiarMsg">Copiar texto da OS</button></div>
+   ${htmlModelosOS(o)}
   ${(o.envios||[]).length?`<p class="note">WhatsApp aberto em: ${o.envios.slice(-4).map(e=>`${e.tipo==='pronto'?'aviso de pronto':'OS'} ${brdt(e.em)}`).join(' · ')}</p>`:''}
   ${o.itens.map((it,i)=>{const ui=uv(it,u);const fl=fluxo(ui);const idx=fl.indexOf(it.etapa);const prox=fl[idx+1],ant=fl[idx-1];const late=it.etapa!=='entregue'&&!prontoCliente(it,ui)&&it.prev<hoje();
    return `<div class="item"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Par ${i+1}: ${esc(descItem(it))}</h3>${chip(it.etapa,ui)}</div>
@@ -771,11 +772,11 @@ async function receber(id){
 /* ============ mensagens / WhatsApp ============ */
 const MSG_ENTRADA='Olá, {cliente}! Recebemos seus itens no Ateliê do Tênis {unidade}.\n\nOS nº {os} · entrada {entrada}\n{itens}\n\nTotal: {total}\nPago: {pago}\nA pagar na retirada: {restante}\nPrevisão de entrega: {previsao}\n\n{endereco}';
 const MSG_PRONTO='Olá, {cliente}! Sua OS nº {os} está pronta para retirada no Ateliê do Tênis {unidade}. {saldo}\n\n{endereco}';
-function montarMsg(tpl,o){const u=S.unid[o.unidade]||{};const pago=somaPag(o);const sd=saldo(o);
-  const v={cliente:(o.cliente?.nome||'').split(' ')[0],nome:o.cliente?.nome||'',os:o.numFmt,entrada:br(o.entradaYmd),previsao:br(o.prev),total:brl(o.total),pago:brl(pago),restante:brl(sd),unidade:u.nome||'',
+function varsMsg(o){const u=S.unid[o.unidade]||{};const pago=somaPag(o);const sd=saldo(o);
+  return {cliente:(o.cliente?.nome||'').split(' ')[0],nome:o.cliente?.nome||'',os:o.numFmt,entrada:br(o.entradaYmd),previsao:br(o.prev),total:brl(o.total),pago:brl(pago),restante:brl(sd),unidade:u.nome||'',
     itens:o.itens.map((it,i)=>`${i+1}. ${descItem(it)}: ${it.servicos.map(s=>s.nome).join(' + ')}`).join('\n'),endereco:[u.endereco,u.telefone?('WhatsApp '+fone(u.telefone)):''].filter(Boolean).join(' · '),
-    saldo:sd>0?`Valor a pagar na retirada: ${brl(sd)}.`:'Pagamento já quitado.'};
-  return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
+    saldo:sd>0?`Valor a pagar na retirada: ${brl(sd)}.`:'Pagamento já quitado.'}}
+function montarMsg(tpl,o){const v=varsMsg(o);return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
 function waLink(tel,text){let d=digits(tel);if(d.length<=11)d='55'+d;const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   return mob?`https://wa.me/${d}?text=${encodeURIComponent(text)}`:`https://web.whatsapp.com/send?phone=${d}&text=${encodeURIComponent(text)}`}
 
@@ -1067,7 +1068,7 @@ const CFG_SEC=[
  ['marcas','marca','Marcas','marca tenis sapatenis'],
  ['unidades','loja','Unidades e calendário','loja box central horario feriado sigla etiqueta cor cnpj endereco'],
  ['pagamentos','caixa','Formas de pagamento','pix cartao credito debito dinheiro taxa maquininha'],
- ['mensagens','msg','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente'],
+ ['mensagens','msg','Mensagens do WhatsApp','whatsapp texto entrada pronto aviso cliente modelo mensagem variavel'],
  ['usuarios','usu','Usuários','usuario acesso funcao atendente administrador dono contador central'],
  ['geral','config','Dados gerais','nome condicoes os termo garantia lacre etiqueta numerado'],
  ['notif','sino','Notificações','push aviso 7h30 resumo semanal celular computador'],
@@ -1078,7 +1079,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'marcas':return `${Object.values(S.marcas||{}).filter(m=>m.ativo!==false).length} marca(s) cadastrada(s)`;
    case'unidades':{const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));return `${u.filter(x=>x.ativa!==false).map(x=>x.nome).join(', ')||'nenhuma'} · horários, feriados e etiquetas`}
    case'pagamentos':return `${taxas().length} forma(s) · taxas da maquininha`;
-   case'mensagens':return 'textos enviados na entrada e quando o par fica pronto';
+   case'mensagens':{const n=(S.cfg?.modelos||[]).length;return `modelos de abertura e de pronto${n?` + ${n} modelo(s) próprio(s)`:''} · copiar ou abrir no WhatsApp a partir da OS`}
    case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} administrador(es)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
    case'geral':return `condições impressas na OS · etiqueta ${S.cfg?.lacreManual?'com lacre pré-numerado':'automática'}`;
    case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
@@ -1135,10 +1136,38 @@ function htmlUnidForm(){const u=S.unidForm;const fer=(u.feriados||[]).slice().so
  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="fechar">Cancelar</button><button class="btn p" data-act="salvarUnid">Salvar unidade</button></div>`}
 function cfgPag(){const l=taxas();return `<div class="card"><p class="note">Percentual que a maquininha desconta para receber na hora. O ateliê absorve a taxa; o cliente paga o valor da OS.</p><table class="stack"><thead><tr><th>Forma</th><th>Taxa (%)</th><th></th></tr></thead><tbody>${l.map((t,i)=>`<tr><td><input data-tx="nome" data-i="${i}" value="${esc(t.nome)}"></td><td><input data-tx="pct" data-i="${i}" inputmode="decimal" value="${esc(String(t.pct).replace('.',','))}" style="max-width:100px"></td><td>${t.id==='dinheiro'?'':`<button class="btn s r" data-act="rmTx" data-i="${i}">Remover</button>`}</td></tr>`).join('')}</tbody></table>
  <div class="row" style="margin-top:10px"><button class="btn" data-act="addTx">+ Forma</button><button class="btn p" data-act="salvarTx">Salvar taxas</button></div></div>`}
-function cfgMsg(){const c=S.cfg||{};return `<div class="card"><p class="note">Variáveis: {cliente} {nome} {os} {entrada} {itens} {total} {pago} {restante} {previsao} {saldo} {unidade} {endereco}</p>
- <label>Mensagem ao abrir a OS<textarea id="msgEntrada" rows="12">${esc(c.msgEntrada||MSG_ENTRADA)}</textarea></label>
- <label style="margin-top:10px">Mensagem de pronto para retirada<textarea id="msgPronto" rows="5">${esc(c.msgPronto||MSG_PRONTO)}</textarea></label>
- <p><button class="btn p" data-act="salvarMsg">Salvar mensagens</button></p></div>`}
+/* ============ Modelos de mensagem do WhatsApp ============ */
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.var-chip');if(c){e.dataTransfer.setData('text/plain',c.dataset.v);e.dataTransfer.effectAllowed='copy'}});
+document.addEventListener('drop',e=>{if(e.target.id==='mfTexto')setTimeout(()=>e.target.dispatchEvent(new Event('input',{bubbles:true})),0)});
+const VARS_MSG=[['cliente','Primeiro nome do cliente'],['nome','Nome completo'],['os','Número da OS'],['entrada','Data de entrada'],['previsao','Previsão de entrega'],['itens','Pares e serviços, um por linha'],['total','Total da OS'],['pago','Valor já pago'],['restante','Valor a pagar'],['saldo','Frase pronta do saldo'],['unidade','Nome da loja'],['endereco','Endereço e WhatsApp da loja']];
+const MSG_FIXOS=[{id:'entrada',nome:'Abertura da OS',desc:'Botão "WhatsApp: enviar OS" na janela da OS.',fixo:true},{id:'pronto',nome:'Pronto para retirada',desc:'Botão "Avisar que está pronto" (OS e Fluxo dos pares).',fixo:true}];
+function modelosMsg(){const c=S.cfg||{};return [...MSG_FIXOS.map(m=>({...m,texto:m.id==='entrada'?(c.msgEntrada||MSG_ENTRADA):(c.msgPronto||MSG_PRONTO),ativo:true})),...(c.modelos||[])]}
+function osExemplo(){const real=Object.values(S.os).filter(o=>o.status!=='cancelada').sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(real)return real;
+  const un=boxesAtivos()[0]?.id||Object.keys(S.unid)[0]||'';const p=fromYmd(hoje());p.setDate(p.getDate()+3);
+  return {numFmt:(siglaDe(S.unid[un])||'CTU')+'-0012',unidade:un,cliente:{nome:'Maria Souza',tel:'85999990000'},entradaYmd:hoje(),prev:ymd(p),total:9000,pagamentos:[{valor:4500}],
+    itens:[{tipo:'Tênis',marca:'Nike',cor:'branco',tam:'38',servicos:[{nome:'Lavagem'},{nome:'Pintura (peça)'}]}]}}
+function previaMsg(tpl){const v=varsMsg(osExemplo());return esc(tpl||'').replace(/\{(\w+)\}/g,(m,k)=>k in v?`<mark>${esc(v[k])}</mark>`:`<span class="late">${m}</span>`).replace(/\n/g,'<br>')}
+function cfgMsg(){const ms=modelosMsg();const sel=S.msgSel||'entrada';const f=S.msgForm&&S.msgForm._id===sel?S.msgForm:(S.msgForm=sel==='_novo'?{_id:'_novo',nome:'',desc:'',texto:'',ativo:true}:{_id:sel,...clone(ms.find(m=>m.id===sel)||ms[0])});
+  const lista=ms.map(m=>`<button type="button" class="mdl-it${m.id===sel?' on':''}${m.ativo===false?' off':''}" data-act="msgSel" data-id="${esc(m.id)}"><b>${esc(m.nome)}</b>${m.ativo===false?' <span class="chip">desativado</span>':''}<span class="sub">${esc(m.desc||'Modelo para copiar na janela da OS')}</span><span class="sub mdl-t">${esc((m.texto||'').replace(/\s+/g,' ').slice(0,70))}${(m.texto||'').length>70?'…':''}</span></button>`).join('');
+  return `<div class="mdl-wrap"><aside class="card mdl-lista"><button type="button" class="btn p" style="width:100%" data-act="msgNovo">+ Novo modelo</button>${sel==='_novo'?`<div class="mdl-it on"><b>Novo modelo</b><span class="sub">ainda não salvo</span></div>`:''}${lista}</aside>
+  <section class="card mdl-ed"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${sel==='_novo'?'Novo modelo':'Editar modelo'}</h3>${f.fixo?'<span class="chip c-pronto">usado em botão</span>':`<label class="chk ${f.ativo!==false?'on':''}" style="margin:0"><input type="checkbox" id="mfAtivo"${f.ativo!==false?' checked':''}> Ativo</label>`}</div>
+   <label style="margin-top:12px"><span>Nome do modelo${REQ}</span><input id="mfNome" value="${esc(f.nome||'')}" maxlength="60"${f.fixo?' disabled':''} placeholder="ex.: Lembrete de retirada"></label>
+   <label style="margin-top:10px">Para que serve (opcional)<input id="mfDesc" value="${esc(f.desc||'')}" maxlength="120"${f.fixo?' disabled':''} placeholder="ex.: cliente que não buscou depois de 7 dias"></label>
+   <label style="margin-top:10px"><span>Texto da mensagem${REQ}</span><textarea id="mfTexto" rows="11">${esc(f.texto||'')}</textarea></label>
+   <p class="note" style="margin:8px 0 6px">Variáveis: clique para inserir onde está o cursor ou arraste até o ponto do texto.</p>
+   <div class="var-l">${VARS_MSG.map(([k,d])=>`<button type="button" class="var-chip" draggable="true" data-act="insVar" data-v="{${k}}" title="${esc(d)}">{${k}}</button>`).join('')}</div>
+   <p class="cfg-cap" style="margin:16px 0 6px">Prévia (com ${Object.values(S.os).length?'a última OS':'dados de exemplo'})</p><div class="mdl-prev" id="mfPrev">${previaMsg(f.texto)}</div>
+   <p class="row" style="margin:14px 0 0;gap:8px"><button class="btn p" data-act="msgSalvar">Salvar modelo</button>${!f.fixo&&sel!=='_novo'?`<button class="btn r" data-act="msgExcluir">Excluir</button>`:''}${f.fixo?`<button class="btn" data-act="msgPadrao">Voltar ao texto padrão</button>`:''}</p>
+  </section></div>`}
+async function salvarModelo(){const f=S.msgForm;const c=S.cfg||{};const texto=$('#mfTexto').value;const nome=($('#mfNome')?.value||'').trim();
+  if(!texto.trim()){toast('Escreva o texto da mensagem.');return}
+  if(f.fixo){const k=f._id==='entrada'?'msgEntrada':'msgPronto';if(await w('cfg/geral',{...c,[k]:texto})){toast('Modelo salvo.')}return}
+  if(nome.length<2){toast('Dê um nome ao modelo.');return}
+  const l=clone(c.modelos||[]);const reg={id:f._id==='_novo'?'m'+rid():f._id,nome,desc:($('#mfDesc')?.value||'').trim(),texto,ativo:!!$('#mfAtivo')?.checked};
+  const i=l.findIndex(m=>m.id===reg.id);if(i>=0)l[i]=reg;else l.push(reg);
+  if(await w('cfg/geral',{...c,modelos:l})){S.msgSel=reg.id;S.msgForm=null;toast('Modelo salvo.');renderAll()}}
+function htmlModelosOS(o){const ms=(S.cfg?.modelos||[]).filter(m=>m.ativo!==false&&m.texto);if(!ms.length)return '';
+  return `<div class="mdl-os"><p class="cfg-cap" style="margin:0 0 6px">Outras mensagens</p>${ms.map(m=>`<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span><b>${esc(m.nome)}</b>${m.desc?`<span class="sub"> · ${esc(m.desc)}</span>`:''}</span><span class="row" style="gap:6px"><button class="btn s" data-act="copiarModelo" data-id="${esc(m.id)}">Copiar</button><a class="btn s wa" href="${esc(waLink(o.cliente?.tel,montarMsg(m.texto,o)))}" target="_blank" rel="noopener">WhatsApp</a></span></div>`).join('')}</div>`}
 function cfgUsu(){const l=Object.entries(S.usu).sort((a,b)=>(a[1].papel?1:0)-(b[1].papel?1:0)||String(a[1].nome).localeCompare(String(b[1].nome)));const pend=l.filter(([,u])=>!u.papel).length;
   return `<div class="card"><p class="note">Para dar acesso: a pessoa abre o sistema, clica em <b>Criar acesso</b> e se cadastra com o e-mail dela. Ela aparece aqui como "sem acesso"; você escolhe a função (e a loja, se for atendente) e salva. Para tirar o acesso, escolha "Sem acesso".</p>
   ${pend?`<p class="warn">${pend} pessoa(s) aguardando liberação.</p>`:''}
@@ -1277,6 +1306,13 @@ document.addEventListener('click',async e=>{
    case'addTx':{const l=clone(taxas());l.push({id:'f'+rid(),nome:'Nova forma',pct:0});await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
    case'rmTx':{const l=clone(taxas());l.splice(i,1);await w('cfg/geral',{...(S.cfg||{}),taxas:l});break}
    case'salvarTx':{const l=clone(taxas());document.querySelectorAll('[data-tx]').forEach(el=>{const k=+el.dataset.i;if(el.dataset.tx==='nome')l[k].nome=el.value.trim()||l[k].nome;else l[k].pct=parseFloat(el.value.replace(',','.'))||0});if(await w('cfg/geral',{...(S.cfg||{}),taxas:l}))toast('Taxas salvas.');break}
+   case'msgSel':S.msgSel=a.dataset.id;S.msgForm=null;renderAll();break;
+   case'msgNovo':S.msgSel='_novo';S.msgForm=null;renderAll();setTimeout(()=>$('#mfNome')?.focus(),50);break;
+   case'msgSalvar':await salvarModelo();break;
+   case'msgPadrao':{const t=$('#mfTexto');if(t){t.value=S.msgForm._id==='entrada'?MSG_ENTRADA:MSG_PRONTO;S.msgForm.texto=t.value;$('#mfPrev').innerHTML=previaMsg(t.value);toast('Texto padrão restaurado. Clique em Salvar para manter.')}break}
+   case'msgExcluir':{if(!a.dataset.ok){a.dataset.ok='1';a.textContent='Confirmar exclusão';break}const c=S.cfg||{};if(await w('cfg/geral',{...c,modelos:(c.modelos||[]).filter(m=>m.id!==S.msgForm._id)})){S.msgSel='entrada';S.msgForm=null;toast('Modelo excluído.');renderAll()}break}
+   case'insVar':{const t=$('#mfTexto');if(!t)break;const v=a.dataset.v;const st=t.selectionStart??t.value.length,en=t.selectionEnd??st;t.setRangeText(v,st,en,'end');t.focus();t.dispatchEvent(new Event('input',{bubbles:true}));break}
+   case'copiarModelo':{const o=S.os[S.modal?.id];const m=(S.cfg?.modelos||[]).find(x=>x.id===a.dataset.id);if(o&&m){try{await navigator.clipboard.writeText(montarMsg(m.texto,o));toast('Mensagem copiada.')}catch(_){toast('Não foi possível copiar.')}}break}
    case'salvarMsg':if(await w('cfg/geral',{...(S.cfg||{}),msgEntrada:$('#msgEntrada').value,msgPronto:$('#msgPronto').value}))toast('Mensagens salvas.');break;
    case'abrirNotif':S.modal={t:'notif'};S.ntMsg='';renderModal();estadoPush();break;
    case'ativarPush':ativarPush();break;
@@ -1331,6 +1367,8 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(d.hr!==undefined){const x=S.unidForm.horario[+d.w];if(d.hr==='aberto'){x.aberto=t.checked;renderModal()}else x[d.hr]=val}
   else if(d.ns==='catSel'){const b=$('#nsNovaBox');if(b)b.style.display=val==='__nova'?'':'none'}
   else if(d.uf!==undefined){S.unidForm[d.uf]=['local','ativa','enviarPadrao'].includes(d.uf)?val==='1':val}
+  else if(t.id==='mfAtivo'){t.closest('.chk')?.classList.toggle('on',t.checked)}
+  else if(t.id==='mfTexto'||t.id==='mfNome'||t.id==='mfDesc'){if(S.msgForm){S.msgForm[{mfTexto:'texto',mfNome:'nome',mfDesc:'desc'}[t.id]]=val}if(t.id==='mfTexto'){const pv=$('#mfPrev');if(pv)pv.innerHTML=previaMsg(val)}}
   else if(t.id==='cliQ'){S.cliQ=val;S.cliLim=60;clearTimeout(S.clq);S.clq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cliQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='cfgQ'){S.cfgQ=val;clearTimeout(S.cq);S.cq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cfgQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
