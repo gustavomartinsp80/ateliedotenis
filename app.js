@@ -205,14 +205,14 @@ function vPerfil(){const eu=S.usu?.[S.uid]||{};const p=papel();const em=S.email|
   <div class="pf-grid">
    <div class="card"><h3>Foto e nome</h3>
     <div class="pf-foto">${avatar(eu,'xl')}<div class="pf-fbt"><label class="btn">Trocar foto<input type="file" id="pfFoto" accept="image/*" hidden></label>${eu.foto?'<button type="button" class="btn" data-act="pfTirarFoto">Remover foto</button>':''}</div></div>
-    <form id="pfForm"><label style="margin-top:16px">Nome de exibição<input id="pfNome" value="${esc(eu.nome||'')}" maxlength="80" autocomplete="name" required></label><p class="note" style="margin:4px 0 0">É o nome que aparece no menu, na auditoria e nas OS que você registra.</p>
+    <form id="pfForm"><label style="margin-top:16px"><span>Nome de exibição${REQ}</span><input id="pfNome" value="${esc(eu.nome||'')}" maxlength="80" autocomplete="name" required></label><p class="note" style="margin:4px 0 0">É o nome que aparece no menu, na auditoria e nas OS que você registra.</p>
     <p class="cfg-cap" style="margin:16px 0 4px">E-mail de acesso</p><p style="margin:0">${esc(em)} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p><p class="note" style="margin:4px 0 0">O e-mail, a função e a unidade são alterados por um administrador em Configurações › Usuários.</p>
     ${S.pfMsg?`<p class="${S.pfErro?'err':'okbox'}" style="margin-top:12px">${esc(S.pfMsg)}</p>`:''}
     <p style="margin:16px 0 0"><button class="btn p" type="submit">Salvar</button></p></form></div>
    <div class="card"><h3>Senha de acesso</h3>${msg}<form id="snForm">
-    <label>Senha atual<span class="lg-pw">${'<input id="snAtual" type="password" autocomplete="current-password" required>'}${olho('snAtual')}</span></label>
-    <label style="margin-top:12px">Senha nova<span class="lg-pw"><input id="snNova" type="password" autocomplete="new-password" minlength="8" required>${olho('snNova')}</span></label>
-    <label style="margin-top:12px">Repita a senha nova<span class="lg-pw"><input id="snNova2" type="password" autocomplete="new-password" minlength="8" required>${olho('snNova2')}</span></label>
+    <label><span>Senha atual${REQ}</span><span class="lg-pw">${'<input id="snAtual" type="password" autocomplete="current-password" required>'}${olho('snAtual')}</span></label>
+    <label style="margin-top:12px"><span>Senha nova${REQ}</span><span class="lg-pw"><input id="snNova" type="password" autocomplete="new-password" minlength="8" required>${olho('snNova')}</span></label>
+    <label style="margin-top:12px"><span>Repita a senha nova${REQ}</span><span class="lg-pw"><input id="snNova2" type="password" autocomplete="new-password" minlength="8" required>${olho('snNova2')}</span></label>
     <p class="note" style="margin:8px 0 0">Pelo menos 8 caracteres, com letras e números. A senha atual é pedida para confirmar que é você.</p>
     <p style="margin:16px 0 0"><button class="btn p" type="submit">Alterar senha</button></p></form>
     <p class="note" style="margin-top:12px">Esqueceu a senha atual? Clique em Sair e use "Esqueci minha senha" na tela de entrada.</p></div>
@@ -482,6 +482,23 @@ const slugMarca=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase
 const listaMarcas=()=>Object.values(S.marcas||{}).filter(m=>m.ativo!==false).map(m=>m.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
 function marcaCanonica(txt){const t=(txt||'').trim();if(!t)return '';const m=Object.values(S.marcas||{}).find(x=>slugMarca(x.nome)===slugMarca(t));return m?m.nome:t}
 async function garantirMarca(nome){const sl=slugMarca(nome);if(!nome||!sl||S.marcas?.[sl])return;try{await S.db.doc('marcas/'+sl).set({nome,ativo:true,criadoPor:S.uid,em:new Date().toISOString()})}catch(e){console.warn('marca',e)}}
+const REQ='<span class="req" aria-hidden="true">*</span>';
+function cpfOk(c){if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c))return false;const dv=k=>{let s=0;for(let i=0;i<k;i++)s+=+c[i]*(k+1-i);const r=s*10%11;return r===10?0:r};return dv(9)===+c[9]&&dv(10)===+c[10]}
+function fmtDoc(v){const c=digits(v);if(c.length===11)return c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');if(c.length===14)return c.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');return (v||'').trim()}
+let tCli=null;
+function dicaCli(t){S.cliHint=t;const h=$('#cliHint');if(h)h.textContent=t}
+function preencherCampo(k,v){if(!S.nf)return;S.nf[k]=v;const el=document.querySelector(`[data-nf="${k}"]`);if(el)el.value=v;if(k==='nome'){const bn=$('#barNova');if(bn)bn.innerHTML=htmlBarNova()}}
+function procurarCliente(val){clearTimeout(tCli);const dd=digits(val);if(dd.length<10){dicaCli('');S.cliAuto=null;return}
+  tCli=setTimeout(async()=>{if(!S.nf||digits(S.nf.tel)!==dd)return;let c=null;
+    try{const {data,error}=await window.AtelieDB.sb.rpc('buscar_cliente',{p_tel:dd});if(error)throw error;c=data}
+    catch(e){const ant=Object.values(S.os).filter(o=>o.cliente?.tel===dd).sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(ant)c={nome:ant.cliente.nome,cpf:ant.cliente.cpf,email:ant.cliente.email,ultima:ant.entradaYmd}}
+    if(!S.nf||digits(S.nf.tel)!==dd)return;
+    if(c){const n=S.nf;const auto=S.cliAuto||{};if(!n.nome.trim()||n.nome===auto.nome)preencherCampo('nome',c.nome||'');if(c.cpf&&(!digits(n.cpf)||n.cpf===auto.cpf))preencherCampo('cpf',fmtDoc(c.cpf));if(c.email&&(!(n.email||'').trim()||n.email===auto.email))preencherCampo('email',c.email);
+      S.cliAuto={nome:c.nome||'',cpf:c.cpf?fmtDoc(c.cpf):'',email:c.email||''};
+      dicaCli(`Cliente já cadastrado${c.primeira?` desde ${br(c.primeira)}`:''}${c.qtd?` · ${c.qtd} OS`:''}${c.ultima?` · última em ${br(c.ultima)}`:''}. Confira o nome antes de salvar.`)}
+    else{S.cliAuto=null;dicaCli('Cliente novo: o cadastro é criado ao salvar a OS.')}
+    salvarRascunho()},350)}
+async function salvarCliente(o){try{await window.AtelieDB.sb.rpc('salvar_cliente',{p_tel:o.cliente.tel,p_nome:o.cliente.nome,p_cpf:o.cliente.cpf||'',p_email:o.cliente.email||'',p_data:o.entradaYmd,p_unidade:o.unidade})}catch(e){console.warn('cliente',e)}}
 function novoItem(un){return {id:rid(),tipo:'Tênis',cor:'',tam:'',marca:'',lacre:'',servicos:[],obs:'',fotos:[],central:centralPadrao(un??S.nf?.unidade)}}
 const chaveRasc=()=>'atelie-rascunho-'+(S.uid||'x');
 function temConteudo(n){return !!(n&&(n.nome?.trim()||digits(n.tel||'').length>3||n.itens?.some(it=>it.servicos?.length||it.cor||it.marca||it.fotos?.length)))}
@@ -490,7 +507,7 @@ function apagarRascunho(){try{localStorage.removeItem(chaveRasc())}catch(e){}}
 function restaurarRascunho(){try{const r=JSON.parse(localStorage.getItem(chaveRasc())||'null');if(!r||Date.now()-r.em>36e5*24||!temConteudo(r.nf))return false;
   const p=papel();if(p==='atendente'&&r.nf.unidade!==minhaUnidade())return false;if(!S.unid[r.nf.unidade])return false;S.nf=r.nf;S.rascRest=true;return true}catch(e){return false}}
 function iniciarNova(){apagarRascunho();S.rascRest=false;const p=papel();let un=p==='atendente'?minhaUnidade():(S.unitSel!=='todas'&&S.unid[S.unitSel]?.tipo!=='central'?S.unitSel:boxesAtivos()[0]?.id);
-  S.nf={unidade:un||'',nome:'',tel:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',pagModo:'retirada',temDesc:false,forma:'pix',nfPrecisa:false,doc:'',erro:''}}
+  S.nf={unidade:un||'',nome:'',tel:'',cpf:'',email:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',pagModo:'retirada',temDesc:false,forma:'pix',nfPrecisa:false,doc:'',erro:''}}
 function servicosAtivos(){return Object.values(S.serv).filter(s=>s.ativo!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}
 function linhaValor(s){return s.manual?parseBRL(s.valorTxt):s.preco}
 function totaisNova(){const n=S.nf;let sub=0;n.itens.forEach(it=>it.servicos.forEach(s=>sub+=linhaValor(s)||0));const d=parseBRL(n.desconto);return {sub,d,total:Math.max(0,sub-d)}}
@@ -501,10 +518,12 @@ function vNova(){
   if(p==='atendente'&&!minhaUnidade())return `<div class="card"><p>Seu usuário está sem unidade definida. Peça ao responsável para ajustar.</p></div>`;
   return `<h1>Nova ordem de serviço</h1>${S.rascRest?`<p class="warn row" style="justify-content:space-between">Recuperamos a OS que estava sendo preenchida.<button class="btn s" data-act="limparNova">Descartar e começar outra</button></p>`:''}
   <div class="card"><div class="grid">
-   ${p==='atendente'?'':`<label>Unidade<select data-nf="unidade">${boxesAtivos().map(u=>`<option value="${esc(u.id)}"${n.unidade===u.id?' selected':''}>${esc(u.nome)}</option>`).join('')}</select></label>`}
-   <label>WhatsApp do cliente (com DDD)<input data-nf="tel" inputmode="tel" value="${esc(n.tel)}" placeholder="85 9 0000-0000"></label>
-   <label>Nome do cliente<input data-nf="nome" value="${esc(n.nome)}" autocomplete="off"></label>
-  </div><p class="note" id="cliHint"></p></div>
+   ${p==='atendente'?'':`<label><span>Unidade${REQ}</span><select data-nf="unidade">${boxesAtivos().map(u=>`<option value="${esc(u.id)}"${n.unidade===u.id?' selected':''}>${esc(u.nome)}</option>`).join('')}</select></label>`}
+   <label><span>WhatsApp do cliente (com DDD)${REQ}</span><input data-nf="tel" inputmode="tel" value="${esc(n.tel)}" placeholder="85 9 0000-0000" autocomplete="off"></label>
+   <label><span>Nome do cliente${REQ}</span><input data-nf="nome" value="${esc(n.nome)}" autocomplete="off"></label>
+   <label>CPF ou CNPJ<input data-nf="cpf" inputmode="numeric" value="${esc(n.cpf||'')}" placeholder="opcional" autocomplete="off"></label>
+   <label>E-mail<input data-nf="email" type="email" inputmode="email" value="${esc(n.email||'')}" placeholder="opcional" autocomplete="off"></label>
+  </div><p class="note" id="cliHint">${esc(S.cliHint||'')}</p><p class="note" style="margin:2px 0 0"><span class="req">*</span> obrigatório</p></div>
   <div id="itens">${n.itens.map((it,i)=>htmlItemNova(it,i)).join('')}</div>
   <p class="row"><button class="btn p" data-act="addItem">+ Adicionar outro tênis / par</button><span class="note" id="resumoItens">${resumoItens()}</span></p>
   <div class="card"><h3>Entrada do cliente</h3><div class="row" style="gap:10px">
@@ -512,13 +531,13 @@ function vNova(){
    <label class="chk ${n.cadarco?'on':''}" style="margin:0"><input type="checkbox" data-nf="cadarco"${n.cadarco?' checked':''}> Deixou cadarço</label>
    <label class="chk ${n.nfPrecisa?'on':''}" style="margin:0"><input type="checkbox" data-nf="nfPrecisa"${n.nfPrecisa?' checked':''}> Cliente quer nota fiscal</label>
   </div>
-  <div class="grid" style="margin-top:10px">${n.nfPrecisa?`<label>CPF/CNPJ para a nota<input data-nf="doc" value="${esc(n.doc)}"></label>`:''}<label>Observações da OS<input data-nf="obs" value="${esc(n.obs)}"></label></div></div>
+  <div class="grid" style="margin-top:10px"><label>Observações da OS<input data-nf="obs" value="${esc(n.obs)}"></label></div></div>
   <div class="card"><div class="pg-cols"><div class="pg-esq">
     <h3>Pagamento</h3>
     <div class="seg" role="radiogroup" aria-label="Pagamento na entrada">${[['retirada','Paga na retirada'],['total','Pagou tudo agora'],['parcial','Pagou uma parte']].map(([m,t])=>`<button type="button" role="radio" aria-checked="${pagModo()===m}" class="${pagModo()===m?'on':''}" data-act="pagModo" data-m="${m}">${t}</button>`).join('')}</div>
-    ${pagModo()==='retirada'?'<p class="note" style="margin:8px 0 0">O cliente paga tudo quando vier buscar.</p>':`<div class="grid" style="margin-top:12px">${pagModo()==='parcial'?`<label>Valor pago agora (R$)<input data-nf="pagar" inputmode="decimal" value="${esc(n.pagar)}" placeholder="0,00"></label>`:''}<label>Forma de pagamento<select data-nf="forma">${taxas().map(t=>`<option value="${esc(t.id)}"${n.forma===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select></label></div>${pagModo()==='total'?'<p class="note" style="margin:6px 0 0">O valor pago acompanha o total da OS automaticamente.</p>':''}`}
+    ${pagModo()==='retirada'?'<p class="note" style="margin:8px 0 0">O cliente paga tudo quando vier buscar.</p>':`<div class="grid" style="margin-top:12px">${pagModo()==='parcial'?`<label>Valor pago agora (R$)${REQ}<input data-nf="pagar" inputmode="decimal" value="${esc(n.pagar)}" placeholder="0,00"></label>`:''}<label><span>Forma de pagamento${REQ}</span><select data-nf="forma">${taxas().map(t=>`<option value="${esc(t.id)}"${n.forma===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select></label></div>${pagModo()==='total'?'<p class="note" style="margin:6px 0 0">O valor pago acompanha o total da OS automaticamente.</p>':''}`}
     <label class="chk ${n.temDesc?'on':''}" style="margin-top:16px"><input type="checkbox" data-nf="temDesc"${n.temDesc?' checked':''}> Dar desconto</label>
-    ${n.temDesc?`<div class="grid" style="margin-top:10px"><label>Valor do desconto (R$)<input data-nf="desconto" inputmode="decimal" value="${esc(n.desconto)}" placeholder="0,00"></label><label>Motivo do desconto<input data-nf="motivo" value="${esc(n.motivo)}" placeholder="obrigatório"></label></div>`:''}
+    ${n.temDesc?`<div class="grid" style="margin-top:10px"><label>Valor do desconto (R$)${REQ}<input data-nf="desconto" inputmode="decimal" value="${esc(n.desconto)}" placeholder="0,00"></label><label><span>Motivo do desconto${REQ}</span><input data-nf="motivo" value="${esc(n.motivo)}"></label></div>`:''}
    </div><aside class="pg-res" id="totNova">${htmlTotNova()}</aside></div>
    ${n.erro?`<p class="err">${esc(n.erro)}</p>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="limparNova">Limpar formulário</button></div></div>
@@ -542,9 +561,9 @@ function htmlItemNova(it,i){
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
    <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" autocomplete="off" autocapitalize="words" placeholder="toque para escolher" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
-   ${S.cfg?.lacreManual?`<label>Lacre nº${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Não pode repetir o de outro par em aberto.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
+   ${S.cfg?.lacreManual?`<label><span>Lacre nº${REQ}</span>${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Não pode repetir o de outro par em aberto.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
   </div>
-  <p class="note" style="margin:8px 0 0">Serviços deste par: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${s.sla||0}d</button>`}).join('')}</details>`).join('')}</div>
+  <p class="note" style="margin:8px 0 0">Serviços deste par<span class="req">*</span>: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${s.sla||0}d</button>`}).join('')}</details>`).join('')}</div>
   ${it.servicos.filter(s=>s.manual).map(s=>`<label style="margin-top:6px">Valor de "${esc(s.nome)}" (sem preço na tabela)<input data-man="${esc(s.sid)}" data-i="${i}" inputmode="decimal" value="${esc(s.valorTxt||'')}" placeholder="0,00"></label>`).join('')}
   <div class="grid" style="margin-top:8px"><label>Observação do par<input data-it="obs" data-i="${i}" value="${esc(it.obs)}"></label>
   ${S.assets?`<label>Fotos do par<input type="file" accept="image/*" capture="environment" multiple data-foto="${i}"></label>`:''}</div>
@@ -588,7 +607,7 @@ async function comprimir(file){
   return await new Promise(r=>c.toBlob(r,'image/jpeg',.7))}
 async function salvarNova(){
   const n=S.nf;n.erro='';if(!n.temDesc){n.desconto='';n.motivo=''}const t=totaisNova();const pg=pagoNova();if(pagModo()==='parcial'&&pg<=0){n.erro='Informe o valor pago agora ou escolha "Paga na retirada".';refreshNova();return}
-  const err=[];if(!n.unidade)err.push('Escolha a unidade.');if(n.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(n.tel).length<10)err.push('Informe o WhatsApp com DDD.');
+  const err=[];if(!n.unidade)err.push('Escolha a unidade.');if(n.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(n.tel).length<10)err.push('Informe o WhatsApp com DDD.');{const c=digits(n.cpf);if(c&&!(c.length===11?cpfOk(c):c.length===14))err.push('CPF ou CNPJ inválido. Confira os números ou deixe em branco.');if((n.email||'').trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.email.trim()))err.push('E-mail inválido. Confira ou deixe em branco.')}
   if(S.cfg?.lacreManual){const ls=n.itens.map(it=>(it.lacre||'').trim().toUpperCase());if(ls.some(x=>!x))err.push('Informe o nº do lacre de cada par.');else{if(new Set(ls).size<ls.length)err.push('Há dois pares com o mesmo nº de lacre.');const usados=new Set();Object.values(S.os).forEach(o=>{if(o.status==='aberta')o.itens.forEach(it=>{if(it.etapa!=='entregue')usados.add((it.lacre||'').toUpperCase())})});const rep=ls.filter(x=>usados.has(x));if(rep.length)err.push(`Lacre já usado em outro par em aberto: ${rep.join(', ')}.`)}}
   if(!n.itens.length||n.itens.some(it=>!it.servicos.length))err.push('Cada par precisa de pelo menos um serviço.');
   if(n.itens.some(it=>it.servicos.some(s=>s.manual&&!parseBRL(s.valorTxt))))err.push('Preencha o valor dos serviços sem preço na tabela.');
@@ -604,13 +623,13 @@ async function salvarNova(){
       servicos:it.servicos.map(s=>({sid:s.sid,nome:s.nome,cat:s.cat,preco:linhaValor(s),sla:s.sla||0})),etapa:'recebido',prev:prevItem(it,n.unidade,base),hist:[{e:'recebido',em:agora,por:S.uid}]}));
     const tx=taxaPorId(n.forma);
     const pagamentos=pg>0?[{id:rid(),forma:tx.id,nomeForma:tx.nome,pct:tx.pct,valor:pg,taxa:Math.round(pg*tx.pct/100),em:agora,por:S.uid,momento:'entrada'}]:[];
-    const doc={num,numFmt,unidade:n.unidade,cliente:{nome:n.nome.trim(),tel:digits(n.tel)},entrada:agora,entradaYmd:base,prev:itens.map(i=>i.prev).sort().pop(),
+    const doc={num,numFmt,unidade:n.unidade,cliente:{nome:n.nome.trim(),tel:digits(n.tel),...(digits(n.cpf).length?{cpf:digits(n.cpf)}:{}),...((n.email||'').trim()?{email:n.email.trim().toLowerCase()}:{})},entrada:agora,entradaYmd:base,prev:itens.map(i=>i.prev).sort().pop(),
       itens,subtotal:t.sub,desconto:t.d,motivoDesc:t.d?n.motivo.trim():'',total:t.total,pagamentos,status:'aberta',pagEntrada:pg<=0?'retirada':pg>=t.total?'total':'parcial',palmilha:n.palmilha,cadarco:n.cadarco,obs:n.obs.trim(),
-      nf:{precisa:n.nfPrecisa,status:n.nfPrecisa?'pendente':'nao',numero:'',doc:n.nfPrecisa?n.doc.trim():''},criadoPor:S.uid,envios:[]};
+      nf:{precisa:n.nfPrecisa,status:n.nfPrecisa?'pendente':'nao',numero:'',doc:n.nfPrecisa?fmtDoc(n.cpf||n.doc||''):''},criadoPor:S.uid,envios:[]};
     const ok=await w('os/'+id,doc);S.salvando=false;
     if(ok)[...new Set(itens.map(x=>x.marca).filter(Boolean))].forEach(garantirMarca);
     if(!ok){refreshNova();return}
-    S.os[id]={id,...doc};S.lastSaved=id;iniciarNova();refreshNova();abrirOS(id,true);
+    salvarCliente(doc);S.cliHint='';S.os[id]={id,...doc};S.lastSaved=id;iniciarNova();refreshNova();abrirOS(id,true);
   }catch(e){console.error(e);S.salvando=false;n.erro='Não consegui gerar o número da OS agora. Tente salvar de novo.';refreshNova()}}
 
 /* ============ DETALHE DA OS (modal) ============ */
@@ -1185,7 +1204,7 @@ document.addEventListener('click',async e=>{
    case'rmUsu':if(a.dataset.ok){await w('usuarios/'+a.dataset.id,null,'delete')}else{a.dataset.ok='1';a.textContent='Confirmar?'}break;
   }});
 document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const val=t.type==='checkbox'?t.checked:t.value;
-  if(d.nf!==undefined){S.nf[d.nf]=val;if(d.nf==='nome'){const bn=$('#barNova');if(bn)bn.innerHTML=htmlBarNova()}if(['desconto','pagar'].includes(d.nf))refreshTot();if(d.nf==='tel'){const dd=digits(val);const h=$('#cliHint');if(dd.length>=10){const ant=Object.values(S.os).filter(o=>o.cliente?.tel===dd).sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(ant){if(!S.nf.nome){S.nf.nome=ant.cliente.nome;const ni=document.querySelector('[data-nf="nome"]');if(ni)ni.value=ant.cliente.nome}if(h)h.textContent=`Cliente já atendido: ${ant.cliente.nome}, última OS ${ant.numFmt} em ${br(ant.entradaYmd)}.`}else if(h)h.textContent='Cliente novo.'}else if(h)h.textContent=''}}
+  if(d.nf!==undefined){S.nf[d.nf]=val;if(d.nf==='nome'){const bn=$('#barNova');if(bn)bn.innerHTML=htmlBarNova()}if(['desconto','pagar'].includes(d.nf))refreshTot();if(d.nf==='tel')procurarCliente(val)}
   else if(d.it!==undefined){S.nf.itens[+d.i][d.it]=val}
   else if(d.man!==undefined){const s=S.nf.itens[+d.i].servicos.find(x=>x.sid===d.man);if(s){s.valorTxt=val;refreshTot()}}
   else if(d.pf!==undefined)S.payForm[d.pf]=val;
@@ -1309,7 +1328,8 @@ function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.em
 })();
 /* ===== fluidez: rascunho automático, telefone formatado, atalhos ===== */
 ['input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(S.view==='nova'&&S.nf)salvarRascunho()},true));
-document.addEventListener('focusout',e=>{const t=e.target;if(t.matches?.('[data-nf="tel"]')){const f=fone(t.value);if(f&&f!==t.value){t.value=f;if(S.nf)S.nf.tel=f}}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.matches?.('[data-nf="tel"]')){const f=fone(t.value);if(f&&f!==t.value){t.value=f;if(S.nf)S.nf.tel=f}}
+  if(t.matches?.('[data-nf="cpf"]')){const f=fmtDoc(t.value);if(f!==t.value){t.value=f;if(S.nf)S.nf.cpf=f}}});
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&S.view==='nova'&&!S.modal&&!S.salvando){e.preventDefault();salvarNova();return}
   const tag=(e.target.tagName||'').toLowerCase();const digitando=['input','textarea','select'].includes(tag)||e.target.isContentEditable;
