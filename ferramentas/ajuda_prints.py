@@ -106,7 +106,7 @@ def capturar():
         # OS pronta para entrega
         pg.click('tr.click:has-text("CTU-0096")'); pg.wait_for_timeout(700)
         pg.evaluate("document.querySelector('#modal').scrollTo(0,0)")
-        tela(pg, 'os_pronto', {'osp.avisar': '#sheet a:has-text("avisar que está pronto")', 'osp.nicho': '.nicho.grande', 'osp.voltar': '#sheet button:has-text("Voltar etapa")',
+        tela(pg, 'os_pronto', {'osp.avisar': '#sheet a:has-text("avisar que está pronto")', 'osp.nicho': '.os-nicho', 'osp.voltar': '#sheet button:has-text("Voltar etapa")',
             'osp.forma': '#sheet select >> nth=1', 'osp.receber': '[data-act=receberEntregar]'}, altura=1100, recorte='#sheet')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
 

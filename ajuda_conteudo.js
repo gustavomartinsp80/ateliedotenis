@@ -613,7 +613,7 @@ Quando o cliente chega para buscar:
 2. os_pronto.webp | osp.receber | Clique em **Receber R$ … e entregar**. O pagamento entra no caixa de hoje e os pares prontos são marcados como entregues.
 :::
 
-O par está no **nicho** que aparece no alto da OS ("Prateleira · nicho 9"), que é o último número da OS. Confira a etiqueta do par com a OS antes de entregar, principalmente o **Par 1/2**: o cliente leva todos os pares prontos.
+O par está no **nicho** que aparece no alto da OS ("Está no nicho 9"), que é o último número da OS. Confira a etiqueta do par com a OS antes de entregar, principalmente o **Par 1/2**: o cliente leva todos os pares prontos.
 
 ## Entrega de parte dos pares
 
@@ -656,14 +656,14 @@ Quando o par chega da central (**Chegou no box**) ou fica pronto no box, olhe o 
 ## Achar quando o cliente chega
 
 1. Busque pelo nome, telefone ou número da OS.
-2. A OS abre com **Prateleira · nicho 9** no alto. Vá direto a esse nicho e procure a etiqueta com o número da OS.
+2. A OS abre com o quadro **Está no nicho 9** no alto, à direita. Vá direto a esse nicho e procure a etiqueta com o número da OS.
 
 O nicho também aparece no Fluxo dos pares (coluna **No box, aguardando o cliente**), na lista Ordens e nos Prontos parados do Painel.
 
 :::passos Nicho no sistema
 1. fluxo.webp | fluxo.nicho | No Fluxo dos pares, cada par pronto mostra o **nicho** ao lado do código.
 2. fluxo.webp | fluxo.conferencia | **Conferência por nicho** baixa a lista dos pares que devem estar em cada nicho.
-3. os_pronto.webp | osp.nicho | Na OS, o nicho fica no alto, ao lado da situação.
+3. os_pronto.webp | osp.nicho | Na OS, o nicho fica no quadro do alto, à direita. Enquanto o par não está pronto, o quadro diz "Quando ficar pronto".
 :::
 
 ## Conferência da prateleira
@@ -685,8 +685,10 @@ Uma vez por semana (ou quando faltar um par), baixe a **Conferência por nicho**
   telas:["ordens"],
   papeis:["atendente"],
   corpo:`
+Só o **administrador** cancela OS. A atendente pede o cancelamento a ele, dizendo o número da OS e o motivo.
+
 1. Abra a OS.
-2. No fim, clique em **Cancelar OS**.
+2. Em **Entrega e nota fiscal**, clique em **Cancelar OS**.
 3. Escreva o **motivo** (obrigatório) e confirme.
 
 A OS não é apagada: ela fica em Ordens › Canceladas, com o motivo, a data e quem cancelou. O número não é reaproveitado.
