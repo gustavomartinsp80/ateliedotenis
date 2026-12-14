@@ -51,7 +51,7 @@ def tela(pg, nome, pts, topo=0, altura=860, alvo_topo=None, escala=1, recorte=No
     pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(100)
     if alvo_topo:
         bb = pg.locator(alvo_topo).first.bounding_box()
-        topo = max(0, int(bb['y']) - 16) if bb else 0
+        topo = max(0, int(bb['y']) - 84) if bb else 0
     pg.evaluate(f'window.scrollTo(0,{topo})'); pg.wait_for_timeout(250)
     png = pg.screenshot()
     im = Image.open(io.BytesIO(png)).convert('RGB')
@@ -101,7 +101,7 @@ def capturar():
             'fluxo.romaneioVolta': '[data-act=romaneio] >> nth=2', 'fluxo.avisar': '.col-cli a:has-text("Avisar") >> nth=0', 'fluxo.cliente': '.col-cli .kard >> nth=0', 'fluxo.nicho': '.col-cli .nicho >> nth=0', 'fluxo.conferencia': '[data-act=confNicho] >> nth=0'}, altura=900)
 
         ir(pg, '#ordens')
-        tela(pg, 'ordens', {'ordens.busca': 'main input >> nth=0', 'ordens.situacao': 'main select >> nth=0', 'ordens.linha': 'tr.click >> nth=0'}, altura=760)
+        tela(pg, 'ordens', {'ordens.busca': 'main input >> nth=0', 'ordens.situacao': 'main select >> nth=0', 'ordens.linha': 'tr.click >> nth=0', 'ordens.ordenar': '[data-act=ordSort][data-k=entrada]'}, altura=760)
 
         # OS pronta para entrega
         pg.click('tr.click:has-text("CTU-0096")'); pg.wait_for_timeout(700)
@@ -141,8 +141,9 @@ def capturar():
         for sec, nome, pts, alt in [
             ('servicos', 'cfg_serv', {'serv.novo': '.cfg-sec[data-sec=servicos] tbody tr >> nth=0 >> input >> nth=1', 'serv.desde': '.cfg-sec[data-sec=servicos] tbody tr >> nth=0 >> input[type=date]',
                                       'serv.prazo': '.cfg-sec[data-sec=servicos] tbody tr >> nth=0 >> input >> nth=3', 'serv.salvar': '.cfg-sec[data-sec=servicos] [data-act=salvarServ] >> nth=0'}, 860),
-            ('mensagens', 'cfg_msg', {'msg.novo': '[data-act=msgNovo]', 'msg.nome': '#mfNome', 'msg.vars': '.var-chip >> nth=0', 'msg.prev': '#mfPrev', 'msg.salvar': '[data-act=msgSalvar]'}, 1100),
+            ('mensagens', 'cfg_msg', {'msg.novo': '[data-act=msgNovo]', 'msg.nome': '#mfNome', 'msg.vars': '.var-chip >> nth=0', 'msg.prev': '#mfPrev', 'msg.salvar': '[data-act=msgSalvar]'}, 1200),
             ('usuarios', 'cfg_usu', {'usu.funcao': 'tr[data-usu=u-bia] [data-uu=papel]', 'usu.loja': 'tr[data-usu=u-bia] [data-uu=unidade]', 'usu.salvar': 'tr[data-usu=u-bia] [data-act=salvarUsu]'}, 760),
+            ('permissoes', 'cfg_perm', {'perm.marca': 'input[data-perm=atendente][data-tela=relatorios]', 'perm.padrao': '[data-act=permPadrao]', 'perm.salvar': '[data-act=salvarPerm]'}, 1100),
             ('notif', 'cfg_notif', {'notif.ativar': '[data-act=ativarPush]', 'notif.teste': '[data-act=testePush], [data-act=ativarPush]'}, 560),
         ]:
             ir(pg, '#config', 700)

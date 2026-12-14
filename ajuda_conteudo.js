@@ -447,6 +447,8 @@ A coluna **Saldo** mostra o que falta receber. "1 pronto(s)" na coluna Pares ind
 
 Clique no nome de qualquer coluna (OS, Cliente, Entrada, Previsão, Total, Saldo...) para ordenar por ela. Clique de novo para inverter. A setinha mostra a coluna e o sentido. No padrão, a lista vem da entrada mais recente para a mais antiga.
 
+1. ordens.webp | ordens.ordenar | Clique no **nome da coluna** para ordenar. A setinha ▲ ou ▼ mostra o sentido; clique de novo para inverter.
+
 ## OS do talão de papel
 
 As OS feitas no talão antes do sistema foram cadastradas depois, com um **P** no número: a 0181 do papel é a **CTU-P0181**, e o código do par é CTU-P0181-1. Elas aparecem com "em papel" embaixo do número e têm a situação **OS em papel (importadas)** no filtro. Para achar uma, digite o número do papel (por exemplo, 0181). As OS do sistema seguem numeração própria (CTU-0001, CTU-0002...), então as duas nunca se confundem.
@@ -1210,6 +1212,10 @@ Escolha **Sem acesso** e salve. A pessoa continua conseguindo entrar com a senha
 ## O que cada função enxerga
 
 Em **Configurações › Permissões por perfil** o administrador marca quais telas aparecem para Atendente, Central e Contador. O administrador sempre vê tudo. **Configurações** e **Avisos do dia** são só dele. **Voltar ao padrão** restaura a configuração original.
+
+1. cfg_perm.webp | perm.marca | Marque ou desmarque a tela na coluna da função. O traço (—) indica tela que aquela função não pode ter.
+2. cfg_perm.webp | perm.padrao | **Voltar ao padrão** desfaz as mudanças e volta à configuração original.
+3. cfg_perm.webp | perm.salvar | **Salvar permissões**. Quem estiver com o sistema aberto vê o menu novo ao recarregar.
 
 | Função | Telas no padrão |
 |---|---|
