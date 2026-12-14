@@ -337,7 +337,7 @@ let AJ_SEQ=0;
 function ajSeqHTML(tit,linhas){const ps=linhas.map(l=>{const m=l.replace(/^\s*\d+\.\s*/,'').split('|').map(x=>x.trim());const pt=(window.AJ_PONTOS||{})[m[1]];return {img:'ajuda/'+m[0],x:pt?.x??null,y:pt?.y??null,texto:m.slice(2).join('|')}});
   const id='ajs'+(++AJ_SEQ);
   return `<div class="aj-seq" id="${id}" data-seq="${esc(JSON.stringify(ps))}"><div class="aj-seq-topo"><b>${esc(tit)}</b><span class="aj-seq-conta"></span><span style="flex:1"></span>
-   <button type="button" class="aj-seq-btn" data-sq="ant" title="Passo anterior" aria-label="Passo anterior">‹</button><button type="button" class="aj-seq-btn aj-seq-play" data-sq="play" title="Reproduzir" aria-label="Reproduzir ou pausar">▶</button><button type="button" class="aj-seq-btn" data-sq="prox" title="Próximo passo" aria-label="Próximo passo">›</button><button type="button" class="aj-seq-btn" data-sq="zoom" title="Ver a imagem ampliada" aria-label="Ver a imagem ampliada">⤢</button></div>
+   <button type="button" class="aj-seq-btn" data-sq="ant" title="Passo anterior" aria-label="Passo anterior">‹</button><button type="button" class="aj-seq-btn aj-seq-play" data-sq="play" title="Reproduzir" aria-label="Reproduzir ou pausar">▶</button><button type="button" class="aj-seq-btn" data-sq="prox" title="Próximo passo" aria-label="Próximo passo">›</button><button type="button" class="aj-seq-btn" data-sq="zoom" title="Tela cheia" aria-label="Tela cheia">⤢</button></div>
    <div class="aj-seq-tela"><div class="aj-seq-in"><img src="${esc(ps[0].img)}" alt="${esc(tit)}" loading="lazy"><span class="aj-seq-alvo"></span><svg class="aj-seq-cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4L16 21l-3 1.4-3.6-8.1L4 19z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg></div></div>
    <div class="aj-seq-legenda"></div><div class="aj-seq-pontos"></div></div>`}
 function ajMd(src){AJ_SEQ=0;const L=String(src||'').replace(/\r/g,'').split('\n');let h='',i=0;const toc=[];const slugT=t=>'s-'+AJ_SEMAC(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -380,6 +380,10 @@ function vAjuda(){const sl=S.ajArt||'';const todos=sl==='todos';const a=!todos&&
   return `<div><h1 style="margin:0">Central de ajuda</h1><p class="pg-sub">Manual do sistema: o que cada tela faz, quando usar e o passo a passo.</p></div>
    <div class="aj-topo"><div class="aj-bwrap">${ico('busca')}<input id="ajQ" type="search" autocomplete="off" placeholder="O que você quer fazer? Ex.: avisar o cliente" aria-label="Buscar na ajuda"><div class="aj-res" id="ajRes" hidden></div></div><button type="button" class="aj-temas" data-act="ajTemas">☰ Temas</button></div>
    <div class="aj"><nav class="aj-arvore${a||todos?' fechada':''}" id="ajArvore" aria-label="Temas da ajuda">${ajArvore(a)}</nav><section class="aj-artigo">${art}</section><aside class="aj-indice">${ind}</aside></div>`}
+function ajCheia(box,on){box.classList.toggle('cheia',on);document.body.classList.toggle('aj-cheia',on);const z=box.querySelector('[data-sq=zoom]');if(z){z.textContent=on?'✕':'⤢';z.title=on?'Sair da tela cheia':'Tela cheia'}
+  try{if(on&&box.requestFullscreen&&!document.fullscreenElement)box.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){const b=document.querySelector('.aj-seq.cheia');if(b)ajCheia(b,false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.aj-seq.cheia');if(b){e.stopPropagation();ajCheia(b,false)}}},true);
 function ajLigar(){
   document.querySelectorAll('.aj-seq').forEach(box=>{if(box.dataset.ok)return;box.dataset.ok='1';const ps=JSON.parse(box.dataset.seq);
     const img=box.querySelector('img'),cur=box.querySelector('.aj-seq-cursor'),alvo=box.querySelector('.aj-seq-alvo'),leg=box.querySelector('.aj-seq-legenda'),conta=box.querySelector('.aj-seq-conta'),bol=box.querySelector('.aj-seq-pontos'),play=box.querySelector('.aj-seq-play');
@@ -391,7 +395,7 @@ function ajLigar(){
     const ir=n=>{i=(n+ps.length)%ps.length;des()};
     const parar=()=>{rod=false;clearTimeout(tm);play.textContent='▶';play.title='Reproduzir'};
     const tocar=()=>{rod=true;play.textContent='❚❚';play.title='Pausar';const passo=()=>{if(!rod)return;tm=setTimeout(()=>{if(!rod||!box.isConnected)return;ir(i+1>=ps.length?0:i+1);passo()},i+1>=ps.length?4200:3200)};passo()};
-    box.querySelectorAll('[data-sq]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sq;if(k==='zoom'){window.open(img.src,'_blank','noopener');return}if(k==='play'){rod?parar():tocar();return}parar();ir(k==='ant'?i-1:i+1)}));
+    box.querySelectorAll('[data-sq]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sq;if(k==='zoom'){ajCheia(box,!box.classList.contains('cheia'));return}if(k==='play'){rod?parar():tocar();return}parar();ir(k==='ant'?i-1:i+1)}));
     img.addEventListener('click',()=>{rod?parar():tocar()});
     bol.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click',()=>{parar();ir(+b.dataset.ir)}));
     des();if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!rod&&i===0)tocar();else if(!e.isIntersecting&&rod)parar()}),{threshold:.45});ob.observe(box)}});
