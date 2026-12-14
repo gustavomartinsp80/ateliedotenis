@@ -47,7 +47,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612140840"></script>
+<script src="tabela.js?v=202612140930"></script>
 </head>
 <body>
 <style>
@@ -453,6 +453,31 @@ label:not(.btn):has(>input[type=file]){font-size:11.5px;font-weight:800;letter-s
 .col-cli{background:light-dark(#f2fbf5,#10261a);border-color:light-dark(#c9ead6,#245a3a)}
 .kard.parado{border-left:3px solid var(--red)}
 @media(max-width:700px){.cols-prod .col>.empty{display:none}.cols-prod .col:has(>.empty) h3{margin:0}.cols-prod{gap:8px}}
+.cc{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;margin-top:4px}
+.cc-y{position:relative;grid-row:1;font-size:11px;color:var(--mut);min-width:44px;text-align:right}.cc-y span{position:absolute;right:0;transform:translateY(50%);white-space:nowrap}
+.cc-plot{position:relative;grid-column:2}
+.cc-zero{position:absolute;left:0;right:0;border-top:1px solid var(--fldb)}.cc-grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.cc-cols{position:absolute;inset:0;display:flex}
+.cc-col{position:relative;flex:1;min-width:0;cursor:default;border-radius:6px;outline:none}
+.cc-col:hover,.cc-col:focus-visible{background:light-dark(rgba(19,33,63,.05),rgba(255,255,255,.06))}
+.cc-col.hl{background:light-dark(rgba(247,197,49,.12),rgba(247,197,49,.08))}
+.cc-b{position:absolute;border-radius:4px 4px 0 0;min-height:0}.cc-b.neg{border-radius:0 0 4px 4px}
+.cc-st{position:absolute;left:18%;width:64%;display:flex;flex-direction:column;gap:2px}.cc-st>div{flex:none;width:100%}.cc-st>div:first-child{border-radius:4px 4px 0 0}
+.cc-dot{position:absolute;left:50%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--card);z-index:2}
+.cc-line{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.cc-x{grid-column:2;display:flex;margin-top:6px}.cc-x span{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--mut);white-space:nowrap;overflow:visible}.cc-x span.hl{color:var(--ink);font-weight:700}
+.cc-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:2px 0 10px}.cc-leg span{display:inline-flex;align-items:center;gap:6px}.cc-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}.cc-leg i.ln{height:3px;width:14px;border-radius:2px}
+.cc-tip{position:fixed;z-index:100;max-width:260px;padding:8px 10px;border-radius:10px;background:#13213f;color:#fff;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}.cc-tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}.cc-tip i.ln{height:3px;width:10px;vertical-align:2px}
+.dl{display:block;font:700 12px system-ui,sans-serif;margin-top:2px;color:var(--mut)}.dl.up{color:var(--grn)}.dl.down{color:var(--red)}
+.tp-l{margin:12px 0}.tp-bar{display:flex;gap:2px;height:22px;margin-top:6px;min-width:40px}.tp-bar>div{min-width:3px;border-radius:0}.tp-bar>div:first-child{border-radius:6px 0 0 6px}.tp-bar>div:last-child{border-radius:0 6px 6px 0}.tp-bar>div:only-child{border-radius:6px}
+.tp-t{margin-top:14px}.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.ag{margin:10px 0}.ag .bar{margin-top:5px}
+.hm{display:grid;gap:3px;align-items:center;margin-top:6px}.hm-h{font-size:11px;color:var(--mut);text-align:center}.hm-d{font-size:12px;color:var(--mut);font-weight:700}
+.hm-c{height:30px;border-radius:6px;background:light-dark(#eef1f6,#1a2546);position:relative;display:grid;place-items:center;font-size:11px;font-weight:700;color:light-dark(#13213f,#fff);isolation:isolate}
+.hm-c::before{content:"";position:absolute;inset:0;border-radius:6px;background:light-dark(#257de0,#338ced);opacity:var(--a);z-index:-1}
+.hm-leg{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:var(--mut)}.hm-leg i{width:18px;height:12px;border-radius:3px;background:light-dark(#257de0,#338ced);opacity:var(--a)}.hm-leg span{margin:0 4px}
+main .kgrid .kpi b{font-size:clamp(22px,2.1vw,32px);white-space:nowrap}
+@media(max-width:700px){main .kgrid .kpi b{font-size:clamp(16px,4.4vw,24px)}.cc-x span:nth-child(even):not(.hl){visibility:hidden}.hm{overflow-x:auto}.hm-c{height:24px;font-size:0}.cc-y{min-width:36px}}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
 <main id="app"><p class="empty">Carregando o sistema…</p></main>
@@ -460,10 +485,10 @@ label:not(.btn):has(>input[type=file]){font-size:11.5px;font-weight:800;letter-s
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612140840"></script>
+<script src="config.js?v=202612140930"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612140840"></script>
+<script src="supa.js?v=202612140930"></script>
 
-<script src="app.js?v=202612140840"></script>
+<script src="app.js?v=202612140930"></script>
 </body>
 </html>
