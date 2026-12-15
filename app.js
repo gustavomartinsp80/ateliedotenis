@@ -19,7 +19,11 @@ const brdt=iso=>{if(!iso)return'—';const d=new Date(iso);return `${pad(d.getDa
 const rid=()=>Math.random().toString(36).slice(2,10);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const digits=s=>String(s||'').replace(/\D/g,'');
-const fone=s=>{const d=digits(s);if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return s||''};
+// telefone estrangeiro: guardado com 00 + código do país (ex.: 00436643965104 = +43 664 3965104); digitar +43... também vale
+const telNorm=s=>{const d=digits(s);return /^\s*\+/.test(s||'')&&!d.startsWith('55')?'00'+d:d};
+const DDI2=new Set('20 27 30 31 32 33 34 36 39 40 41 43 44 45 46 47 48 49 51 52 53 54 56 57 58 60 61 62 63 64 65 66 81 82 84 86 90 91 92 93 94 95 98'.split(' '));
+const foneInt=d=>{const r=d.slice(2);const n=/^[17]/.test(r)?1:DDI2.has(r.slice(0,2))?2:3;const cc=r.slice(0,n),x=r.slice(n);return `+${cc} ${x.length>7?x.slice(0,3)+' '+x.slice(3):x}`};
+const fone=s=>{let d=digits(s);if(d.startsWith('00')&&d.length>=10)return foneInt(d);if(d.length>=12&&d.startsWith('55'))d=d.slice(2);if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return s||''};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const mesNome=ym=>`${MESES[+ym.slice(5,7)-1]}/${ym.slice(0,4)}`;
@@ -751,11 +755,11 @@ function fmtDoc(v){const c=digits(v);if(c.length===11)return c.replace(/(\d{3})(
 let tCli=null;
 function dicaCli(t){S.cliHint=t;const h=$('#cliHint');if(h)h.textContent=t}
 function preencherCampo(k,v){if(!S.nf)return;S.nf[k]=v;const el=document.querySelector(`[data-nf="${k}"]`);if(el)el.value=v;if(k==='nome'){const bn=$('#barNova');if(bn)bn.innerHTML=htmlBarNova()}}
-function procurarCliente(val){clearTimeout(tCli);const dd=digits(val);if(dd.length<10){dicaCli('');S.cliAuto=null;return}
-  tCli=setTimeout(async()=>{if(!S.nf||digits(S.nf.tel)!==dd)return;let c=null;
+function procurarCliente(val){clearTimeout(tCli);const dd=telNorm(val);if(dd.length<10){dicaCli('');S.cliAuto=null;return}
+  tCli=setTimeout(async()=>{if(!S.nf||telNorm(S.nf.tel)!==dd)return;let c=null;
     try{const {data,error}=await window.AtelieDB.sb.rpc('buscar_cliente',{p_tel:dd});if(error)throw error;c=data}
     catch(e){const ant=Object.values(S.os).filter(o=>o.cliente?.tel===dd).sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(ant)c={nome:ant.cliente.nome,cpf:ant.cliente.cpf,email:ant.cliente.email,ultima:ant.entradaYmd}}
-    if(!S.nf||digits(S.nf.tel)!==dd)return;
+    if(!S.nf||telNorm(S.nf.tel)!==dd)return;
     if(c){const n=S.nf;const auto=S.cliAuto||{};if(!n.nome.trim()||n.nome===auto.nome)preencherCampo('nome',c.nome||'');if(c.cpf&&(!digits(n.cpf)||n.cpf===auto.cpf))preencherCampo('cpf',fmtDoc(c.cpf));if(c.email&&(!(n.email||'').trim()||n.email===auto.email))preencherCampo('email',c.email);
       S.cliAuto={nome:c.nome||'',cpf:c.cpf?fmtDoc(c.cpf):'',email:c.email||''};
       dicaCli(`Cliente já cadastrado${c.primeira?` desde ${br(c.primeira)}`:''}${c.qtd?` · ${c.qtd} OS`:''}${c.ultima?` · última em ${br(c.ultima)}`:''}. Confira o nome antes de salvar.`)}
@@ -893,7 +897,7 @@ async function salvarNova(){
       servicos:it.servicos.map(s=>({sid:s.sid,nome:s.nome,cat:s.cat,preco:linhaValor(s),sla:s.sla||0})),etapa:'recebido',prev:prevItem(it,n.unidade,base),hist:[{e:'recebido',em:agora,por:S.uid}]}));
     const tx=taxaPorId(n.forma);
     const pagamentos=pg>0?[{id:rid(),forma:tx.id,nomeForma:tx.nome,pct:tx.pct,valor:pg,taxa:Math.round(pg*tx.pct/100),em:agora,por:S.uid,momento:'entrada'}]:[];
-    const doc={num,numFmt,unidade:n.unidade,cliente:{nome:n.nome.trim(),tel:digits(n.tel),...(digits(n.cpf).length?{cpf:digits(n.cpf)}:{}),...((n.email||'').trim()?{email:n.email.trim().toLowerCase()}:{})},entrada:agora,entradaYmd:base,prev:itens.map(i=>i.prev).sort().pop(),
+    const doc={num,numFmt,unidade:n.unidade,cliente:{nome:n.nome.trim(),tel:telNorm(n.tel),...(digits(n.cpf).length?{cpf:digits(n.cpf)}:{}),...((n.email||'').trim()?{email:n.email.trim().toLowerCase()}:{})},entrada:agora,entradaYmd:base,prev:itens.map(i=>i.prev).sort().pop(),
       itens,subtotal:t.sub,desconto:t.d,motivoDesc:t.d?n.motivo.trim():'',total:t.total,pagamentos,status:'aberta',pagEntrada:pg<=0?'retirada':pg>=t.total?'total':'parcial',palmilha:n.palmilha,cadarco:n.cadarco,obs:n.obs.trim(),
       nf:{precisa:n.nfPrecisa,status:n.nfPrecisa?'pendente':'nao',numero:'',doc:n.nfPrecisa?fmtDoc(n.cpf||n.doc||''):''},criadoPor:S.uid,envios:[],...(retro?{retroativa:{motivo:n.motivoRetro.trim(),lancadoEm:agoraReal.toISOString(),por:S.uid}}:{})};
     const ok=await w('os/'+id,doc);S.salvando=false;
@@ -998,7 +1002,7 @@ function varsMsg(o){const u=S.unid[o.unidade]||{};const pago=somaPag(o);const sd
     itens:o.itens.map((it,i)=>`${i+1}. ${descItem(it)}: ${it.servicos.map(s=>s.nome).join(' + ')}`).join('\n'),endereco:[u.endereco,u.telefone?('WhatsApp '+fone(u.telefone)):''].filter(Boolean).join(' · '),
     saldo:sd>0?`Valor a pagar na retirada: ${brl(sd)}.`:'Pagamento já quitado.'}}
 function montarMsg(tpl,o){const v=varsMsg(o);return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
-function waLink(tel,text){let d=digits(tel);if(d.length<=11)d='55'+d;const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function waLink(tel,text){let d=digits(tel);if(d.startsWith('00'))d=d.slice(2);else if(d.length<=11)d='55'+d;const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   return mob?`https://wa.me/${d}?text=${encodeURIComponent(text)}`:`https://web.whatsapp.com/send?phone=${d}&text=${encodeURIComponent(text)}`}
 
 /* ============ PDF ============ */

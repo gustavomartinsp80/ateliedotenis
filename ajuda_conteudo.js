@@ -254,7 +254,7 @@ A OS é aberta na hora em que o cliente deixa o tênis. Leva menos de um minuto 
 ## Passo a passo
 
 :::passos Abrir a OS
-1. nova_vazia.webp | nova.tel | Digite o **WhatsApp do cliente** com DDD. Se ele já veio, o nome aparece sozinho.
+1. nova_vazia.webp | nova.tel | Digite o **WhatsApp do cliente** com DDD. Se ele já veio, o nome aparece sozinho. Cliente com número de fora do Brasil: comece com **+** e o código do país (ex.: +43 664 3965104).
 2. nova_vazia.webp | nova.nome | Confira o **nome**. CPF e e-mail são opcionais: só peça se o cliente quiser nota fiscal.
 3. nova_vazia.webp | nova.item | Escolha o **item** (tênis, sapato, sapatilha, bota, bolsa, camisa, calça, bermuda...), a cor, o número e a marca. A marca vem com sugestões.
 4. nova_vazia.webp | nova.central | **Enviar este par para a central:** marque se o serviço for feito na central. Desmarcado, o par é feito no box.
