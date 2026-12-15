@@ -67,7 +67,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612150905"></script>
+<script src="tabela.js?v=202612151005"></script>
 </head>
 <body class="carregando">
 <style>
@@ -675,6 +675,87 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
  .cc-x span:has(+ span.hl):not(.hl){visibility:hidden}
 }
 @media(max-width:420px){.cc-x span:not(:nth-child(4n+1)):not(.hl){visibility:hidden}}
+
+/* ===== visual no padrão da plataforma DoDan: Inter, cartões suaves, rótulos discretos ===== */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format('woff2')}
+
+:root{--fonte:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--bg:light-dark(#e3e9f2,#0b1226);--line:light-dark(#cfd8e6,#26335a);--fld:light-dark(#f2f5fa,#0f1830);--fldb:light-dark(#cfd8e6,#2c3a60);--ink:light-dark(#1b1d21,#eef1f8);--mut:light-dark(#5a6472,#9aa6c2);--mut2:light-dark(#667085,#8f9bb8);--ytx:light-dark(#835c00,#f7c531);--sh:0 4px 20px rgba(27,29,33,.06);--sh2:0 8px 30px rgba(27,29,33,.12)}
+body{font-family:var(--fonte);font-size:14px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"cv11","ss01"}
+body *:not(.etq):not(.etq *){font-family:var(--fonte)!important}
+h1,h2,h3{line-height:1.25}
+main h1,h1{font-size:26px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:18px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:700}
+.pg-sub{font-size:13px;color:var(--mut)}
+.card,.col,.item{border-radius:16px;border:1px solid var(--line);box-shadow:var(--sh)}
+.card{padding:20px}
+.card:hover{border-color:light-dark(#b7c3d6,#34446e)}
+/* indicadores */
+.kpi{border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--sh);padding:18px 20px!important;transition:border-color .2s,box-shadow .2s}
+main .kpi{border-top-width:1px!important}
+.kpi>span:first-child{font-size:11px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--mut2)!important;min-height:0}
+.kpi b{font-weight:800!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:8px!important;line-height:1.15!important}
+main .kpi{container-type:inline-size;min-width:0}
+main .kpi b{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+main .kgrid .kpi b,main .kg-fin .kpi b,main .kg-rel .kpi b{font-size:28px!important}
+.kpi .sub{font-size:12px!important;color:var(--mut)!important;margin-top:6px}
+.kpi .dl{font-size:12px!important;margin-top:6px}
+.kpi.y b{color:var(--ytx)}
+main .kpi b{margin-top:auto!important;padding-top:8px}
+.kpi[role=button]:hover,.kpi.sel{border-color:var(--y)!important}
+.kpi.sel{box-shadow:0 0 0 1px var(--y),var(--sh)}
+/* botões */
+.btn{font-size:13px;font-weight:700;border-radius:10px;padding:10px 16px;min-height:40px;box-shadow:none;letter-spacing:0}
+.btn.p,.btn.y,.btn.wa{box-shadow:var(--sh)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.s{font-size:12px;padding:7px 12px;min-height:34px;border-radius:8px}
+.subtabs .btn,.pills .btn{border-radius:99px}
+/* campos */
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{font-size:14px;border-radius:10px}
+label:not(.btn):has(>input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),label:not(.btn):has(>select),label:not(.btn):has(>textarea){font-size:12px!important;font-weight:700!important;letter-spacing:.04em!important;color:var(--mut)!important}
+label:not(.btn)>input,label:not(.btn)>select,label:not(.btn)>textarea{font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+/* tabelas */
+table{font-size:13px}
+th{font-size:11px!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--mut2)!important;padding:12px;border-bottom:1px solid var(--line)}
+td{padding:12px;color:var(--ink)}
+th.srt{padding:0}
+th.srt button{padding:12px!important}
+tr.click:hover td{background:light-dark(rgba(247,197,49,.10),rgba(247,197,49,.08))}
+/* setas de ordenar: as duas sempre à mostra, a do sentido escolhido acende */
+th.srt .sa{width:10px;height:14px;flex:none;opacity:1!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+th.srt .sa path{opacity:.35;transition:opacity .15s}
+th.srt button:hover .sa path{opacity:.6}
+th.srt[aria-sort=ascending] .sa .up,th.srt[aria-sort=descending] .sa .dn{opacity:1;stroke:var(--ytx)}
+th.srt.on button{color:var(--ink)}
+/* etiquetas e chips */
+.chip{font-size:11px!important;font-weight:700!important;padding:4px 10px;border-radius:999px;border:0}
+.who{font-size:12px;font-weight:700}
+/* menu lateral e abas */
+.sd-i{font-size:13px!important;font-weight:600!important;border-radius:10px;padding:10px 12px;color:var(--mut)}
+.sd-i:hover{color:var(--ink);transform:translateX(2px)}
+.sd-i.on{font-weight:600!important;border-color:var(--line)}
+.sd-g{font-size:10px!important;font-weight:700!important;letter-spacing:.1em;color:var(--mut2);padding:12px 12px 4px}
+.sd-x svg,.sd-i svg,.bnav svg{stroke-width:1.8!important}
+nav.tabs a{font-size:14px!important;font-weight:600!important}
+.bnav a,.bnav button{font-size:11px!important;font-weight:600!important}
+.bnav .bn-nova svg{stroke-width:2.4!important}
+@media(max-width:700px){
+ body{font-size:15px}
+ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{font-size:16px}
+ .card{padding:16px;border-radius:14px}
+ main h1,h1{font-size:22px}
+ .btn{font-size:14px;min-height:44px}
+ .btn.s{font-size:13px;min-height:38px}
+ main .kpi{padding:12px 14px!important;border-radius:14px!important}
+ main .kgrid .kpi b,main .kg-fin .kpi b,main .kg-rel .kpi b{font-size:24px!important}
+ td{padding:10px 8px}
+ table{font-size:14px}
+}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
 <main id="app"><p class="empty boot">Carregando o sistema…</p></main>
@@ -682,10 +763,10 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612150905"></script>
+<script src="config.js?v=202612151005"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612150905"></script>
+<script src="supa.js?v=202612151005"></script>
 
-<script src="app.js?v=202612150905"></script>
+<script src="app.js?v=202612151005"></script>
 </body>
 </html>

@@ -238,7 +238,9 @@ document.addEventListener('change',async e=>{if(e.target.id==='pfFoto'&&e.target
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const eu=S.usu?.[S.uid];
   return `<h2>Menu</h2><a href="#perfil" class="mais-eu" data-act="fecharMais">${avatar(eu)}<span><b>${esc(eu?.nome||'')}</b><span class="note">${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''} · ver meu perfil</span></span></a>
   <div class="mais-lista"><div class="sd-g">Tema</div><div class="sd-tema" style="padding:0">${seletorTema()}</div>${navGrupos(vs,S.view,' data-act="fecharMais"')}${navConta()}</div>`}
-function renderAll(){document.body.classList.remove('carregando');setTimeout(checaSenha,0);document.body.dataset.papel=papel()||'';
+function ajustaKpis(){const cel=innerWidth<=700;document.querySelectorAll('main .kpi b').forEach(b=>{let f=cel?24:28;b.style.setProperty('font-size',f+'px','important');while(f>15&&b.scrollWidth>b.clientWidth+1){f--;b.style.setProperty('font-size',f+'px','important')}})}
+addEventListener('resize',()=>{clearTimeout(ajustaKpis.t);ajustaKpis.t=setTimeout(ajustaKpis,120)});
+function renderAll(){document.body.classList.remove('carregando');setTimeout(checaSenha,0);requestAnimationFrame(ajustaKpis);setTimeout(ajustaKpis,400);document.body.dataset.papel=papel()||'';
   const p=papel();
   // cabeçalho
   const sel=$('#unitSel');
@@ -644,7 +646,7 @@ function vClientes(){if(!S.cliSub){S.cliSub=true;subCol('clientes','clis')}
   const V={nome:c=>c.nome||'',tel:c=>c.tel||'',desde:c=>c.primeira||'',ultima:c=>c.ultima||'',os:c=>c.qtd,total:c=>c.gasto,loja:c=>S.unid[c.loja]?.nome||''}[so.k]||(c=>c.ultima||'');
   l.sort((a,b)=>{const x=V(a),y=V(b);if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;const r=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR');return r*so.d||(b.ultima||'').localeCompare(a.ultima||'')});
   if(ord==='sumidos')l=l.filter(c=>c.qtd>0&&c.ultima<d90);
-  const thc=(k,n,cls='')=>{const on=so.k===k;return `<th class="srt${cls?' '+cls:''}${on?' on':''}" aria-sort="${on?(so.d>0?'ascending':'descending'):'none'}"><button type="button" data-act="cliSort" data-k="${k}">${n}<span class="sa" aria-hidden="true">${on?(so.d>0?'▲':'▼'):'▼'}</span></button></th>`};
+  const thc=(k,n,cls='')=>{const on=so.k===k;return `<th class="srt${cls?' '+cls:''}${on?' on':''}" aria-sort="${on?(so.d>0?'ascending':'descending'):'none'}"><button type="button" data-act="cliSort" data-k="${k}">${n}<svg class="sa" viewBox="0 0 10 14" aria-hidden="true"><path class="up" d="M2 5.5 5 2.5 8 5.5"/><path class="dn" d="M2 8.5 5 11.5 8 8.5"/></svg></button></th>`};
   const lim=S.cliLim||60;const vis=l.slice(0,lim);
   return `<div><h1 style="margin:0">Clientes</h1><p class="pg-sub">Todos os clientes das lojas, montados a partir das OS. Clique num cliente para ver toda a movimentação dele. O seletor de unidade no topo mostra só quem já foi àquela loja.</p></div>
   <div class="kgrid">
@@ -1066,7 +1068,7 @@ function vOrdens(){
   const KV={os:o=>(o.importada?0:1e6)+(o.num||0),nicho:o=>o.status==='aberta'?nicho(o):99,cliente:o=>(o.cliente?.nome||'').toLowerCase(),entrada:o=>o.entrada||'',prev:o=>o.prev||'',pares:o=>o.itens.length,total:o=>o.total||0,saldo:o=>saldo(o),situacao:o=>ST[o.status]||9,unidade:o=>(S.unid[o.unidade]?.nome||'').toLowerCase()};
   const kv=KV[so.k]||KV.entrada;l.sort((a,b)=>{const x=kv(a),y=kv(b);const c=typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y;return (c||(a.entrada<b.entrada?1:-1))*(c?so.d:1)});
   const tot=l.length;l=l.slice(0,300);const showU=f==='todas';
-  const th=(k,n,cls='',tt='')=>{const on=so.k===k;return `<th class="srt${cls?' '+cls:''}${on?' on':''}"${tt?` title="${esc(tt)}"`:''} aria-sort="${on?(so.d>0?'ascending':'descending'):'none'}"><button type="button" data-act="ordSort" data-k="${k}">${n}<span class="sa" aria-hidden="true">${on?(so.d>0?'▲':'▼'):'▼'}</span></button></th>`};
+  const th=(k,n,cls='',tt='')=>{const on=so.k===k;return `<th class="srt${cls?' '+cls:''}${on?' on':''}"${tt?` title="${esc(tt)}"`:''} aria-sort="${on?(so.d>0?'ascending':'descending'):'none'}"><button type="button" data-act="ordSort" data-k="${k}">${n}<svg class="sa" viewBox="0 0 10 14" aria-hidden="true"><path class="up" d="M2 5.5 5 2.5 8 5.5"/><path class="dn" d="M2 8.5 5 11.5 8 8.5"/></svg></button></th>`};
   return `<h1>Ordens de serviço</h1><div class="card"><div class="grid"><label>Buscar por nome, telefone ou nº<input id="ordQ" value="${esc(S.ordQ)}" placeholder="Ex.: Thiago, 98654, 0311"></label>
   <label>Situação<select id="ordSt">${[['abertas','Abertas'],['saldo','Com saldo a receber'],['entregues','Entregues'],['canceladas','Canceladas'],['papel','OS em papel (importadas)'],['todas','Todas']].map(([k,n])=>`<option value="${k}"${S.ordSt===k?' selected':''}>${n}</option>`).join('')}</select></label></div></div>
   <div class="card">${l.length?`<p class="note">${tot} OS${tot>300?' (mostrando as 300 mais recentes)':''}</p><table class="stack ko"><thead><tr>${th('os','OS')}${th('nicho','Nicho','','Nicho da prateleira de prontos (último número da OS)')}${th('cliente','Cliente')}${th('entrada','Entrada')}${th('prev','Previsão')}${th('pares','Pares')}${th('total','Total','num')}${th('saldo','Saldo','num')}${th('situacao','Situação')}${showU?th('unidade','Unidade'):''}</tr></thead><tbody>${l.map(o=>{const u=S.unid[o.unidade];const pr=o.itens.filter(it=>prontoCliente(it,uv(it,u))).length;const ent=o.itens.filter(it=>it.etapa==='entregue').length;
