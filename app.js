@@ -639,8 +639,12 @@ function vClientes(){if(!S.cliSub){S.cliSub=true;subCol('clientes','clis')}
   const q=semNum(S.cliQ||'').trim();const qd=digits(S.cliQ||'');
   let l=todos.filter(c=>!q||semNum(c.nome).includes(q)||(qd.length>=3&&(c.tel.includes(qd)||(c.cpf||'').includes(qd)))||(c.email||'').toLowerCase().includes(q));
   const ord=S.cliOrd||'recentes';
-  const cmp={recentes:(a,b)=>(b.ultima||'').localeCompare(a.ultima||''),os:(a,b)=>b.qtd-a.qtd||b.gasto-a.gasto,valor:(a,b)=>b.gasto-a.gasto,nome:(a,b)=>a.nome.localeCompare(b.nome,'pt-BR'),sumidos:(a,b)=>(a.ultima||'9').localeCompare(b.ultima||'9')}[ord];
-  l.sort(cmp);if(ord==='sumidos')l=l.filter(c=>c.qtd>0&&c.ultima<d90);
+  const PRE={recentes:{k:'ultima',d:-1},os:{k:'os',d:-1},valor:{k:'total',d:-1},nome:{k:'nome',d:1},sumidos:{k:'ultima',d:1}};
+  const so=S.cliSort||PRE[ord]||PRE.recentes;
+  const V={nome:c=>c.nome||'',tel:c=>c.tel||'',desde:c=>c.primeira||'',ultima:c=>c.ultima||'',os:c=>c.qtd,total:c=>c.gasto,loja:c=>S.unid[c.loja]?.nome||''}[so.k]||(c=>c.ultima||'');
+  l.sort((a,b)=>{const x=V(a),y=V(b);if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;const r=typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR');return r*so.d||(b.ultima||'').localeCompare(a.ultima||'')});
+  if(ord==='sumidos')l=l.filter(c=>c.qtd>0&&c.ultima<d90);
+  const thc=(k,n,cls='')=>{const on=so.k===k;return `<th class="srt${cls?' '+cls:''}${on?' on':''}" aria-sort="${on?(so.d>0?'ascending':'descending'):'none'}"><button type="button" data-act="cliSort" data-k="${k}">${n}<span class="sa" aria-hidden="true">${on?(so.d>0?'▲':'▼'):'▼'}</span></button></th>`};
   const lim=S.cliLim||60;const vis=l.slice(0,lim);
   return `<div><h1 style="margin:0">Clientes</h1><p class="pg-sub">Todos os clientes das lojas, montados a partir das OS. Clique num cliente para ver toda a movimentação dele. O seletor de unidade no topo mostra só quem já foi àquela loja.</p></div>
   <div class="kgrid">
@@ -650,9 +654,9 @@ function vClientes(){if(!S.cliSub){S.cliSub=true;subCol('clientes','clis')}
    <div class="kpi o"><span>Sem voltar há 90 dias${Q('Clientes cuja última OS foi há mais de 90 dias. Bons para uma mensagem de reativação.')}</span><b>${sumidos}</b></div>
   </div>
   <div class="card"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><input id="cliQ" type="search" placeholder="Buscar por nome, celular, CPF ou e-mail" value="${esc(S.cliQ||'')}" style="flex:1;min-width:220px" autocomplete="off">
-   <div class="subtabs" style="margin:0">${[['recentes','Mais recentes'],['os','Mais OS'],['valor','Maior valor'],['nome','Nome'],['sumidos','Sem voltar 90+ dias']].map(([k,n])=>`<button class="btn s ${ord===k?'p':''}" data-act="cliOrd" data-k="${k}">${n}</button>`).join('')}</div></div>
+   <div class="subtabs" style="margin:0">${[['recentes','Mais recentes'],['os','Mais OS'],['valor','Maior valor'],['nome','Nome'],['sumidos','Sem voltar 90+ dias']].map(([k,n])=>`<button class="btn s ${ord===k&&(!S.cliSort||k==='sumidos')?'p':''}" data-act="cliOrd" data-k="${k}">${n}</button>`).join('')}</div></div>
    <p class="note" style="margin:10px 0 0">${l.length} cliente(s)${q?' encontrados':''}</p>
-   ${vis.length?`<table class="stack cm cli-t"><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Cliente desde</th><th>Última visita</th><th class="num">OS</th><th class="num">Total</th><th>Loja</th></tr></thead><tbody>${vis.map(c=>`<tr class="click" data-cli="${esc(c.tel)}"><td data-l="Cliente"><b>${esc(c.nome||'Sem nome')}</b>${c.abertas?` <span class="chip c-pronto">${c.abertas} em aberto</span>`:''}</td><td data-l="WhatsApp">${esc(fone(c.tel))}</td><td data-l="Desde">${c.primeira?br(c.primeira):'—'}</td><td data-l="Última" class="${c.ultima&&c.ultima<d90?'late':''}">${c.ultima?br(c.ultima):'—'}</td><td data-l="OS" class="num">${c.qtd}</td><td data-l="Total" class="num">${brl(c.gasto)}</td><td data-l="Loja">${esc(S.unid[c.loja]?.nome||'—')}</td></tr>`).join('')}</tbody></table>${l.length>lim?`<p style="text-align:center;margin:12px 0 0"><button class="btn" data-act="cliMais">Mostrar mais ${Math.min(60,l.length-lim)}</button></p>`:''}`:`<p class="empty">${q?'Nenhum cliente encontrado.':'Ainda não há clientes. Eles entram aqui ao salvar a primeira OS de cada um.'}</p>`}</div>`}
+   ${vis.length?`<table class="stack cm cli-t"><thead><tr>${thc('nome','Cliente')}${thc('tel','WhatsApp')}${thc('desde','Cliente desde')}${thc('ultima','Última visita')}${thc('os','OS','num')}${thc('total','Total','num')}${thc('loja','Loja')}</tr></thead><tbody>${vis.map(c=>`<tr class="click" data-cli="${esc(c.tel)}"><td data-l="Cliente"><b>${esc(c.nome||'Sem nome')}</b>${c.abertas?` <span class="chip c-pronto">${c.abertas} em aberto</span>`:''}</td><td data-l="WhatsApp">${esc(fone(c.tel))}</td><td data-l="Desde">${c.primeira?br(c.primeira):'—'}</td><td data-l="Última" class="${c.ultima&&c.ultima<d90?'late':''}">${c.ultima?br(c.ultima):'—'}</td><td data-l="OS" class="num">${c.qtd}</td><td data-l="Total" class="num">${brl(c.gasto)}</td><td data-l="Loja">${esc(S.unid[c.loja]?.nome||'—')}</td></tr>`).join('')}</tbody></table>${l.length>lim?`<p style="text-align:center;margin:12px 0 0"><button class="btn" data-act="cliMais">Mostrar mais ${Math.min(60,l.length-lim)}</button></p>`:''}`:`<p class="empty">${q?'Nenhum cliente encontrado.':'Ainda não há clientes. Eles entram aqui ao salvar a primeira OS de cada um.'}</p>`}</div>`}
 function htmlCliente(tel){const c=baseClientes().find(x=>x.tel===tel);if(!c)return '<h2>Cliente</h2><p class="empty">Cliente não encontrado.</p>';
   const vs=c.os.filter(o=>o.status!=='cancelada');const os=c.os.slice().sort((a,b)=>a.entrada<b.entrada?1:-1);
   const cats={};vs.forEach(o=>o.itens.forEach(it=>it.servicos.forEach(s=>{const k=s.cat||'Outros';cats[k]=(cats[k]||0)+(s.preco||0)})));
@@ -1596,7 +1600,8 @@ document.addEventListener('click',async e=>{
    case'nfeOK':{const id=a.dataset.id;const num=($('#nfeNum')?.value||'').trim();if(!num){toast('Informe o número da nota.');$('#nfeNum')?.focus();break}
      a.disabled=true;let arq=null;const f=$('#nfeArq')?.files?.[0];if(f&&S.assets){try{const up=await S.assets.upload(f);arq={id:up.id,nome:f.name}}catch(e){toast('Arquivo não anexado; a nota foi registrada sem ele.')}}
      if(await marcarNF(id,num,arq)){S.modal=null;renderModal();toast(`Nota ${num} registrada na ${S.os[id]?.numFmt||'OS'}.`)}else a.disabled=false;break}
-   case'cliOrd':S.cliOrd=a.dataset.k;S.cliLim=60;renderAll();break;
+   case'cliOrd':S.cliOrd=a.dataset.k;S.cliSort=null;S.cliLim=60;renderAll();break;
+   case'cliSort':{const k=a.dataset.k;const PRE={recentes:{k:'ultima',d:-1},os:{k:'os',d:-1},valor:{k:'total',d:-1},nome:{k:'nome',d:1},sumidos:{k:'ultima',d:1}};const cur=S.cliSort||PRE[S.cliOrd||'recentes']||PRE.recentes;const txt=['nome','tel','loja'].includes(k);S.cliSort=cur.k===k?{k,d:-cur.d}:{k,d:txt?1:-1};if(S.cliOrd!=='sumidos')S.cliOrd='livre';S.cliLim=60;renderAll();break}
    case'cliMais':S.cliLim=(S.cliLim||60)+60;renderAll();break;
    case'cliEditar':S.cliEd=S.modal?.tel;S.cliErr='';renderModal();break;
    case'cliCancelar':S.cliEd=null;renderModal();break;
