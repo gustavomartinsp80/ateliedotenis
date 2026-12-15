@@ -29,12 +29,12 @@
 
 window.AJ_CATEGORIAS = [
   { id:"inicio",     titulo:"Primeiros passos",        desc:"como o sistema se organiza" },
-  { id:"atendimento",titulo:"Atendimento no box",      desc:"abrir OS, etiqueta, WhatsApp", papeis:["atendente"] },
-  { id:"fluxo",      titulo:"Fluxo dos pares",         desc:"do box à central e de volta", papeis:["atendente","central"] },
-  { id:"entrega",    titulo:"Entrega e pagamento",     desc:"avisar, receber, entregar", papeis:["atendente"] },
-  { id:"caixa",      titulo:"Caixa do dia",            desc:"vendas no balcão e saídas", papeis:["atendente"] },
-  { id:"painel",     titulo:"Painel e avisos",         desc:"o que precisa de atenção", papeis:["atendente","central"] },
-  { id:"gestao",     titulo:"Gestão",                  desc:"relatórios, clientes, financeiro, notas", papeis:["contador"] },
+  { id:"atendimento",titulo:"Atendimento no box",      desc:"abrir OS, etiqueta, WhatsApp", papeis:["atendente","gerente"] },
+  { id:"fluxo",      titulo:"Fluxo dos pares",         desc:"do box à central e de volta", papeis:["atendente","central","gerente"] },
+  { id:"entrega",    titulo:"Entrega e pagamento",     desc:"avisar, receber, entregar", papeis:["atendente","gerente"] },
+  { id:"caixa",      titulo:"Caixa do dia",            desc:"vendas no balcão e saídas", papeis:["atendente","gerente"] },
+  { id:"painel",     titulo:"Painel e avisos",         desc:"o que precisa de atenção", papeis:["atendente","central","gerente"] },
+  { id:"gestao",     titulo:"Gestão",                  desc:"relatórios, clientes, financeiro, notas", papeis:["contador","gerente"] },
   { id:"config",     titulo:"Configurações",           desc:"lojas, serviços, usuários", admin:true }
 ];
 
@@ -102,14 +102,15 @@ Pares feitos no próprio box pulam o envio: Recebido › Em serviço › Pronto 
   slug:"funcoes",
   titulo:"Quem vê o quê (funções)",
   categoria:"inicio",
-  resumo:"Administrador, atendente do box, Central de Operações e contador.",
-  tags:["perfil","permissão","acesso","papel","função","atendente","contador","central","administrador"],
+  resumo:"Administrador, gerente, atendente do box, Central de Operações e contador.",
+  tags:["perfil","permissão","acesso","papel","função","atendente","contador","central","administrador","gerente"],
   corpo:`
 Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **função** escolhida pelo administrador em Configurações › Usuários. As telas de cada função podem ser ajustadas em Configurações › Permissões por perfil; a tabela abaixo mostra o padrão.
 
 | Função | O que vê | O que pode fazer |
 | --- | --- | --- |
 | Administrador | Tudo, de todas as lojas | Tudo, inclusive configurações, financeiro e usuários |
+| Gerente | Todas as lojas, financeiro, relatórios, equipe e notas | O mesmo que a atendente em qualquer loja, mais lançar e pagar despesas, marcar quem fez cada serviço e fechar a semana da equipe |
 | Atendente do box | Só a própria loja | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia, pedir cancelamento |
 | Central de Operações | Os pares de todas as lojas | Receber os pares que chegam, iniciar, concluir |
 | Contador | Financeiro, relatórios e notas fiscais | Consultar, exportar, registrar notas emitidas |
@@ -118,9 +119,9 @@ Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **fun�
 
 - **Atendente:** Enviar à central, Chegou no box, Entregar. Nos pares feitos no próprio box, todas as etapas.
 - **Central:** Recebido, iniciar · Concluir · e voltar a etapa se marcou errado.
-- **Administrador:** qualquer etapa, para corrigir.
+- **Gerente e administrador:** qualquer etapa, para corrigir.
 
-> Só o administrador cancela OS, altera valores e mexe em pagamento já lançado; as outras funções pedem o cancelamento e ele aprova. Isso vale mesmo que a tela seja liberada, porque a trava está no banco. A atendente não vê OS de outra loja nem, no padrão, o financeiro. Os clientes, porém, são um cadastro único: ao digitar o WhatsApp de quem já foi em outra loja, o nome aparece sozinho. Veja [Cliente que já veio antes](cliente-cadastrado).
+> Só o administrador cancela OS, altera valores, mexe em pagamento já lançado, muda configurações, cadastra a equipe e vê o relatório de descontos. O gerente e as outras funções pedem o cancelamento e ele aprova. Isso vale mesmo que a tela seja liberada, porque a trava está no banco. A atendente não vê OS de outra loja nem, no padrão, o financeiro. Os clientes, porém, são um cadastro único: ao digitar o WhatsApp de quem já foi em outra loja, o nome aparece sozinho. Veja [Cliente que já veio antes](cliente-cadastrado).
 `
 },
 {
@@ -247,7 +248,7 @@ O ícone do Ateliê aparece junto com os outros aplicativos. No iPhone, as notif
   resumo:"Cliente, pares, serviços, pagamento e salvar: a OS do começo ao fim.",
   tags:["nova os","abrir","cadastrar","receber tênis","entrada","ordem","criar os","retroativa","data antiga","esqueci de lançar","esqueci de emitir"],
   telas:["nova"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 A OS é aberta na hora em que o cliente deixa o tênis. Leva menos de um minuto com cliente que já veio, e é ela que gera o código de cada par, a etiqueta e a mensagem de WhatsApp.
 
@@ -301,7 +302,7 @@ A OS abre com os botões **WhatsApp: enviar OS**, **Baixar PDF** e **Etiqueta**.
   resumo:"O WhatsApp preenche nome, CPF e e-mail de quem já tem cadastro.",
   tags:["cadastro","cliente antigo","recorrente","telefone","celular","cpf","email","preencher sozinho"],
   telas:["nova"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Os clientes ficam num **cadastro único**, compartilhado por todas as lojas. A chave é o WhatsApp.
 
@@ -327,7 +328,7 @@ São opcionais. Peça o CPF (ou CNPJ) só quando o cliente quiser nota fiscal. O
   resumo:"Paga na retirada, pagou tudo agora ou deu um sinal; desconto com motivo.",
   tags:["sinal","adiantamento","pagar antes","pix","cartão","desconto","abatimento","valor"],
   telas:["nova"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 No bloco **Pagamento** da Nova OS há três opções:
 
@@ -356,7 +357,7 @@ Marque **Dar desconto**, digite o valor e o **motivo** (obrigatório). O descont
   resumo:"Etiqueta térmica ou folha A4, e o que cada parte significa.",
   tags:["etiqueta","lacre","imprimir","impressora","código","a4","térmica","reimprimir"],
   telas:["nova","ordens"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Cada par sai com uma etiqueta. É por ela que a central e o box sabem de quem é o par, o que fazer e para quando.
 
@@ -398,7 +399,7 @@ Para reimprimir, abra a OS em [Ordens](#ordens) ou pela busca e clique de novo.
   resumo:"O comprovante da OS vai pronto para o cliente com um clique.",
   tags:["whatsapp","mensagem","comprovante","enviar","cliente","zap","pdf"],
   telas:["ordens","nova"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Logo depois de salvar, a OS abre com o botão **WhatsApp: enviar OS**. Ele abre o WhatsApp (no celular ou no WhatsApp Web) já na conversa com o cliente e com a mensagem escrita: número da OS, pares, serviços, valores e previsão de entrega.
 
@@ -424,7 +425,7 @@ Se o administrador criou outros modelos (lembrete de retirada, pedido de avalia�
   resumo:"Busca do topo, tela Ordens e filtros de situação.",
   tags:["procurar","pesquisar","encontrar","lacre","número","telefone","ordens","filtro","ordenar","papel","talão","importada"],
   telas:["ordens"],
-  papeis:["atendente","central"],
+  papeis:["atendente","central","gerente"],
   corpo:`
 ## A busca do topo
 
@@ -463,7 +464,7 @@ As OS feitas no talão antes do sistema foram cadastradas depois, com um **P** n
   resumo:"As colunas do caminho do par e os botões para mudar de etapa.",
   tags:["produção","kanban","colunas","etapa","onde está","andamento","fluxo"],
   telas:["producao"],
-  papeis:["atendente","central"],
+  papeis:["atendente","central","gerente"],
   corpo:`
 A tela mostra cada par na coluna da etapa em que está, agrupado por loja. Os botões embaixo de cada par mudam a etapa; os botões do grupo mudam todos de uma vez.
 
@@ -496,7 +497,7 @@ Embaixo ficam os **Pares feitos no próprio box**, que não passam pela central.
   resumo:"Marcar a saída do motoboy, um par ou todos, e imprimir o romaneio.",
   tags:["enviar","motoboy","romaneio","lote","saída","transporte","levar"],
   telas:["producao"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Quando o motoboy vai sair com os pares para a central:
 
@@ -522,7 +523,7 @@ Abra a OS (clique no código do par) e use **Voltar etapa** naquele par.
   resumo:"O trabalho da Central de Operações no sistema.",
   tags:["central","receber","iniciar","concluir","pronto","produção","lavagem","conserto"],
   telas:["producao","painel"],
-  papeis:["central"],
+  papeis:["central","gerente"],
   corpo:`
 Na central, a tela principal é **Produção**. São três cliques por par:
 
@@ -548,7 +549,7 @@ A coluna **Em serviço na central** vem ordenada pela data de entrega. Use tamb�
   resumo:"Marcar Chegou no box e avisar o cliente.",
   tags:["voltou","devolvido","chegou","retorno","pronto na loja"],
   telas:["producao"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Quando os pares prontos chegam da central:
 
@@ -569,7 +570,7 @@ A partir de 3 dias esperando, o par fica em vermelho e entra em **Prontos parado
   resumo:"Quando o serviço é feito na loja, sem passar pela central.",
   tags:["box","local","sem central","fazer na loja","iniciar serviço"],
   telas:["producao"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Se na Nova OS a caixa **Enviar este par para a central** ficou desmarcada, o par é feito na própria loja. Ele aparece no fim do Fluxo dos pares, em **Pares feitos no próprio box**.
 
@@ -587,7 +588,7 @@ Se na Nova OS a caixa **Enviar este par para a central** ficou desmarcada, o par
   resumo:"Voltar etapa na OS e o que fica registrado.",
   tags:["errei","desfazer","voltar","corrigir","engano","etapa errada"],
   telas:["producao","ordens"],
-  papeis:["atendente","central"],
+  papeis:["atendente","central","gerente"],
   corpo:`
 1. Abra a OS: clique no código do par no Fluxo dos pares, ou busque pelo número.
 2. No par certo, clique em **Voltar etapa**.
@@ -610,7 +611,7 @@ A volta fica no histórico do par (aparece na linha "Recebido … → Enviado �
   resumo:"A mensagem de pronto no WhatsApp e o controle de quem já foi avisado.",
   tags:["avisar","pronto","whatsapp","mensagem","retirada","buscar","lembrar","cobrar"],
   telas:["producao","painel","ordens"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Assim que o par está na loja, avise o cliente. O botão **Avisar** abre o WhatsApp com a mensagem de pronto escrita: número da OS, o que está pronto, o valor a pagar e o endereço da loja.
 
@@ -638,7 +639,7 @@ Depois de 3 dias o par entra em **Prontos parados**. Use **Avisar de novo**. Se 
   resumo:"Cobrar o saldo e registrar a entrega num clique só.",
   tags:["entregar","receber","cobrar","pagar","retirada","baixa","finalizar","saldo"],
   telas:["ordens","producao"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Quando o cliente chega para buscar:
 
@@ -671,7 +672,7 @@ No bloco **Pagamento** da OS, digite o valor, escolha a forma e clique em **Regi
   resumo:"O par pronto fica no nicho do último número da OS: CTU-0089 vai no nicho 9.",
   tags:["prateleira","nicho","guardar","organizar","achar o tênis","onde está","estoque","conferência","inventário","gaveta"],
   telas:["producao","ordens"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 A prateleira de prontos é dividida em **10 nichos, de 0 a 9**. Cada par pronto fica no nicho do **último número da OS**. Ninguém escolhe e ninguém digita nada.
 
@@ -717,7 +718,7 @@ Uma vez por semana (ou quando faltar um par), baixe a **Conferência por nicho**
   resumo:"Quando o cliente desiste ou a OS foi aberta por engano: a atendente pede e o administrador aprova.",
   tags:["cancelar","desistiu","excluir","apagar","errada","duplicada","aprovar","pedido","solicitar"],
   telas:["ordens"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Quem cancela de fato é o **administrador**. A atendente e a central **solicitam** o cancelamento, e ele só vale depois da aprovação.
 
@@ -747,7 +748,7 @@ A OS não é apagada: ela fica em Ordens › Canceladas, com o motivo, a data, q
   resumo:"O que entrou por forma de pagamento, as taxas e o dinheiro em espécie.",
   tags:["caixa","fechamento","dinheiro","espécie","conferir","movimento","dia"],
   telas:["caixa"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 O caixa é montado sozinho com tudo o que foi registrado no dia: pagamentos de OS (na entrada, depois ou na entrega), vendas no balcão e saídas.
 
@@ -774,7 +775,7 @@ O caixa é montado sozinho com tudo o que foi registrado no dia: pagamentos de O
   resumo:"Venda no balcão sem abrir OS.",
   tags:["venda","balcão","produto","meia","palmilha","cadarço","acessório","vender"],
   telas:["caixa"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Produtos vendidos na hora não precisam de OS.
 
@@ -794,7 +795,7 @@ Produto que não está na lista? Escolha **Outro** e digite a descrição e o va
   resumo:"Pagou algo com o dinheiro da gaveta: registre a saída.",
   tags:["saída","sangria","pagar","despesa","motoboy","troco","retirada de dinheiro"],
   telas:["caixa"],
-  papeis:["atendente"],
+  papeis:["atendente","gerente"],
   corpo:`
 Sempre que sair dinheiro da gaveta (motoboy, material, devolução a cliente):
 
@@ -816,7 +817,7 @@ Guarde o comprovante. Saídas pagas com Pix ou cartão da empresa não são do c
   resumo:"Os números do topo, onde estão os pares e a lista de urgentes.",
   tags:["painel","dashboard","início","urgentes","atrasados","indicadores","kpi","prazos"],
   telas:["painel"],
-  papeis:["atendente","central"],
+  papeis:["atendente","central","gerente"],
   corpo:`
 O Painel responde uma pergunta: **o que precisa de atenção agora?**
 
@@ -906,7 +907,7 @@ Cada aparelho precisa ser ativado uma vez.
   resumo:"Período, indicadores com comparação e os gráficos.",
   tags:["relatório","gráfico","faturamento","ticket","prazo","evolução","comparar","desempenho"],
   telas:["relatorios"],
-  papeis:["contador"],
+  papeis:["contador","gerente"],
   corpo:`
 :::passos Usar os relatórios
 1. relatorios.webp | rel.periodo | Escolha o **período**: 7 dias, 30 dias, mês ou datas.
@@ -937,6 +938,10 @@ Cada aparelho precisa ser ativado uma vez.
 > Em todos os gráficos, passe o mouse (ou toque, no celular) sobre a coluna para ver o dia e o valor.
 
 > O seletor de unidade do topo vale para os relatórios. "Tempo em cada etapa" só é confiável se cada etapa for marcada na hora em que acontece.
+
+## Descontos dados (administrador)
+
+No fim dos Relatórios, só o administrador vê o quadro **Descontos dados**. Ele lista todas as OS do período com desconto, do maior percentual para o menor, com o valor de tabela, o desconto, o **percentual**, o **motivo** e quem deu. Descontos de 20% ou mais ficam em vermelho. No alto do quadro há dois resumos, um por motivo e outro por quem deu. Use para conferir todo mês se os descontos seguem a política.
 `
 },
 {
@@ -968,20 +973,48 @@ Mostra quantas OS, quanto já gastou, as categorias de serviço que usa e a linh
   slug:"financeiro",
   titulo:"Financeiro: despesas, resultado e fechamento do mês",
   categoria:"gestao",
-  resumo:"Receita, taxas, despesas, rateio da central, exportar e fechar o mês.",
-  tags:["financeiro","despesa","resultado","lucro","fechar mês","csv","exportar","rateio","contabilidade"],
+  resumo:"Receita, despesas, contas a pagar, investimentos, rateio da central e fechamento do mês.",
+  tags:["financeiro","despesa","resultado","lucro","fechar mês","csv","exportar","rateio","contabilidade","conta a pagar","aluguel","parcela","parcelado","investimento","máquina","vencimento","boleto","custo de material"],
   telas:["financeiro"],
-  papeis:["contador"],
+  papeis:["contador","gerente"],
   corpo:`
 O financeiro é em **regime de caixa**: a receita conta na data em que o dinheiro entrou. As taxas da maquininha são do Ateliê.
 
 :::passos O mês
 1. financeiro.webp | fin.mes | Escolha o **mês**. O seletor de unidade do topo filtra por loja.
-2. financeiro.webp | fin.kpis | Receita bruta, taxas, receita líquida, despesas e **resultado**.
-3. financeiro.webp | fin.despesa | **Lançar despesa:** data, unidade, categoria, descrição, valor e como foi pago.
+2. financeiro.webp | fin.kpis | Receita bruta, taxas, receita líquida, despesas e **resultado da operação**. Logo abaixo: investimentos pagos, resultado após investimentos, contas a pagar em 30 dias e custo de material estimado.
+3. financeiro.webp | fin.despesa | **Lançar despesa ou investimento:** escolha o tipo, a data, a unidade, a categoria, a descrição e o valor.
 4. financeiro.webp | fin.csv | **Exportar CSV** gera a planilha do mês com receitas e despesas, para o contador.
 5. financeiro.webp | fin.fechar | **Fechar mês** trava o mês: ninguém registra pagamento nem despesa com data dele.
 :::
+
+## Lançar: avulsa, todo mês ou parcelada
+
+- **Avulsa:** uma compra só, como produto de limpeza. Pode entrar já paga ou a pagar.
+- **Todo mês, por alguns meses:** gera um lançamento por mês, como o **aluguel**. Lance 12 meses de cada vez. Quando faltarem 45 dias para o último, o Painel avisa para lançar os próximos já com o reajuste.
+- **Parcelada:** uma compra dividida, como uma máquina em 20x. Gera uma parcela por mês com o vencimento.
+
+Antes de gerar, a frase embaixo do formulário mostra quantos lançamentos vão ser criados, de quando a quando e o total.
+
+## Contas a pagar
+
+Tudo o que foi lançado e ainda não foi pago aparece em **Contas a pagar**, do vencimento mais antigo para o mais novo. As vencidas ficam em vermelho. Clique em **Pagar**, confira a data, o valor (a conta de energia, por exemplo, pode vir diferente) e a forma, e confirme. A conta passa a contar no resultado do mês em que foi paga.
+
+O Painel avisa o gerente e o administrador sobre contas vencidas e as que vencem nos próximos 7 dias. Para apagar um lançamento errado, ou todas as parcelas que ainda faltam de uma série, abra a conta em **Pagar**: os botões de excluir aparecem para o administrador.
+
+## Despesa ou investimento?
+
+**Investimento** é a compra de algo que vai durar e ser usado por muito tempo: máquina, móveis, reforma, equipamento. Ele fica fora do **resultado da operação** e aparece separado, em **Investimentos pagos** e **Resultado após investimentos**. Assim dá para ver se o dia a dia do ateliê dá lucro e quanto sobra depois de pagar os investimentos.
+
+Produto de limpeza, tinta, aluguel, salário e comissão são **despesa da operação**.
+
+## Custo de material (estimado)
+
+Soma o custo de material cadastrado em cada serviço (Configurações › Serviços) nas OS abertas no mês. Exemplo: R$ 35 de material em cada tingimento. É uma estimativa e **não entra no resultado**. Se a compra do material também for lançada como despesa, ela já está no resultado: não some as duas.
+
+## Pagamentos da equipe
+
+Os pagamentos do sapateiro, da lavadora e de outras pessoas entram aqui sozinhos, como despesa "Pessoal", quando a semana é fechada em [Equipe e produção](equipe).
 
 ## Resultado por unidade
 
@@ -995,13 +1028,57 @@ Feche o mês depois de conferir com o extrato. Se precisar corrigir, **Reabrir m
 `
 },
 {
+  slug:"equipe",
+  titulo:"Equipe e produção: quem fez cada serviço e o fechamento de sexta",
+  categoria:"gestao",
+  resumo:"Cadastro da equipe (com ou sem login), quem fez cada serviço, comissão do sapateiro, fixo semanal e fechamento.",
+  tags:["equipe","sapateiro","lavadora","comissão","comissao","produção","35%","semanal","pagar equipe","quem fez","fechamento","sexta","extrato","gerente"],
+  telas:["equipe"],
+  papeis:["gerente"],
+  corpo:`
+A tela **Equipe e produção** é do gerente e do administrador. A semana vai de **sábado a sexta**, e o pagamento é na sexta.
+
+## 1. Cadastrar as pessoas (administrador)
+
+Em **Pessoas e regras**, clique em **Cadastrar pessoa**. Informe o nome, a função, a unidade onde trabalha e como a pessoa recebe:
+
+- **Percentual da produção:** por exemplo, 35% dos serviços de Consertos. Marque as categorias que entram.
+- **Valor fixo por semana:** por exemplo, R$ 175 da lavadora.
+- **Não recebe por aqui:** quem faz serviços, mas não ganha comissão, como o Gustavo. Cadastre essas pessoas também, para dar para marcar que foram elas que fizeram.
+
+A pessoa **não precisa ter login**. Quem tem pode ser ligada ao usuário dela, mas isso é opcional.
+
+A regra vale a partir da data informada. Mudar o percentual cria uma regra nova a partir dessa data, e as semanas já fechadas não mudam.
+
+## 2. Marcar quem fez cada serviço
+
+Em **Semana e fechamento** aparecem os serviços que contaram na semana. Em cada um, escolha **quem fez**: o campo começa em branco. Marque **Mostrar só os sem quem fez** para ver o que falta.
+
+Só entra na comissão de uma pessoa o serviço marcado com o nome dela, nas categorias da regra dela. Se o Gustavo fez um conserto para ganhar agilidade, marque **Gustavo**: o serviço fica registrado e não gera pagamento.
+
+A recepção não precisa saber disso: quem marca é o gerente ou o administrador, nesta tela.
+
+## 3. Fechar a semana na sexta
+
+O quadro **Fechamento de sexta** mostra a prévia de cada pessoa: a regra, a produção e quanto vai receber. Se houver divergência, desmarque **pagar** e escreva o motivo.
+
+Clique em **Fechar semana e lançar pagamentos** e confirme. A semana fica travada, e cada pagamento vira uma despesa "Pessoal" paga no [Financeiro](financeiro), com a data da sexta. Só o administrador reabre uma semana fechada. Ao reabrir, os pagamentos lançados são apagados.
+
+## Pagamentos anteriores
+
+Mostra, por pessoa, tudo o que foi pago em cada semana, com a produção e a regra da época.
+
+> **Regra de produção a confirmar:** em Pessoas e regras, o administrador define quando o serviço conta na semana (quando fica pronto, quando é entregue ou quando a OS é aberta) e sobre qual valor o percentual é calculado (cobrado com desconto, tabela ou só depois de pago). Enquanto não for confirmada com a operação, aparece um aviso amarelo no topo da tela.
+`
+},
+{
   slug:"notas-fiscais",
   titulo:"Notas fiscais (Emissor Nacional)",
   categoria:"gestao",
   resumo:"A fila de notas pendentes, a ficha de emissão e como registrar a nota emitida.",
   tags:["nota","nfs-e","nfse","fiscal","emitir","emissor nacional","nota fiscal","xml","pdf"],
   telas:["notas"],
-  papeis:["contador"],
+  papeis:["contador","gerente"],
   corpo:`
 A nota é emitida no **Emissor Nacional da NFS-e** (nfse.gov.br), fora do sistema. O sistema organiza a fila e deixa os dados prontos para copiar.
 
@@ -1123,6 +1200,10 @@ Em **dias úteis**, contados pelo calendário de cada loja. Ao abrir a OS, o par
 ## Desativar
 
 Desmarque **Ativo**. O serviço some da Nova OS e continua nas OS antigas e nos relatórios.
+
+## Custo de material
+
+Na coluna **Custo material**, informe quanto se gasta de material em cada serviço (ex.: R$ 35 de tinta em cada tingimento). O Financeiro mostra o custo de material estimado do mês. Esse valor é só uma estimativa e não entra no resultado.
 `
 },
 {
@@ -1224,6 +1305,10 @@ Em **Configurações › Permissões por perfil** o administrador marca quais te
 | Contador | Financeiro, Relatórios, Notas fiscais |
 
 > A permissão decide o que aparece no menu. O que cada função pode gravar é protegido no banco: quem não é administrador não cancela OS (só pede), não muda valores nem pagamentos já registrados, e vê Financeiro e Relatórios só para consulta.
+
+## Gerente
+
+O perfil **Gerente** é para quem cuida da operação sem ser administrador. Ele vê todas as lojas, abre OS em qualquer uma, lança e paga despesas, marca quem fez cada serviço e fecha a semana da equipe. Não muda configurações, não cancela OS nem altera valores (só pede, como a atendente) e não vê o relatório de descontos. Não precisa escolher loja ao cadastrar.
 `
 },
 {
@@ -1273,38 +1358,46 @@ Registra sozinha quem criou, alterou ou apagou cada OS, venda, despesa, configur
 /* Frases que as pessoas digitam na ajuda, apontando para o artigo que resolve.
    As primeiras de cada função aparecem em "Mais procurados". */
 window.AJ_TAREFAS = [
-  { quero:"Abrir uma OS",                                 slug:"abrir-os",          papeis:["atendente"] },
-  { quero:"Avisar o cliente que o tênis está pronto",     slug:"avisar-pronto",     papeis:["atendente"] },
-  { quero:"Receber o pagamento e entregar",               slug:"entregar",          papeis:["atendente"] },
-  { quero:"Achar o tênis pronto na prateleira",           slug:"nichos",            papeis:["atendente"] },
-  { quero:"Organizar a prateleira de prontos",            slug:"nichos",            papeis:["atendente"] },
-  { quero:"Enviar os pares para a central",               slug:"enviar-central",    papeis:["atendente"] },
-  { quero:"Receber e concluir os pares na central",       slug:"central-receber",   papeis:["central"] },
-  { quero:"Imprimir ou reimprimir a etiqueta",            slug:"etiqueta",          papeis:["atendente"] },
-  { quero:"Ver o que precisa de atenção hoje",            slug:"painel",            papeis:["atendente","central"] },
-  { quero:"Lançar uma despesa ou fechar o mês",           slug:"financeiro",        papeis:["contador"] },
-  { quero:"Emitir a nota fiscal de uma OS",               slug:"notas-fiscais",     papeis:["contador"] },
-  { quero:"Ver os relatórios do mês",                     slug:"relatorios",        papeis:["contador"] },
-  { quero:"Achar uma OS pelo lacre ou pelo telefone",     slug:"buscar-os",         papeis:["atendente","central"] },
-  { quero:"Mandar a OS para o cliente no WhatsApp",       slug:"whatsapp-os",       papeis:["atendente"] },
-  { quero:"Cliente que já veio: preencher o cadastro",    slug:"cliente-cadastrado",papeis:["atendente"] },
-  { quero:"Registrar sinal ou pagamento na entrada",      slug:"pagamento-entrada", papeis:["atendente"] },
-  { quero:"Dar desconto",                                  slug:"pagamento-entrada", papeis:["atendente"] },
-  { quero:"Vender meia ou palmilha no balcão",            slug:"venda-balcao",      papeis:["atendente"] },
-  { quero:"Conferir o caixa no fim do dia",               slug:"caixa-do-dia",      papeis:["atendente"] },
-  { quero:"Pagar o motoboy com o dinheiro do caixa",      slug:"caixa-saida",       papeis:["atendente"] },
-  { quero:"Desfazer uma etapa marcada errado",            slug:"corrigir-etapa",    papeis:["atendente","central"] },
-  { quero:"Cancelar uma OS",                              slug:"cancelar-os",       papeis:["atendente"] },
-  { quero:"Pedir o cancelamento de uma OS",               slug:"cancelar-os",       papeis:["atendente","central"] },
+  { quero:"Lançar o aluguel dos próximos 12 meses",       slug:"financeiro",        papeis:["gerente","contador"] },
+  { quero:"Lançar uma compra parcelada (máquina em 20x)", slug:"financeiro",        papeis:["gerente","contador"] },
+  { quero:"Pagar uma conta lançada",                      slug:"financeiro",        papeis:["gerente","contador"] },
+  { quero:"Saber se é despesa ou investimento",           slug:"financeiro",        papeis:["gerente","contador"] },
+  { quero:"Marcar quem fez cada serviço",                 slug:"equipe",            papeis:["gerente"] },
+  { quero:"Fechar a semana e pagar o sapateiro",          slug:"equipe",            papeis:["gerente"] },
+  { quero:"Cadastrar o sapateiro ou a lavadora",          slug:"equipe",            papeis:[] },
+  { quero:"Ver os descontos dados no mês",                slug:"relatorios",        papeis:[] },
+  { quero:"Abrir uma OS",                                 slug:"abrir-os",          papeis:["atendente","gerente"] },
+  { quero:"Avisar o cliente que o tênis está pronto",     slug:"avisar-pronto",     papeis:["atendente","gerente"] },
+  { quero:"Receber o pagamento e entregar",               slug:"entregar",          papeis:["atendente","gerente"] },
+  { quero:"Achar o tênis pronto na prateleira",           slug:"nichos",            papeis:["atendente","gerente"] },
+  { quero:"Organizar a prateleira de prontos",            slug:"nichos",            papeis:["atendente","gerente"] },
+  { quero:"Enviar os pares para a central",               slug:"enviar-central",    papeis:["atendente","gerente"] },
+  { quero:"Receber e concluir os pares na central",       slug:"central-receber",   papeis:["central","gerente"] },
+  { quero:"Imprimir ou reimprimir a etiqueta",            slug:"etiqueta",          papeis:["atendente","gerente"] },
+  { quero:"Ver o que precisa de atenção hoje",            slug:"painel",            papeis:["atendente","central","gerente"] },
+  { quero:"Lançar uma despesa ou fechar o mês",           slug:"financeiro",        papeis:["contador","gerente"] },
+  { quero:"Emitir a nota fiscal de uma OS",               slug:"notas-fiscais",     papeis:["contador","gerente"] },
+  { quero:"Ver os relatórios do mês",                     slug:"relatorios",        papeis:["contador","gerente"] },
+  { quero:"Achar uma OS pelo lacre ou pelo telefone",     slug:"buscar-os",         papeis:["atendente","central","gerente"] },
+  { quero:"Mandar a OS para o cliente no WhatsApp",       slug:"whatsapp-os",       papeis:["atendente","gerente"] },
+  { quero:"Cliente que já veio: preencher o cadastro",    slug:"cliente-cadastrado",papeis:["atendente","gerente"] },
+  { quero:"Registrar sinal ou pagamento na entrada",      slug:"pagamento-entrada", papeis:["atendente","gerente"] },
+  { quero:"Dar desconto",                                  slug:"pagamento-entrada", papeis:["atendente","gerente"] },
+  { quero:"Vender meia ou palmilha no balcão",            slug:"venda-balcao",      papeis:["atendente","gerente"] },
+  { quero:"Conferir o caixa no fim do dia",               slug:"caixa-do-dia",      papeis:["atendente","gerente"] },
+  { quero:"Pagar o motoboy com o dinheiro do caixa",      slug:"caixa-saida",       papeis:["atendente","gerente"] },
+  { quero:"Desfazer uma etapa marcada errado",            slug:"corrigir-etapa",    papeis:["atendente","central","gerente"] },
+  { quero:"Cancelar uma OS",                              slug:"cancelar-os",       papeis:["atendente","gerente"] },
+  { quero:"Pedir o cancelamento de uma OS",               slug:"cancelar-os",       papeis:["atendente","central","gerente"] },
   { quero:"Aprovar um pedido de cancelamento",            slug:"cancelar-os",       admin:true },
-  { quero:"Lançar uma OS que esqueci de abrir no dia",    slug:"abrir-os",          papeis:["atendente"] },
-  { quero:"Achar uma OS do talão de papel",               slug:"buscar-os",         papeis:["atendente","central"] },
-  { quero:"Ordenar a lista de ordens",                    slug:"buscar-os",         papeis:["atendente","central"] },
+  { quero:"Lançar uma OS que esqueci de abrir no dia",    slug:"abrir-os",          papeis:["atendente","gerente"] },
+  { quero:"Achar uma OS do talão de papel",               slug:"buscar-os",         papeis:["atendente","central","gerente"] },
+  { quero:"Ordenar a lista de ordens",                    slug:"buscar-os",         papeis:["atendente","central","gerente"] },
   { quero:"Atualizar o sistema para a versão nova",       slug:"nova-versao" },
   { quero:"Escolher o que cada função vê no menu",        slug:"usuarios",          admin:true },
   { quero:"Trocar minha senha",                           slug:"entrar-e-senha" },
   { quero:"Esqueci minha senha",                          slug:"entrar-e-senha" },
-  { quero:"Entender o que significa cada parte da etiqueta", slug:"etiqueta",       papeis:["atendente"] },
+  { quero:"Entender o que significa cada parte da etiqueta", slug:"etiqueta",       papeis:["atendente","gerente"] },
   { quero:"Dar acesso a um funcionário novo",             slug:"usuarios",          admin:true },
   { quero:"Mudar o preço de um serviço",                  slug:"servicos-precos",   admin:true },
   { quero:"Criar uma mensagem pronta de WhatsApp",        slug:"modelos-whatsapp",  admin:true },

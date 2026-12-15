@@ -67,7 +67,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612151045"></script>
+<script src="tabela.js?v=202612151230"></script>
 </head>
 <body class="carregando">
 <style>
@@ -756,6 +756,8 @@ nav.tabs a{font-size:14px!important;font-weight:600!important}
  td{padding:10px 8px}
  table{font-size:14px}
 }
+.c-inv{background:light-dark(#e8f0ff,#1c2a52)!important;color:light-dark(#2f5fc4,#9dbcff)!important}
+.warn-t{color:var(--org);font-weight:700}
 </style>
 <aside class="side" id="side" hidden aria-label="Menu"></aside>
 <main id="app"><p class="empty boot">Carregando o sistema…</p></main>
@@ -763,10 +765,10 @@ nav.tabs a{font-size:14px!important;font-weight:600!important}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612151045"></script>
+<script src="config.js?v=202612151230"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612151045"></script>
+<script src="supa.js?v=202612151230"></script>
 
-<script src="app.js?v=202612151045"></script>
+<script src="app.js?v=202612151230"></script>
 </body>
 </html>
