@@ -144,7 +144,7 @@ def capturar():
                                       'serv.prazo': '.cfg-sec[data-sec=servicos] tbody tr >> nth=0 >> input >> nth=3', 'serv.salvar': '.cfg-sec[data-sec=servicos] [data-act=salvarServ] >> nth=0'}, 860),
             ('mensagens', 'cfg_msg', {'msg.novo': '[data-act=msgNovo]', 'msg.nome': '#mfNome', 'msg.vars': '.var-chip >> nth=0', 'msg.prev': '#mfPrev', 'msg.salvar': '[data-act=msgSalvar]'}, 1200),
             ('usuarios', 'cfg_usu', {'usu.funcao': 'tr[data-usu=u-bia] [data-uu=papel]', 'usu.loja': 'tr[data-usu=u-bia] [data-uu=unidade]', 'usu.salvar': 'tr[data-usu=u-bia] [data-act=salvarUsu]'}, 760),
-            ('permissoes', 'cfg_perm', {'perm.marca': 'input[data-perm=atendente][data-tela=relatorios]', 'perm.padrao': '[data-act=permPadrao]', 'perm.salvar': '[data-act=salvarPerm]'}, 1100),
+            ('permissoes', 'cfg_perm', {'perm.marca': 'input[data-perm=atendente][data-tela=relatorios]', 'perm.padrao': '[data-act=permPadrao]', 'perm.salvar': '[data-act=salvarPerm]'}, 1300),
             ('notif', 'cfg_notif', {'notif.ativar': '[data-act=ativarPush]', 'notif.teste': '[data-act=testePush], [data-act=ativarPush]'}, 560),
         ]:
             ir(pg, '#config', 700)

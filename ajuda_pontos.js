@@ -296,7 +296,15 @@ window.AJ_PONTOS = {
  },
  "perm.marca": {
   "x": 64.48,
-  "y": 40.95
+  "y": 34.65
+ },
+ "perm.padrao": {
+  "x": 78.41,
+  "y": 87.98
+ },
+ "perm.salvar": {
+  "x": 89.62,
+  "y": 87.98
  },
  "notif.ativar": {
   "x": 32.49,
