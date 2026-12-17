@@ -1329,11 +1329,11 @@ As marcas aparecem como sugestão no campo **Marca** da Nova OS. Se a atendente 
 },
 {
   slug:"espaco-auditoria",
-  titulo:"Espaço do banco e auditoria",
+  titulo:"Auditoria, alertas de segurança e espaço do banco",
   categoria:"config",
-  resumo:"Quanto do plano está usado, como liberar espaço e quem alterou o quê.",
-  tags:["espaço","banco","limite","fotos","apagar fotos","auditoria","log","quem alterou","acessos","login"],
-  telas:["config"],
+  resumo:"Quem alterou o quê, alertas de segurança automáticos, relatório e espaço do banco.",
+  tags:["espaço","banco","limite","fotos","apagar fotos","auditoria","log","quem alterou","acessos","login","alerta","segurança","relatório","pdf","invasão","senha"],
+  telas:["config","auditoria"],
   admin:true,
   corpo:`
 ## Espaço usado
@@ -1344,13 +1344,33 @@ O plano gratuito do Supabase tem 500 MB de banco e 1 GB de arquivos. A barra mos
 
 ## Auditoria
 
-Registra sozinha quem criou, alterou ou apagou cada OS, venda, despesa, configuração e acesso, guardando só o que mudou.
+Fica no menu **Sistema › Auditoria**, só para administradores. Registra sozinha quem criou, alterou ou apagou cada OS, venda, despesa, configuração, usuário e pessoa da equipe, e cada entrada, saída e troca de senha. Guarda só o que mudou. Ninguém consegue alterar nem apagar esse histórico pelo sistema.
 
-- **Só acessos (logins):** entradas, saídas e trocas de senha, com aparelho e IP.
-- Busque por OS, pessoa ou assunto.
-- Acessos ficam 90 dias; as demais alterações, 24 meses. A limpeza é automática.
+- **Filtros:** o que aconteceu (incluiu, alterou, excluiu, entrou, saiu, trocou a senha), onde (OS, despesas, equipe, usuários, acessos…), período e busca por número da OS, registro ou e-mail.
+- **Detalhes** em texto: o que mudou, com valores e datas já formatados. Nos acessos aparecem o IP e o navegador (ex.: Chrome / Windows, Safari / iPhone).
+- **Quem: "direto no banco"** quer dizer que a mudança foi feita no Supabase, fora do sistema, por quem tem acesso técnico.
+- **Gerar relatório** abre o histórico filtrado em uma página para imprimir ou salvar em PDF.
+- Acessos ficam 90 dias, as demais alterações 24 meses e os alertas vistos 12 meses. A limpeza é automática.
 
-> Use a auditoria para responder "quem mudou o preço desta OS?" ou "quem entregou este par?".
+## Alertas de segurança
+
+O banco cria os alertas sozinho quando algo foge do normal. Enquanto houver alerta não visto, aparece uma **faixa vermelha** no topo para os administradores, em qualquer tela. Clique em **Ver alertas**, confira cada um e clique em **Marcar como visto**.
+
+| Alerta | Quando aparece |
+| --- | --- |
+| Aparelho ou navegador novo | A pessoa entrou de um aparelho ou navegador que nunca tinha usado |
+| Rede de internet nova | Entrou de uma rede (provedor ou local) nunca usada por ela |
+| Fora do horário | Entrada entre 22h e 6h |
+| Muitas exclusões | 5 ou mais registros apagados pela mesma pessoa em 10 minutos |
+| Usuários | Usuário criado, removido ou com função ou loja alterada |
+| Direto no banco | Alteração feita no Supabase, fora do sistema (no máximo um alerta a cada 30 minutos) |
+| Desconto alto | Desconto acima de 20% em uma OS |
+| Data retroativa | OS lançada com data retroativa, com o motivo |
+| Pagamento alterado | Pagamento já registrado em uma OS foi alterado |
+
+> Um alerta não quer dizer que houve problema: a primeira entrada pelo celular novo de uma atendente também gera alerta. Serve para você saber e conferir. Se não reconhecer uma entrada, troque a senha da pessoa em Configurações › Usuários.
+
+> Use o histórico para responder "quem mudou o preço desta OS?" ou "quem entregou este par?".
 `
 }
 ];
@@ -1364,8 +1384,8 @@ window.AJ_TAREFAS = [
   { quero:"Saber se é despesa ou investimento",           slug:"financeiro",        papeis:["gerente","contador"] },
   { quero:"Marcar quem fez cada serviço",                 slug:"equipe",            papeis:["gerente"] },
   { quero:"Fechar a semana e pagar o sapateiro",          slug:"equipe",            papeis:["gerente"] },
-  { quero:"Cadastrar o sapateiro ou a lavadora",          slug:"equipe",            papeis:[] },
-  { quero:"Ver os descontos dados no mês",                slug:"relatorios",        papeis:[] },
+  { quero:"Cadastrar o sapateiro ou a lavadora",          slug:"equipe",            admin:true },
+  { quero:"Ver os descontos dados no mês",                slug:"relatorios",        admin:true },
   { quero:"Abrir uma OS",                                 slug:"abrir-os",          papeis:["atendente","gerente"] },
   { quero:"Avisar o cliente que o tênis está pronto",     slug:"avisar-pronto",     papeis:["atendente","gerente"] },
   { quero:"Receber o pagamento e entregar",               slug:"entregar",          papeis:["atendente","gerente"] },
@@ -1406,6 +1426,8 @@ window.AJ_TAREFAS = [
   { quero:"Ver os clientes que sumiram",                  slug:"clientes",          admin:true },
   { quero:"Receber o resumo das 7h30 no celular",         slug:"notificacoes",      admin:true },
   { quero:"Saber quem alterou uma OS",                    slug:"espaco-auditoria",  admin:true },
+  { quero:"Ver os alertas de segurança",                  slug:"espaco-auditoria",  admin:true },
+  { quero:"Gerar relatório da auditoria em PDF",          slug:"espaco-auditoria",  admin:true },
   { quero:"Entender a opção de lacres pré-numerados",     slug:"lacres",            admin:true },
   { quero:"Mudar a taxa da maquininha",                   slug:"formas-pagamento",  admin:true },
   { quero:"Instalar o sistema no celular",                slug:"celular" }

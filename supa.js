@@ -54,7 +54,13 @@ window.AtelieDB={sb,
   downloads:{async save({filename,data}){const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/i.test(filename)?'text/csv;charset=utf-8':'application/octet-stream'});
       const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);return {status:'saved'}}},
   async uso(){const {data,error}=await sb.rpc('uso_banco');if(error)throw erro(error);return data},
-  async auditoria({chave,limite=300}={}){let q=sb.from('auditoria').select('id,em,usuario,tabela,chave,acao,mudou').order('em',{ascending:false}).limit(limite);if(chave)q=q.ilike('chave','%'+chave+'%');const {data,error}=await q;if(error)throw erro(error);return data},
+  async auditoria({chave,acao,onde,de,ate,limite=500}={}){let q=sb.from('auditoria').select('id,em,usuario,tabela,chave,acao,mudou').order('em',{ascending:false}).limit(limite);
+    if(chave)q=q.ilike('chave','%'+chave+'%');if(acao)q=q.eq('acao',acao);
+    if(onde==='acesso'||onde==='perfis')q=q.eq('tabela',onde);else if(onde){q=q.eq('tabela','docs').ilike('chave',onde+'/%')}
+    if(de)q=q.gte('em',de+'T00:00:00-03:00');if(ate)q=q.lte('em',ate+'T23:59:59.999-03:00');
+    const {data,error}=await q;if(error)throw erro(error);return data},
+  async alertas(limite=200){const {data,error}=await sb.from('alertas').select('id,em,tipo,texto,usuario,chave,visto_em,visto_por').order('em',{ascending:false}).limit(limite);if(error)throw erro(error);return data},
+  async marcarAlertas(ids){const {data,error}=await sb.rpc('marcar_alertas_vistos',{p_ids:ids&&ids.length?ids:null});if(error)throw erro(error);return data},
   async apagarArquivos(paths){for(let i=0;i<paths.length;i+=100){const {error}=await sb.storage.from('arquivos').remove(paths.slice(i,i+100));if(error)throw erro(error)}},
   async urlArquivo(path){const c=(window.__blobCache=window.__blobCache||{});const ag=Date.now();if(c[path]&&c[path].ate>ag)return c[path].url;
     const {data,error}=await sb.storage.from('arquivos').createSignedUrl(path,3600);if(error)return '';c[path]={url:data.signedUrl,ate:ag+3300e3};return data.signedUrl}

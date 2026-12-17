@@ -24,27 +24,27 @@ window.AJ_PONTOS = {
  },
  "painel.acoes": {
   "x": 59.22,
-  "y": 16.48
+  "y": 21.31
  },
  "painel.kpis": {
   "x": 25.72,
-  "y": 25.3
+  "y": 30.14
  },
  "painel.pipe": {
   "x": 47.08,
-  "y": 40.21
+  "y": 45.05
  },
  "painel.hoje": {
   "x": 86.39,
-  "y": 42.31
+  "y": 47.15
  },
  "painel.lista": {
   "x": 47.08,
-  "y": 90.29
+  "y": 95.12
  },
  "painel.parados": {
   "x": 94.1,
-  "y": 60.19
+  "y": 65.02
  },
  "ajuda.campo": {
   "x": 50.0,
@@ -60,75 +60,75 @@ window.AJ_PONTOS = {
  },
  "fluxo.coluna1": {
   "x": 27.89,
-  "y": 21.11
+  "y": 27.44
  },
  "fluxo.lacre": {
   "x": 26.07,
-  "y": 43.28
+  "y": 49.61
  },
  "fluxo.prazo": {
-  "x": 31.64,
-  "y": 43.28
+  "x": 31.53,
+  "y": 49.61
  },
  "fluxo.romaneio": {
   "x": 25.19,
-  "y": 38.11
+  "y": 44.44
  },
  "fluxo.enviarTodos": {
   "x": 27.84,
-  "y": 33.44
+  "y": 39.78
  },
  "fluxo.enviar1": {
   "x": 27.18,
-  "y": 56.0
+  "y": 62.33
  },
  "fluxo.recebido": {
   "x": 43.1,
-  "y": 59.83
+  "y": 66.17
  },
  "fluxo.concluir": {
   "x": 56.36,
-  "y": 44.72
+  "y": 51.06
  },
  "fluxo.chegou": {
   "x": 74.09,
-  "y": 59.22
+  "y": 65.56
  },
  "fluxo.romaneioVolta": {
   "x": 72.19,
-  "y": 38.11
+  "y": 44.44
  },
  "fluxo.avisar": {
   "x": 88.04,
-  "y": 61.28
+  "y": 67.61
  },
  "fluxo.cliente": {
   "x": 90.56,
-  "y": 53.42
+  "y": 59.75
  },
  "fluxo.nicho": {
   "x": 87.89,
-  "y": 40.28
+  "y": 46.61
  },
  "fluxo.conferencia": {
   "x": 90.48,
-  "y": 35.67
+  "y": 42.0
  },
  "ordens.busca": {
   "x": 40.41,
-  "y": 25.07
+  "y": 32.57
  },
  "ordens.situacao": {
   "x": 78.04,
-  "y": 25.07
+  "y": 32.57
  },
  "ordens.linha": {
   "x": 59.22,
-  "y": 51.18
+  "y": 58.68
  },
  "ordens.ordenar": {
   "x": 48.33,
-  "y": 44.24
+  "y": 51.74
  },
  "osp.avisar": {
   "x": 33.16,
@@ -152,67 +152,67 @@ window.AJ_PONTOS = {
  },
  "avisos.lista": {
   "x": 30.75,
-  "y": 36.13
+  "y": 42.76
  },
  "avisos.detalhe": {
   "x": 70.06,
-  "y": 32.09
+  "y": 38.72
  },
  "avisos.agora": {
   "x": 37.79,
-  "y": 21.66
+  "y": 28.28
  },
  "rel.periodo": {
   "x": 77.37,
-  "y": 8.64
+  "y": 13.82
  },
  "rel.kpis": {
   "x": 29.9,
-  "y": 20.92
+  "y": 26.1
  },
  "rel.evo": {
   "x": 80.81,
-  "y": 46.26
+  "y": 51.44
  },
  "cli.kpis": {
   "x": 29.9,
-  "y": 26.58
+  "y": 33.21
  },
  "cli.busca": {
   "x": 40.47,
-  "y": 40.55
+  "y": 47.17
  },
  "cli.ordem": {
   "x": 63.61,
-  "y": 40.55
+  "y": 47.17
  },
  "cli.linha": {
   "x": 59.22,
-  "y": 54.03
+  "y": 60.66
  },
  "fin.mes": {
   "x": 26.76,
-  "y": 11.3
+  "y": 15.1
  },
  "fin.kpis": {
   "x": 27.95,
-  "y": 19.64
+  "y": 23.44
  },
  "fin.csv": {
   "x": 37.98,
-  "y": 11.38
+  "y": 15.18
  },
  "fin.fechar": {
   "x": 46.89,
-  "y": 11.38
+  "y": 15.18
  },
  "fin.despesa": {
   "x": 24.88,
-  "y": 94.69
+  "y": 98.49
  },
  "notas.emitir": {
   "x": 92.46,
-  "y": 71.88
+  "y": 78.51
  },
  "nfe.copiar": {
   "x": 92.48,
@@ -300,11 +300,11 @@ window.AJ_PONTOS = {
  },
  "perm.padrao": {
   "x": 78.41,
-  "y": 93.75
+  "y": 97.17
  },
  "perm.salvar": {
   "x": 89.62,
-  "y": 93.75
+  "y": 97.17
  },
  "notif.ativar": {
   "x": 32.49,
@@ -316,15 +316,15 @@ window.AJ_PONTOS = {
  },
  "perfil.foto": {
   "x": 35.21,
-  "y": 29.45
+  "y": 36.08
  },
  "perfil.nome": {
   "x": 38.14,
-  "y": 43.17
+  "y": 49.8
  },
  "perfil.senha": {
   "x": 74.6,
-  "y": 28.2
+  "y": 34.83
  },
  "nova.tel": {
   "x": 31.0,

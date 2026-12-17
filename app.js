@@ -102,7 +102,7 @@ let rq=0;
 function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=document.activeElement;if(a&&a.matches('input,select,textarea')&&!a.matches('[type=file]')&&(a.closest('#app')||a.closest('#modal'))){S.pending=true;return}renderAll()})}
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(schedule,60)}});
 
-const TELAS=[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['equipe','Equipe e produção'],['notas','Notas fiscais'],['config','Configurações'],['ajuda','Central de ajuda']];
+const TELAS=[['painel','Painel'],['avisos','Avisos do dia'],['relatorios','Relatórios'],['clientes','Clientes'],['nova','Nova OS'],['ordens','Ordens'],['producao','Fluxo dos pares'],['caixa','Caixa'],['financeiro','Financeiro'],['equipe','Equipe e produção'],['notas','Notas fiscais'],['config','Configurações'],['auditoria','Auditoria'],['ajuda','Central de ajuda']];
 // telas que cada perfil pode receber (respeita o que o banco deixa cada perfil gravar)
 const PERM_OPC={gerente:['painel','nova','ordens','producao','caixa','clientes','relatorios','financeiro','equipe','notas'],atendente:['painel','nova','ordens','producao','caixa','clientes','relatorios','financeiro','notas'],central:['producao','painel','ordens','clientes','relatorios','financeiro','notas'],contador:['painel','ordens','clientes','relatorios','financeiro','notas']};
 const PERM_PAD={gerente:['painel','nova','ordens','producao','caixa','clientes','relatorios','financeiro','equipe','notas'],atendente:['painel','nova','ordens','producao','caixa'],central:['producao','painel','ordens'],contador:['financeiro','relatorios','notas']};
@@ -115,9 +115,9 @@ function viewsDoPapel(){const p=papel();if(!p)return [];if(p==='dono')return TEL
 
 const ICON={ajuda:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 16.8h.01"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',painel:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',nova:'<path d="M12 5v14M5 12h14"/>',ordens:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  producao:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',caixa:'<path d="M3 7h18v12H3zM3 11h18M7 15h3"/>',relatorios:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
- financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ financeiro:'<path d="M4 7h16v12H4zM16 13h2M4 7l3-3h10l3 3"/>',notas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',auditoria:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4"/>',config:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
  mais:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',equipe:'<path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20a6 6 0 0 1 12 0M14 14.3A6 6 0 0 1 22 20"/>',clientes:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',usu1:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21a8 8 0 0 1 16 0"/>',sino:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',avisos:'<path d="M3 10v4h3l6 4V6l-6 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',lavar:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',marca:'<path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/>',loja:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',usu:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',banco:'<path d="M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',senha:'<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v2h3v-2h2v-2h2l1.1-1.1A4 4 0 0 1 15 7zM16 10h.01"/>',sair:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',busca:'<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',seta:'<path d="M15 6l-6 6 6 6"/>'};
-const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','clientes','financeiro','equipe','notas']],['Sistema',['config','ajuda']]];
+const GRUPOS=[['Operação',['painel','avisos','nova','ordens','producao','caixa']],['Gestão',['relatorios','clientes','financeiro','equipe','notas']],['Sistema',['config','auditoria','ajuda']]];
 function navGrupos(vs,v,extra=''){const nome=Object.fromEntries(vs);const usados=new Set();let h='';
   const item=k=>`<a href="#${k}" class="sd-i${k===v?' on':''}" title="${esc(nome[k])}"${k===v?' aria-current="page"':''}${extra}>${ico(k)}<span>${esc(nome[k])}</span></a>`;
   GRUPOS.forEach(([g,ks])=>{const its=vs.map(x=>x[0]).filter(k=>ks.includes(k));if(!its.length)return;its.forEach(k=>usados.add(k));h+=`<div class="sd-g">${g}</div>`+its.map(item).join('')});
@@ -266,7 +266,7 @@ function renderAll(){document.body.classList.remove('carregando');setTimeout(che
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
   S.nfRendered=false;
   if(v==='ajuda'){const k=p+'|'+S.ajArt;if(S.ajRendered===k&&$('.aj')){renderModal();return}S.ajRendered=k}else S.ajRendered=null;
-  app.innerHTML=({ajuda:vAjuda,perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,equipe:vEquipe,notas:vNotas,config:vConfig}[v]||(()=>''))();
+  app.innerHTML=({ajuda:vAjuda,perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,equipe:vEquipe,notas:vNotas,config:vConfig,auditoria:vAuditoria}[v]||(()=>''))();if(v!=='auditoria'&&p==='dono'&&S.alertasN)app.insertAdjacentHTML('afterbegin',faixaAlertas());
   if(v==='nova')S.nfRendered=true;
   if(v==='ajuda')ajLigar();
   
@@ -1383,6 +1383,45 @@ function htmlEqCadastro(dono){const l=Object.values(S.equipe||{}).sort((a,b)=>(a
    ${dono?`<div class="grid"><label>O serviço conta na semana<select data-eqc="momento">${Object.entries(EQ_MOM).map(([k,n])=>`<option value="${k}"${c.momento===k?' selected':''}>${n}</option>`).join('')}</select></label><label>O percentual é calculado sobre o<select data-eqc="base">${Object.entries(EQ_BASE).map(([k,n])=>`<option value="${k}"${c.base===k?' selected':''}>${n}</option>`).join('')}</select></label><label>Situação<select data-eqc="confirmado"><option value="0"${!c.confirmado?' selected':''}>A confirmar com a operação</option><option value="1"${c.confirmado?' selected':''}>Confirmada</option></select></label></div><p><button class="btn p" data-act="eqCfgSalvar">Salvar regra</button></p>`
    :`<p>O serviço conta ${EQ_MOM[c.momento]}; o percentual é sobre o ${EQ_BASE[c.base]}.</p>`}</div>`;
   return h}
+/* ============ AUDITORIA E ALERTAS (só administrador) ============ */
+const AUD_ACAO={I:['Incluiu','ok'],U:['Alterou','info'],D:['Excluiu','bad'],L:['Entrou','ok'],O:['Saiu','neu'],S:['Trocou a senha','warn']};
+const AUD_ONDE={os:'OS',desp:'Despesas',vendas:'Vendas no balcão',clientes:'Clientes',cfg:'Configurações',servicos:'Serviços e preços',unidades:'Unidades',marcas:'Marcas',equipe:'Equipe',prod:'Quem fez (equipe)',fechsem:'Fechamento da equipe',fech:'Fechamento do mês',acesso:'Acesso ao sistema',perfis:'Usuários e perfis'};
+const AUD_CAMPO={desc:'descrição',cat:'categoria',valor:'valor',total:'total',subtotal:'tabela',desconto:'desconto',motivoDesc:'motivo do desconto',status:'situação',data:'data',venc:'vencimento',pagoEm:'pago em',forma:'forma',natureza:'natureza',nome:'nome',papel:'função',unidade:'loja',preco:'preço',custoMat:'custo de material',numFmt:'OS',funcao:'função',ativo:'ativo',sla:'prazo',permissoes:'permissões',loja:'loja',regras:'regras',parc:'parcela',de:'de',tipo:'tipo',fechado:'fechado'};
+const AUD_DINHEIRO=new Set(['valor','total','subtotal','desconto','preco','custoMat','prod']);
+function audOnde(r){if(r.tabela==='acesso')return AUD_ONDE.acesso;if(r.tabela==='perfis')return AUD_ONDE.perfis;const c=r.chave.split('/')[0];return AUD_ONDE[c]||c}
+function audNum(r){if(r.tabela==='acesso'||r.tabela==='perfis')return r.chave.replace(/^acesso\//,'');const [c,id]=r.chave.split('/');if(c==='os'){const o=S.os[id];return o?.numFmt||r.mudou?.numFmt||id}return id||''}
+function audQuem(r){return S.usu[r.usuario]?.nome||S.usu[r.usuario]?.email||(r.tabela==='acesso'?r.chave.slice(7):r.usuario?'usuário removido':'direto no banco')}
+function audVal(k,v){if(v==null||v==='')return '—';if(AUD_DINHEIRO.has(k)&&typeof v==='number')return brl(v);if(typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v))return br(v);if(typeof v==='boolean')return v?'sim':'não';if(k==='papel')return PAPEIS[v]||v;if(k==='unidade'||k==='loja')return S.unid[v]?.nome||v;if(typeof v==='object')return Array.isArray(v)?v.length+' item(ns)':'alterado';return String(v).slice(0,80)}
+function audDetalhe(r){const m=r.mudou||{};if(r.tabela==='acesso'){const ip=m.ip?'IP '+m.ip:'';return ip}
+  if(r.chave.startsWith('os/')&&r.acao!=='D')return resumoAud(r);
+  if(r.tabela==='perfis')return Object.entries(m).map(([k,v])=>`${AUD_CAMPO[k]||k}: ${audVal(k,v)}`).join(' · ');
+  const ks=Object.keys(m).filter(k=>!['por','criado','atualizado','log','hist','id','serie','pagoPor','em','despIds','linhas','servicos','quem'].includes(k));
+  const t=ks.slice(0,10).map(k=>`${AUD_CAMPO[k]||k}: ${audVal(k,m[k])}`).join(' · ');return t||(r.acao==='D'?'Registro apagado':'Alteração')}
+function audNav(r){if(r.tabela!=='acesso'||!r.mudou?.aparelho)return '';const p=aparelho(r.mudou.aparelho).split(' · ');return p.length===2?p[1]+' / '+p[0]:p[0]}
+async function carregarAud(){const f=S.audF||{};try{const l=await window.AtelieDB.auditoria({chave:f.q||'',acao:f.acao||'',onde:f.onde||'',de:f.de||'',ate:f.ate||''});S.audLista=(l||[]).sort((a,b)=>a.em<b.em?1:-1);schedule()}catch(e){S.audLista=[];toast('Não foi possível carregar a auditoria.')}}
+async function carregarAlertas(){if(papel()!=='dono'||!window.AtelieDB?.alertas)return;try{const l=await window.AtelieDB.alertas();S.alertas=(l||[]).sort((a,b)=>a.em<b.em?1:-1);const n=S.alertas.filter(a=>!a.visto_em).length;if(n!==S.alertasN){S.alertasN=n;schedule()}else if(S.view==='auditoria')schedule()}catch(e){}}
+function faixaAlertas(){if(papel()!=='dono'||!S.alertasN)return '';return `<div class="al-faixa" role="alert"><span>⚠ ${S.alertasN} alerta${S.alertasN>1?'s':''} de segurança não visto${S.alertasN>1?'s':''}.</span> <a href="#auditoria">Ver alertas</a></div>`}
+function vAuditoria(){if(papel()!=='dono')return '<p class="empty">Só o administrador vê a auditoria.</p>';
+  if(!S.audLista&&!S.audCarregando){S.audCarregando=true;carregarAud().finally(()=>S.audCarregando=false)}
+  if(!S.alertas)carregarAlertas();
+  const f=S.audF||(S.audF={q:'',acao:'',onde:'',de:'',ate:''});const al=S.alertas||[];const nv=al.filter(a=>!a.visto_em).length;const aud=S.audLista;
+  let h=`<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px"><div><h1 style="margin:0">Auditoria</h1><p class="pg-sub">Tudo o que foi incluído, alterado ou excluído, e cada entrada e saída do sistema. Este histórico não pode ser alterado nem apagado pelo sistema.</p></div><button class="btn" data-act="audRelatorio"${aud?.length?'':' disabled'}>Gerar relatório</button></div>
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Alertas de segurança${Q('Criados sozinhos pelo banco quando algo foge do normal: entrada de aparelho ou rede nunca usados por aquela pessoa, entrada entre 22h e 6h, 5 ou mais exclusões em 10 minutos, usuário criado, removido ou com função alterada, alteração feita direto no banco (fora do sistema), desconto acima de 20%, OS com data retroativa e pagamento já registrado alterado. Ninguém consegue criar nem apagar um alerta pelo sistema.')}</h3>${nv?`<button class="btn p s" data-act="audVisto">Marcar ${nv>1?'os '+nv+' alertas':'o alerta'} como visto${nv>1?'s':''}</button>`:''}</div>
+   ${!S.alertas?'<p class="empty">Carregando…</p>':al.length?`<table class="stack cm" style="margin-top:8px"><thead><tr><th>Quando</th><th>Situação</th><th>O que aconteceu</th><th>Quem</th></tr></thead><tbody>${al.slice(0,S.alLim||30).map(a=>`<tr class="${a.visto_em?'':'al-nv'}"><td>${brdt(a.em)}</td><td>${a.visto_em?`<span class="chip c-pronto">Visto ${brdt(a.visto_em)}</span>`:'<span class="chip ab-bad">Não visto</span>'}</td><td class="cm-t">${esc(a.texto)}</td><td>${esc(S.usu[a.usuario]?.nome||(a.usuario?'—':'direto no banco'))}</td></tr>`).join('')}</tbody></table>${al.length>(S.alLim||30)?`<p><button class="btn s" data-act="alMais">Ver mais alertas</button></p>`:''}`:'<p class="empty">Nenhum alerta até agora.</p>'}</div>
+  <div class="card"><h3>Histórico</h3><div class="grid aud-f">
+   <label>O que aconteceu<select data-audf="acao"><option value="">Tudo</option>${Object.entries(AUD_ACAO).map(([k,[n]])=>`<option value="${k}"${f.acao===k?' selected':''}>${n}</option>`).join('')}</select></label>
+   <label>Onde<select data-audf="onde"><option value="">Todas</option>${Object.entries(AUD_ONDE).map(([k,n])=>`<option value="${k}"${f.onde===k?' selected':''}>${n}</option>`).join('')}</select></label>
+   <label>De<input type="date" data-audf="de" value="${esc(f.de)}"></label><label>Até<input type="date" data-audf="ate" value="${esc(f.ate)}"></label>
+   <label>Buscar<input data-audf="q" value="${esc(f.q)}" placeholder="nº da OS (cu-12), registro ou e-mail"></label></div>
+   <p class="row" style="gap:8px"><button class="btn p" data-act="audFiltrar">Filtrar</button>${f.q||f.acao||f.onde||f.de||f.ate?'<button class="btn" data-act="audLimpar">Limpar filtros</button>':''}</p>
+   ${!aud?'<p class="empty">Carregando…</p>':`<p class="note">${aud.length} registro(s)${aud.length>=500?' (mostrando os 500 mais recentes; use os filtros para achar os mais antigos)':''}</p>${aud.length?`<table class="stack cm aud-t"><thead><tr><th>Quando</th><th>Quem</th><th>O que</th><th>Onde</th><th>Nº</th><th>Detalhes</th><th>Navegador</th></tr></thead><tbody>${aud.slice(0,S.audLim||100).map(r=>{const [n,cl]=AUD_ACAO[r.acao]||[r.acao,'neu'];const o=r.chave.startsWith('os/')?S.os[r.chave.slice(3)]:null;
+     return `<tr><td>${brdt(r.em)}</td><td class="cm-t">${esc(audQuem(r))}</td><td><span class="chip ab-${cl}">${n}</span></td><td>${esc(audOnde(r))}</td><td>${o?`<span class="click" data-os="${esc(o.id)}" style="cursor:pointer;text-decoration:underline">${esc(o.numFmt)}</span>`:esc(audNum(r))}</td><td class="aud-d">${esc(audDetalhe(r))}</td><td>${esc(audNav(r))}</td></tr>`}).join('')}</tbody></table>${aud.length>(S.audLim||100)?`<p><button class="btn s" data-act="audMais">Ver mais ${Math.min(100,aud.length-(S.audLim||100))}</button></p>`:''}`:''}`}</div>`;
+  return h}
+function audRelatorio(){const l=S.audLista||[];const f=S.audF||{};const fil=[f.acao&&'o que: '+AUD_ACAO[f.acao][0],f.onde&&'onde: '+AUD_ONDE[f.onde],f.de&&'de '+br(f.de),f.ate&&'até '+br(f.ate),f.q&&'busca: "'+f.q+'"'].filter(Boolean).join(' · ')||'sem filtro';
+  const quem=S.usu[S.uid]?.nome||S.usu[S.uid]?.email||'';const w=window.open('','_blank');if(!w){toast('O navegador bloqueou a janela do relatório. Libere pop-ups para este site.');return}
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Auditoria · Ateliê do Tênis</title><style>body{font:12px/1.4 Inter,Arial,sans-serif;color:#1b1d21;margin:24px}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;color:#555}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#666}@media print{button{display:none}}</style></head><body>
+   <h1>Auditoria · Ateliê do Tênis</h1><p>Filtro: ${esc(fil)} · ${l.length} registro(s) · gerado em ${brdt(new Date().toISOString())}${quem?' por '+esc(quem):''}</p><p><button onclick="print()">Imprimir ou salvar em PDF</button></p>
+   <table><thead><tr><th>Quando</th><th>Quem</th><th>O que</th><th>Onde</th><th>Nº</th><th>Detalhes</th><th>Navegador</th></tr></thead><tbody>${l.map(r=>`<tr><td>${brdt(r.em)}</td><td>${esc(audQuem(r))}</td><td>${(AUD_ACAO[r.acao]||[r.acao])[0]}</td><td>${esc(audOnde(r))}</td><td>${esc(audNum(r))}</td><td>${esc(audDetalhe(r))}</td><td>${esc(audNav(r))}</td></tr>`).join('')}</tbody></table></body></html>`);w.document.close()}
 function vNotas(){const un=S.unitSel;const l=Object.values(S.os).filter(o=>o.nf?.precisa&&o.status!=='cancelada'&&(un==='todas'||o.unidade===un)).sort((a,b)=>a.entrada<b.entrada?1:-1);
   const pend=l.filter(o=>o.nf.status!=='emitida').sort((a,b)=>(limiteNF(a)||a.entradaYmd).localeCompare(limiteNF(b)||b.entradaYmd)||a.entrada.localeCompare(b.entrada)),emi=l.filter(o=>o.nf.status==='emitida');const ro=papel()!=='dono';const sel=S.nfSel||(S.nfSel={});const nSel=pend.filter(o=>sel[o.id]).length;
   const imp=S.nfImport||[];
@@ -1598,10 +1637,7 @@ function cfgUso(){const u=S.uso;const L=limites();const c=S.cfg||{};const dias=S
    <label>Apagar fotos de OS entregues ou canceladas há mais de (dias)<input id="limpDias" inputmode="numeric" value="${esc(dias)}"></label>
    <p class="note">${nf} foto(s) em ${cand.length} OS se encaixam agora.</p>
    ${S.limpConf?`<p class="err">Apagar ${nf} foto(s) definitivamente? Não dá para desfazer.</p><div class="row"><button class="btn r" data-act="limparFotos" data-ok="1">Confirmar exclusão</button><button class="btn" data-act="limparCanc">Cancelar</button></div>`:`<button class="btn" data-act="limparFotos" ${nf?'':'disabled'}>Apagar essas fotos</button>`}</div></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Auditoria${Q('Registro automático de quem criou, alterou ou apagou cada OS, venda, despesa, configuração e acesso. Guarda só o que mudou, para ocupar pouco espaço. Também registra cada entrada e saída do sistema e cada troca de senha, com aparelho e IP. Acessos ficam guardados por 90 dias; as demais alterações, por 24 meses. A limpeza é automática.')}</h3>
-   <div class="row"><button class="btn s ${S.audQ==='acesso/'?'p':''}" data-act="audAcessos">Só acessos (logins)</button><input id="audQ" placeholder="Filtrar por OS (ex.: cu-12), registro ou e-mail" value="${esc(S.audQ&&S.audQ!=='acesso/'?S.audQ:'')}" style="max-width:260px"><button class="btn s p" data-act="audBuscar">Buscar</button></div></div>
-   ${!aud?'<p class="empty">Carregando…</p>':aud.length?`<table class="stack" style="margin-top:8px"><thead><tr><th>Quando</th><th>Quem</th><th>Registro</th><th>O que mudou</th></tr></thead><tbody>${aud.map(r=>{const o=r.chave.startsWith('os/')?S.os[r.chave.slice(3)]:null;return `<tr><td>${brdt(r.em)}</td><td>${esc(S.usu[r.usuario]?.nome||(r.tabela==='acesso'?r.chave.slice(7):'sistema'))}</td><td>${r.tabela==='acesso'?'Acesso':o?`<span class="click" data-os="${esc(o.id)}" style="cursor:pointer;text-decoration:underline">OS ${esc(o.numFmt)}</span>`:esc(r.chave)}</td><td>${esc(resumoAud(r))}<details><summary class="note" style="cursor:pointer">detalhe</summary><pre style="font-size:12px;white-space:pre-wrap">${esc(JSON.stringify(r.mudou,null,1))}</pre></details></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nenhum evento.</p>'}</div>`}
-async function carregarAud(){try{S.audLista=await window.AtelieDB.auditoria({chave:S.audQ||''});schedule()}catch(e){S.audLista=[];toast('Não foi possível carregar a auditoria.')}}
+  <div class="card"><h3>Auditoria e alertas de segurança</h3><p class="note">O histórico de alterações e acessos e os alertas de segurança ficam na tela Auditoria.</p><p><a class="btn" href="#auditoria">Abrir a auditoria</a></p></div>`}
 async function limparFotos(){const dias=S.limpDias||90;const cand=Object.values(S.os).filter(o=>(o.status==='entregue'||o.status==='cancelada')&&(o.entregueEm||o.cancel?.em)&&diasEntre(ymdOf(o.entregueEm||o.cancel.em),hoje())>=dias&&o.itens.some(it=>it.fotos?.length));
   const paths=cand.flatMap(o=>o.itens.flatMap(it=>it.fotos||[]));if(!paths.length)return;
   try{await window.AtelieDB.apagarArquivos(paths);for(const o of cand){const itens=clone(o.itens).map(it=>({...it,fotos:[],fotosApagadas:(it.fotos||[]).length||it.fotosApagadas||0}));await w('os/'+o.id,{itens},'update')}
@@ -1672,14 +1708,19 @@ document.addEventListener('click',async e=>{
    case'reabrir':fecharMes(true);break;
    case'csv':csv();break;
    case'nfOK':{const id=a.dataset.id;const num=(document.querySelector(`[data-nfnum="${CSS.escape(id)}"]`)?.value||'').trim();if(!num){toast('Informe o número da nota.');break}const o=S.os[id];await w('os/'+id,{nf:{...o.nf,status:'emitida',numero:num,em:new Date().toISOString(),por:S.uid}},'update');break}
-   case'cfgTab':S.cfgTab=a.dataset.t;if(S.cfgTab==='uso'){carregarUso();carregarAud()}renderAll();break;
-   case'cfgSec':{const k=a.dataset.k;const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(ab.has(k))ab.delete(k);else{ab.add(k);if(k==='uso'){carregarUso();carregarAud()}if(k==='notif')estadoPush()}renderAll();break}
-   case'cfgTudo':{const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(a.dataset.v==='1'){CFG_SEC.forEach(([k])=>ab.add(k));carregarUso();carregarAud()}else ab.clear();renderAll();break}
+   case'cfgTab':S.cfgTab=a.dataset.t;if(S.cfgTab==='uso'){carregarUso()}renderAll();break;
+   case'cfgSec':{const k=a.dataset.k;const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(ab.has(k))ab.delete(k);else{ab.add(k);if(k==='uso'){carregarUso()}if(k==='notif')estadoPush()}renderAll();break}
+   case'cfgTudo':{const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(a.dataset.v==='1'){CFG_SEC.forEach(([k])=>ab.add(k));carregarUso()}else ab.clear();renderAll();break}
    case'atualizarUso':carregarUso();break;
    case'salvarLim':{const b=parseInt($('#limB').value)||500,c2=parseInt($('#limA').value)||1000;if(await w('cfg/geral',{...(S.cfg||{}),limiteBancoMB:b,limiteArquivosMB:c2}))toast('Limites salvos.');break}
    case'limparFotos':S.limpDias=parseInt($('#limpDias')?.value)||90;if(a.dataset.ok){limparFotos()}else{S.limpConf=true;renderAll()}break;
    case'limparCanc':S.limpConf=false;renderAll();break;
-   case'audBuscar':S.audQ=($('#audQ')?.value||'').trim();S.audLista=null;renderAll();carregarAud();break;
+   case'audFiltrar':S.audLista=null;S.audLim=100;renderAll();break;
+   case'audLimpar':S.audF={q:'',acao:'',onde:'',de:'',ate:''};S.audLista=null;S.audLim=100;renderAll();break;
+   case'audMais':S.audLim=(S.audLim||100)+100;renderAll();break;
+   case'alMais':S.alLim=(S.alLim||30)+50;renderAll();break;
+   case'audRelatorio':audRelatorio();break;
+   case'audVisto':{const ids=(S.alertas||[]).filter(x=>!x.visto_em).map(x=>x.id);try{await window.AtelieDB.marcarAlertas(ids);S.alertas=null;S.alertasN=0;await carregarAlertas();toast('Alertas marcados como vistos.');renderAll()}catch(e){toast('Não foi possível marcar: '+(e.message||e))}break}
    case'impLimpar':S.nfImport=[];renderAll();break;
    case'impOK':{const r=S.nfImport[+a.dataset.k];if(!r.osId){toast('Escolha a OS.');break}if(await marcarNF(r.osId,r.numero,r.arquivo)){r.ok=true;renderAll();toast('Nota marcada.')}break}
    case'nfLote':{const ids=Object.keys(S.nfSel||{}).filter(k=>S.nfSel[k]&&S.os[k]?.nf?.status!=='emitida');let n=0;for(const id of ids){if(await marcarNF(id,(S.nfNum?.[id]||'').trim(),null))n++}S.nfSel={};toast(`${n} nota(s) marcada(s) como emitida(s).`);break}
@@ -1754,7 +1795,6 @@ document.addEventListener('click',async e=>{
    case'pagModo':if(S.nf){S.nf.pagModo=a.dataset.m;if(a.dataset.m!=='parcial')S.nf.pagar='';refreshNova();salvarRascunho?.()}break;
    case'abrirMais':S.modal={t:'mais'};renderModal();break;
    case'fecharMais':S.modal=null;renderModal();break;
-   case'audAcessos':S.audQ=S.audQ==='acesso/'?'':'acesso/';S.audLista=null;renderAll();carregarAud();break;
    case'addMarca':{const nm=($('#novaMarca')?.value||'').trim();if(!nm)break;const sl=slugMarca(nm);if(!sl)break;if(S.marcas?.[sl]){toast('Essa marca já existe.');break}if(await w('marcas/'+sl,{nome:nm,ativo:true,criadoPor:S.uid,em:new Date().toISOString()}))toast('Marca adicionada.');break}
    case'renMarca':{const k=a.dataset.k;const m=S.marcas[k];const nm=prompt('Nome da marca',m.nome);if(nm&&nm.trim()&&nm.trim()!==m.nome)await w('marcas/'+k,{nome:nm.trim()},'update');break}
    case'offMarca':await w('marcas/'+a.dataset.k,{ativo:false},'update');break;
@@ -1805,6 +1845,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(d.nfnum!==undefined){(S.nfNum=S.nfNum||{})[d.nfnum]=val}
   else if(d.vf!==undefined){S.vendaForm[d.vf]=val}
   else if(d.sx!==undefined)S.saidaForm[d.sx]=val;
+  else if(d.audf!==undefined){(S.audF=S.audF||{})[d.audf]=val}
   else if(d.eq!==undefined){if(S.eqForm){S.eqForm[d.eq]=d.eq==='ativo'?val==='1':val;if(d.eq==='tipo')renderAll()}}
   else if(d.eqmot!==undefined){const st=S.eqSt||(S.eqSt={});st[d.eqmot]={...(st[d.eqmot]||{pagar:false}),motivo:val}}
   else if(d.df!==undefined){S.despForm[d.df]=val;if(['tipo','natureza','situacao'].includes(d.df))renderAll();else{const pv=$('#dfPrev');if(pv)pv.textContent=prevDesp(S.despForm)}}
@@ -1924,6 +1965,7 @@ function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.em
   subCol('vendas','vend',db.collection('vendas').orderBy('data','desc').limit(3000));
   subCol('fech','fech');
   subCol('equipe','equipe');subCol('prod','prod');subCol('fechsem','fechsem');
+  setTimeout(carregarAlertas,1500);if(!window.__alTimer){window.__alTimer=setInterval(carregarAlertas,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarAlertas()})}
   setInterval(()=>{if(S._dia!==hoje()){S._dia=hoje();schedule()}},60000);S._dia=hoje();setTimeout(carregarUso,4000);setInterval(carregarUso,6*3600e3);renderAll()}
 /* sair: a tela de entrada aparece na hora; depois a página recarrega para limpar os dados da memória */
 function sairAgora(){if(S.saindo)return;S.saindo=true;ajbFechar?.();S.modal=null;try{renderModal()}catch(e){}S.login=true;S.lgModo='entrar';S.lgMsg='';
