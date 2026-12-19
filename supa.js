@@ -60,6 +60,11 @@ window.AtelieDB={sb,
     if(de)q=q.gte('em',de+'T00:00:00-03:00');if(ate)q=q.lte('em',ate+'T23:59:59.999-03:00');
     const {data,error}=await q;if(error)throw erro(error);return data},
   async alertas(limite=200){const {data,error}=await sb.from('alertas').select('id,em,tipo,texto,usuario,chave,visto_em,visto_por').order('em',{ascending:false}).limit(limite);if(error)throw erro(error);return data},
+  async notificacoes(limite=150){const {data,error}=await sb.from('notificacoes').select('id,tipo,nivel,titulo,texto,link,criado,lida_em,resolvida').order('criado',{ascending:false}).limit(limite);if(error)throw erro(error);return data},
+  async marcarNotif(ids,todas=false){const {data,error}=await sb.rpc('marcar_notif',{p_ids:ids&&ids.length?ids:null,p_todas:!!todas});if(error)throw erro(error);return data},
+  async prefsNotif(uid){const {data,error}=await sb.from('notif_prefs').select('sem_push').eq('usuario',uid).maybeSingle();if(error)throw erro(error);return data?.sem_push||[]},
+  async salvarPrefsNotif(uid,semPush){const {error}=await sb.from('notif_prefs').upsert({usuario:uid,sem_push:semPush,atualizado:new Date().toISOString()});if(error)throw erro(error)},
+  ouvirNotif(uid,fn){const c=sb.channel('notif-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'notificacoes',filter:'usuario=eq.'+uid},()=>fn()).subscribe();return ()=>sb.removeChannel(c)},
   async marcarAlertas(ids){const {data,error}=await sb.rpc('marcar_alertas_vistos',{p_ids:ids&&ids.length?ids:null});if(error)throw erro(error);return data},
   async apagarArquivos(paths){for(let i=0;i<paths.length;i+=100){const {error}=await sb.storage.from('arquivos').remove(paths.slice(i,i+100));if(error)throw erro(error)}},
   async urlArquivo(path){const c=(window.__blobCache=window.__blobCache||{});const ag=Date.now();if(c[path]&&c[path].ate>ag)return c[path].url;

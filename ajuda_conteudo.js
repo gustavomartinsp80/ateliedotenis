@@ -866,7 +866,7 @@ De segunda a sábado, às 7h30, o sistema monta o **resumo do dia** e manda por 
 3. avisos.webp | avisos.agora | **Ver a situação de agora / Atualizar** monta o resumo com os dados deste momento.
 :::
 
-O sino do topo leva para esta tela.
+A tela abre pelo menu **Avisos do dia** e pela notificação das 7h30. Os avisos que pedem ação ao longo do dia ficam no [sino](notificacoes).
 
 ## O que olhar primeiro
 
@@ -877,25 +877,57 @@ O sino do topo leva para esta tela.
 },
 {
   slug:"notificacoes",
-  titulo:"Ativar notificações no celular ou no computador",
+  titulo:"Sino de notificações e avisos no celular",
   categoria:"painel",
-  resumo:"Receber o resumo das 7h30 como notificação.",
-  tags:["notificação","push","alerta","celular","ativar","não chega","permitir"],
-  telas:["config","avisos"],
-  admin:true,
+  resumo:"O que chega no sino, quem recebe, quando escala e como receber no celular.",
+  tags:["sino","notificação","notificações","push","alerta","gatilho","escalar","escalado","celular","ativar","não chega","permitir","lida","não lida","prazo"],
+  telas:["config","avisos","painel"],
   corpo:`
-Cada aparelho precisa ser ativado uma vez.
+O **sino** no topo da tela junta os avisos que pedem ação. O número vermelho mostra quantos você ainda não leu. Cada pessoa recebe só o que é da função dela e da loja dela.
 
-:::passos Ativar
-1. cfg_notif.webp | notif.ativar | Em **Configurações › Notificações**, clique em **Ativar notificações neste aparelho** e permita quando o navegador perguntar.
-2. cfg_notif.webp | notif.teste | Depois de ativar, use **Enviar notificação de teste** para conferir.
+:::passos Usar o sino
+1. sino.webp | sino.botao | Clique no **sino** para abrir as notificações. O número mostra quantas estão sem ler.
+2. sino.webp | sino.abas | **Não lidas** mostra o que está pendente; **Lidas** guarda o histórico (as que se resolveram sozinhas aparecem como "resolvida").
+3. sino.webp | sino.item | Clique na notificação para abrir a OS ou a tela certa. Ela passa para Lidas.
+4. sino.webp | sino.lida | O **✕** marca uma notificação como lida sem abrir. **Marcar todas como lidas** limpa a lista de uma vez.
+5. sino.webp | sino.config | **Configurar notificações** leva para a ativação no celular e para a escolha do que chega lá.
 :::
 
-## Não chegou
+## O que chega e para quem
+
+| Gatilho | Avisa primeiro | Se ninguém resolver, escala para |
+| --- | --- | --- |
+| Par passou do prazo sem ficar pronto | Atendente da loja (e a central, se o par está com ela) | Gerente, com 2 dias de atraso |
+| Par pronto e o cliente ainda não foi avisado | Atendente da loja, com 2 dias | Gerente, com 4 dias |
+| Enviado à central e não recebido | Central, com 24 horas | Gerente e administrador, com 48 horas |
+| Conta a pagar vence amanhã, hoje ou venceu | Administrador e gerente | — |
+| Semana da equipe não fechada (sexta a partir das 16h) | Gerente | Administrador, no sábado às 10h |
+| Alerta de segurança (desconto acima de 20%, OS retroativa, pagamento alterado, aparelho ou rede nova, entrada de madrugada, muitas exclusões, usuários) | Administradores, na hora | — |
+
+- Notificação **escalada** aparece com bolinha vermelha e "Escalado" no título.
+- Sem gerente cadastrado, quem recebe a escalada é o administrador. Sem ninguém da central, o aviso da central vai para o gerente.
+- O sistema confere os gatilhos **a cada 15 minutos, das 7h às 22h**. Em dia em que nenhuma loja abre, os avisos de prazo, pronto e trânsito não são criados.
+- Quando o problema é resolvido (o par ficou pronto, o cliente foi avisado, a central recebeu, a conta foi paga, a semana foi fechada), a notificação sai sozinha das não lidas e fica como **resolvida**.
+- Ler um alerta de segurança no sino marca o alerta como visto na Auditoria (e vice-versa).
+
+:::passos Receber no celular ou no computador
+1. cfg_notif.webp | notif.ativar | Em **Configurações › Notificações** (ou pelo sino, em **Configurar notificações**), clique em **Ativar notificações neste aparelho** e permita quando o navegador perguntar.
+2. cfg_notif.webp | notif.teste | Depois de ativar, use **Enviar notificação de teste** para conferir. Cada aparelho precisa ser ativado uma vez.
+3. cfg_notif.webp | notif.prefs | Em **O que chega no celular**, desmarque o que não quer receber como notificação. No sino continua aparecendo tudo.
+:::
+
+Ao tocar na notificação do celular, o sistema abre direto no sino.
+
+## Prazos dos gatilhos (administrador)
+
+Em **Configurações › Notificações › Prazos dos gatilhos** o administrador muda os dias e horas de cada aviso e de cada escalada. Os novos prazos valem a partir da próxima conferência (em até 15 minutos). Logo abaixo, **O que o sistema faz sozinho** lista tudo o que roda sem ninguém clicar.
+
+## Não chegou no celular
 
 - **iPhone:** só funciona com o sistema instalado na tela de início (Safari › Compartilhar › Adicionar à Tela de Início) e aberto por esse ícone.
 - **Bloqueou sem querer:** libere nas configurações do navegador (cadeado ao lado do endereço › Notificações › Permitir) e ative de novo.
 - **Modo foco / não perturbe** do celular segura a notificação.
+- **Desmarcado em "O que chega no celular":** o aviso fica só no sino.
 `
 },
 
@@ -1369,7 +1401,7 @@ Fica no menu **Sistema › Auditoria**, só para administradores. Registra sozin
 
 ## Alertas de segurança
 
-O banco cria os alertas sozinho quando algo foge do normal. Enquanto houver alerta não visto, aparece uma **faixa vermelha** no topo para os administradores, em qualquer tela. Clique em **Ver alertas**, confira cada um e clique em **Marcar como visto**.
+O banco cria os alertas sozinho quando algo foge do normal. Cada alerta vai na hora para o **sino** de todos os administradores (e para o celular de quem ativou). Ao ler no sino, o alerta fica como visto aqui; nesta tela também dá para marcar tudo como visto de uma vez. Veja [Sino de notificações](notificacoes).
 
 | Alerta | Quando aparece |
 | --- | --- |
@@ -1440,6 +1472,8 @@ window.AJ_TAREFAS = [
   { quero:"Abrir uma loja nova no sistema",               slug:"unidades",          admin:true },
   { quero:"Ver os clientes que sumiram",                  slug:"clientes",          admin:true },
   { quero:"Receber o resumo das 7h30 no celular",         slug:"notificacoes",      admin:true },
+  { quero:"Ver e limpar as notificações do sino",          slug:"notificacoes",      papeis:["atendente","central","gerente"] },
+  { quero:"Mudar os prazos dos avisos e das escaladas",    slug:"notificacoes",      admin:true },
   { quero:"Saber quem alterou uma OS",                    slug:"espaco-auditoria",  admin:true },
   { quero:"Ver os alertas de segurança",                  slug:"espaco-auditoria",  admin:true },
   { quero:"Gerar relatório da auditoria em PDF",          slug:"espaco-auditoria",  admin:true },

@@ -141,6 +141,54 @@ function renderBnav(vs,v){const b=$('#bnav');if(!b)return;const p=papel();if(!S.
   b.innerHTML=prim.map(k=>`<a href="#${k}" class="${k===v?'on':''} ${k==='nova'?'bn-nova':''}" aria-label="${esc(nome[k])}"${k===v?' aria-current="page"':''}>${ico(k)}<span>${esc(k==='nova'?'Nova OS':k==='producao'&&p!=='central'?'Fluxo':nome[k])}</span></a>`).join('')+
     `<button type="button" data-act="abrirMais" class="${emMais?'on':''}" aria-label="Mais opções">${ico('mais')}<span>Mais</span></button>`;
   b.hidden=false;document.body.classList.add('combnav')}
+
+/* ===== sino: notificações de cada pessoa (gatilhos do servidor e alertas de segurança) ===== */
+const TIPOS_NOTIF={prazo:['Prazo vencido sem ficar pronto',['atendente','central','gerente','dono']],pronto:['Pronto e o cliente não foi avisado',['atendente','gerente','dono']],
+  transito:['Enviado à central e não recebido',['central','gerente','dono']],desp:['Contas a pagar vencendo ou vencidas',['gerente','dono']],
+  fechamento:['Fechamento da semana da equipe',['gerente','dono']],seguranca:['Alertas de segurança (desconto alto, OS retroativa, acessos)',['dono']]};
+const PRAZOS_NOTIF={prontoAviso:2,prontoEscala:4,transitoH:24,transitoEscalaH:48,prazoEscala:2,fechamentoHora:16};
+const prazosNotif=()=>({...PRAZOS_NOTIF,...(S.cfg?.notif||{})});
+const tiposDoPapel=p=>Object.entries(TIPOS_NOTIF).filter(([,v])=>v[1].includes(p)).map(([k])=>k);
+async function carregarSino(){if(!S.uid||!window.AtelieDB?.notificacoes)return;try{S.sino=await window.AtelieDB.notificacoes();S.sinoErro=false}catch(e){S.sinoErro=true;S.sino=S.sino||[]}
+  atSino()}
+function sinoNaoLidas(){return (S.sino||[]).filter(n=>!n.lida_em)}
+function atSino(){const n=sinoNaoLidas().length;const b=$('#btNotif');if(b){let c=b.querySelector('.sn-n');if(n){if(!c){c=document.createElement('span');c.className='sn-n';b.appendChild(c)}c.textContent=n>99?'99+':n}else c?.remove();
+  b.title=n?`${n} notificaç${n>1?'ões':'ão'} não lida${n>1?'s':''}`:'Notificações';b.setAttribute('aria-label',b.title)}
+  if(S.sinoAberto)renderSino()}
+const fdh=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function renderSino(){let el=$('#sino');if(!S.sinoAberto){el?.remove();return}
+  if(!el){el=document.createElement('div');el.id='sino';el.setAttribute('role','dialog');el.setAttribute('aria-label','Notificações');document.body.appendChild(el)}
+  const ab=S.sinoAba||'nao';const nl=sinoNaoLidas();const li=(S.sino||[]).filter(n=>n.lida_em);const l=ab==='nao'?nl:li;
+  el.innerHTML=`<div class="sn-h"><b>Notificações</b>${nl.length?`<button class="btn s" data-act="sinoTodas">Marcar todas como lidas</button>`:''}<button class="btn s sn-x" data-act="sinoFechar" aria-label="Fechar">✕</button></div>
+   <div class="sn-tabs"><button class="${ab==='nao'?'on':''}" data-act="sinoAba" data-k="nao">Não lidas (${nl.length})</button><button class="${ab==='lidas'?'on':''}" data-act="sinoAba" data-k="lidas">Lidas (${li.length})</button></div>
+   <div class="sn-l">${S.sino==null?'<p class="empty">Carregando…</p>':S.sinoErro&&!l.length?'<p class="empty">Não foi possível carregar. Confira a internet.</p>':!l.length?`<p class="empty">${ab==='nao'?'Nada pendente por aqui.':'Nenhuma notificação lida.'}</p>`
+    :l.map(n=>`<div class="sn-i ${n.lida_em?'':'nl'} ${n.nivel>1?'esc':''}" data-sino="${n.id}" tabindex="0"><span class="sn-d" aria-hidden="true"></span><div class="sn-c"><b>${esc(n.titulo)}</b>${n.texto?`<span>${esc(n.texto)}</span>`:''}<small>${fdh(n.criado)}${n.resolvida?' · <span class="chip ab-ok">resolvida</span>':''}${n.nivel>1?' · escalada':''}</small></div>${n.lida_em?'':`<button class="btn s" data-act="sinoLer" data-id="${n.id}" title="Marcar como lida" aria-label="Marcar como lida">✕</button>`}</div>`).join('')}</div>
+   <div class="sn-f"><button class="btn s" data-act="sinoConfig">Configurar notificações</button></div>`}
+function abrirSino(){S.sinoAberto=!S.sinoAberto;S.sinoAba='nao';renderSino();if(S.sinoAberto)carregarSino()}
+async function lerSino(ids,todas){const ag=new Date().toISOString();(S.sino||[]).forEach(n=>{if(!n.lida_em&&(todas||ids.includes(n.id)))n.lida_em=ag});atSino();
+  try{await window.AtelieDB.marcarNotif(ids,todas);if(papel()==='dono'&&(S.sino||[]).some(n=>n.tipo==='seguranca'))carregarAlertas()}catch(e){toast('Não foi possível marcar. Tente de novo.');carregarSino()}}
+function abrirLinkSino(n){S.sinoAberto=false;renderSino();if(!n.link)return;if(n.link.startsWith('os:')){const id=n.link.slice(3);if(S.os?.[id])abrirOS(id);else toast('Esta OS não está disponível para você.')}else location.hash=n.link}
+function iniciarSino(){carregarSino();if(window.__snTimer)return;window.__snTimer=setInterval(carregarSino,120e3);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarSino()});
+  try{window.AtelieDB.ouvirNotif?.(S.uid,()=>{clearTimeout(window.__snDeb);window.__snDeb=setTimeout(carregarSino,800)})}catch(e){}}
+function htmlPrefsNotif(){const tp=tiposDoPapel(papel());if(!tp.length)return '';const off=new Set(S.ntPrefs||[]);
+  return `<h3 style="margin-top:16px">O que chega no celular</h3><p class="note">No sino aparece tudo. Desmarque o que não quer receber como notificação no celular.</p>
+   ${S.ntPrefs==null?'<p class="note">Carregando…</p>':tp.map(k=>`<label class="chk"><input type="checkbox" data-ntpref="${k}" ${off.has(k)?'':'checked'}> ${esc(TIPOS_NOTIF[k][0])}</label>`).join('')}`}
+async function carregarPrefsNotif(){try{S.ntPrefs=await window.AtelieDB.prefsNotif(S.uid)}catch(e){S.ntPrefs=[]}atNotif()}
+function htmlPrazosNotif(){if(papel()!=='dono')return '';const P=prazosNotif();const i=(k,t,suf,min,max)=>`<label>${t}<span class="row" style="gap:6px;align-items:center"><input type="number" inputmode="numeric" id="np_${k}" value="${P[k]}" min="${min}" max="${max}" style="width:90px"> ${suf}</span></label>`;
+  return `<h3 style="margin-top:16px">Prazos dos gatilhos${Q('Quando cada aviso é criado e quando ele sobe (escala) para o gerente. Se não houver gerente cadastrado, quem recebe é o administrador. Se não houver ninguém da central, o aviso da central vai para o gerente.')}</h3>
+   <div class="g2">${i('prontoAviso','Avisar o box quando o par está pronto há','dias sem aviso ao cliente',1,30)}${i('prontoEscala','Escalar para o gerente com','dias sem aviso',1,60)}
+   ${i('transitoH','Avisar a central quando o par está em trânsito há','horas',2,240)}${i('transitoEscalaH','Escalar para gerente e administrador com','horas',2,480)}
+   ${i('prazoEscala','Escalar prazo vencido para o gerente com','dias de atraso',1,30)}${i('fechamentoHora','Lembrar o fechamento da semana na sexta a partir das','horas',8,21)}</div>
+   <div class="row" style="margin-top:12px"><button class="btn p s" data-act="salvarPrazosNotif">Salvar prazos</button></div>
+   <h3 style="margin-top:16px">O que o sistema faz sozinho</h3>
+   <table class="stack cm"><thead><tr><th>Quando</th><th>O quê</th><th>Para quem</th></tr></thead><tbody>
+   <tr><td class="cm-t">A cada 15 min, das 7h às 22h</td><td>Confere os gatilhos e cria as notificações do sino; manda no celular as novas. O que já foi resolvido sai sozinho das não lidas.</td><td>Cada pessoa conforme a função</td></tr>
+   <tr><td class="cm-t">Na hora</td><td>Alertas de segurança (desconto acima de 20%, OS retroativa, pagamento alterado, aparelho ou rede nova, entrada de madrugada, muitas exclusões, usuários).</td><td>Administradores</td></tr>
+   <tr><td class="cm-t">Seg. a sáb., 7h30</td><td>Resumo do dia (atrasados, vencendo, prontos parados, trânsito, NF). Às segundas, também o resumo da semana.</td><td>Administradores</td></tr>
+   <tr><td class="cm-t">Todo dia, de madrugada</td><td>Apaga notificações lidas há mais de 60 dias.</td><td>—</td></tr>
+   <tr><td class="cm-t">Dia 1º de cada mês</td><td>Apaga registros de auditoria com mais de 24 meses.</td><td>—</td></tr></tbody></table>`}
+
 /* ===== notificações push ===== */
 const FN_AVISOS=()=>(window.ATELIE_CONFIG?.url||'')+'/functions/v1/avisos';
 const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -158,8 +206,10 @@ function htmlNotif(inline){const p=papel();
   else corpo=S.ntAtivo?`<p class="note">Ativadas neste aparelho.</p><div class="row"><button class="btn p" data-act="testePush">Enviar notificação de teste</button><button class="btn" data-act="desativarPush">Desativar neste aparelho</button></div>`
     :`<div class="row"><button class="btn p" data-act="ativarPush">Ativar notificações neste aparelho</button></div>`;
   return `${inline?'':'<h2>Notificações</h2>'}
-  <p>${p==='dono'?'Todo dia de segunda a sábado, às 7h30, chega o resumo do dia: pares atrasados, que vencem hoje, prontos parados, possíveis pares perdidos no trajeto e notas fiscais pendentes. Às segundas vem também o resumo da semana anterior e o que está previsto para esta semana.':'Avisos importantes do sistema chegam por aqui.'}</p>
+  <p>O <b>sino</b> no topo da tela junta os avisos que pedem ação${tiposDoPapel(p).length?': '+tiposDoPapel(p).map(k=>TIPOS_NOTIF[k][0].charAt(0).toLowerCase()+TIPOS_NOTIF[k][0].slice(1)).join('; ')+'.':'.'} Se ninguém resolve, o aviso sobe para o gerente. Com as notificações ativadas neste aparelho, eles chegam também no celular ou no computador.</p>
+  ${p==='dono'?'<p>Todo dia de segunda a sábado, às 7h30, chega também o resumo do dia (atrasados, que vencem hoje, prontos parados, possíveis pares perdidos no trajeto e notas fiscais pendentes); às segundas, o resumo da semana.</p>':''}
   ${corpo}${S.ntMsg?`<p class="${S.ntErro?'err':'warn'}" style="margin-top:10px">${esc(S.ntMsg)}</p>`:''}
+  ${htmlPrefsNotif()}${inline?htmlPrazosNotif():''}
   <p class="note" style="margin-top:12px">Cada aparelho (celular, computador) precisa ser ativado uma vez.</p>${p==='dono'?'<p><a class="btn s" href="#avisos" data-act="fecharMais">Ver os avisos do dia</a></p>':''}`}
 async function ativarPush(){S.ntErro=false;S.ntMsg='Ativando…';atNotif();
   try{const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Permissão não concedida.');
@@ -250,9 +300,9 @@ function renderAll(){document.body.classList.remove('carregando');setTimeout(che
   const sel=$('#unitSel');
   if(p==='atendente'){const u=S.unid[minhaUnidade()];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
   else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${estreito?'Todas':'Todas as unidades'}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
-  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||papel()!=='dono';$('#btAjuda').hidden=!S.uid||!p||S.login||S.recuperar;$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
+  $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||!papel()||S.login||S.recuperar;$('#btAjuda').hidden=!S.uid||!p||S.login||S.recuperar;$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
-  const hs=(location.hash||'').slice(1).split('/');let v=hs[0];S.ajArt=v==='ajuda'?decodeURIComponent(hs.slice(1).join('/')):'';if(!vs.some(x=>x[0]===v)&&!(v==='perfil'&&p))v=vs[0]?.[0]||null;S.view=v;
+  const hs=(location.hash||'').slice(1).split('/');let v=hs[0];if(v==='sino'){S.sinoAberto=true;setTimeout(()=>{renderSino();carregarSino()},0);v='';history.replaceState(null,'',location.pathname+location.search)}S.ajArt=v==='ajuda'?decodeURIComponent(hs.slice(1).join('/')):'';if(!vs.some(x=>x[0]===v)&&!(v==='perfil'&&p))v=vs[0]?.[0]||null;S.view=v;
   $('#tabsIn').innerHTML=vs.map(([k,n])=>`<a href="#${k}" class="${k===v?'on':''}">${n}</a>`).join('');ajustaAbas();renderBnav(vs,v);renderSide(vs,v);
   const app=$('#app');
   if(S.semConfig){app.innerHTML=`<div class="card"><h2>Configuração pendente</h2><p>Preencha o arquivo <b>config.js</b> com a URL do projeto Supabase e a chave pública (anon). Veja o LEIA-ME.</p></div>`;return}
@@ -266,7 +316,7 @@ function renderAll(){document.body.classList.remove('carregando');setTimeout(che
   if(v==='nova'&&S.nfRendered&&S.nf){renderModal();return}
   S.nfRendered=false;
   if(v==='ajuda'){const k=p+'|'+S.ajArt;if(S.ajRendered===k&&$('.aj')){renderModal();return}S.ajRendered=k}else S.ajRendered=null;
-  app.innerHTML=({ajuda:vAjuda,perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,equipe:vEquipe,notas:vNotas,config:vConfig,auditoria:vAuditoria}[v]||(()=>''))();if(v!=='auditoria'&&p==='dono'&&S.alertasN)app.insertAdjacentHTML('afterbegin',faixaAlertas());
+  app.innerHTML=({ajuda:vAjuda,perfil:vPerfil,clientes:vClientes,avisos:vAvisos,painel:vPainel,relatorios:vRelatorios,nova:vNova,ordens:vOrdens,producao:vProducao,caixa:vCaixa,financeiro:vFinanceiro,equipe:vEquipe,notas:vNotas,config:vConfig,auditoria:vAuditoria}[v]||(()=>''))();
   if(v==='nova')S.nfRendered=true;
   if(v==='ajuda')ajLigar();
   
@@ -1532,7 +1582,7 @@ const CFG_SEC=[
  ['usuarios','usu','Usuários','usuario acesso funcao atendente administrador dono contador central'],
  ['permissoes','usu','Permissões por perfil','permissao acesso tela menu atendente central contador relatorio financeiro configuracao'],
  ['geral','config','Dados gerais','nome condicoes os termo garantia lacre etiqueta numerado'],
- ['notif','sino','Notificações','push aviso 7h30 resumo semanal celular computador'],
+ ['notif','sino','Notificações','sino push aviso gatilho prazo escalar 7h30 resumo semanal celular computador'],
  ['uso','banco','Espaço e auditoria','espaco banco fotos auditoria log acesso login']];
 function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x.ativo!==false);
   switch(k){
@@ -1544,7 +1594,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} administrador(es)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
    case'permissoes':return PAPEIS_PERM.map(([k,n])=>`${n}: ${permDe(k).length} tela(s)`).join(' · ');
    case'geral':return `condições impressas na OS · etiqueta ${S.cfg?.lacreManual?'com lacre pré-numerado':'automática'}`;
-   case'notif':return S.ntAtivo?'<span class="ok">ativadas neste aparelho</span> · resumo às 7h30':'resumo diário às 7h30 e semanal às segundas';
+   case'notif':return (S.ntAtivo?'<span class="ok">celular ativado neste aparelho</span>':'sino com gatilhos e alertas')+' · prazos dos avisos · o que roda sozinho';
    case'uso':{const u=S.uso;if(!u)return 'espaço usado e registro de alterações e acessos';const L=limites();const pc=Math.round(u.banco/L.banco*100);return `banco ${pc}% usado · ${u.qtd_auditoria} evento(s) de auditoria`}
   }return ''}
 function cfgNotifSec(){if(S.ntAtivo===undefined)setTimeout(estadoPush,0);return `<div class="card">${htmlNotif(true)}</div>`}
@@ -1698,6 +1748,8 @@ document.addEventListener('click',async e=>{
   const envL=e.target.closest('[data-envos]');if(envL){const o=S.os[envL.dataset.envos];if(o)w('os/'+o.id,{envios:[...(o.envios||[]),{tipo:'pronto',em:new Date().toISOString(),por:S.uid}]},'update');return}
   const env=e.target.closest('[data-env]');if(env){const o=S.os[S.modal?.id];if(o)w('os/'+o.id,{envios:[...(o.envios||[]),{tipo:env.dataset.env,em:new Date().toISOString(),por:S.uid}]},'update');return}
   const a=e.target.closest('[data-act]');
+  const sn=e.target.closest('[data-sino]');if(sn&&!a){const n=(S.sino||[]).find(x=>x.id===+sn.dataset.sino);if(n){if(!n.lida_em)lerSino([n.id]);abrirLinkSino(n)}return}
+  if(S.sinoAberto&&!e.target.closest('#sino,#btNotif')){S.sinoAberto=false;renderSino()}
   if(!a){const cl=e.target.closest('[data-cli]');if(cl&&!e.target.closest('input,button,a')){S.cliEd=null;S.cliErr='';S.modal={t:'cli',tel:cl.dataset.cli};renderModal();return}
   const r=e.target.closest('[data-os]');if(r&&!e.target.closest('input,button,a')){abrirOS(r.dataset.os)}if(e.target.id==='modal')fecharModal();return}
   const act=a.dataset.act,i=+a.dataset.i;const n=S.nf;
@@ -1750,7 +1802,7 @@ document.addEventListener('click',async e=>{
    case'csv':csv();break;
    case'nfOK':{const id=a.dataset.id;const num=(document.querySelector(`[data-nfnum="${CSS.escape(id)}"]`)?.value||'').trim();if(!num){toast('Informe o número da nota.');break}const o=S.os[id];await w('os/'+id,{nf:{...o.nf,status:'emitida',numero:num,em:new Date().toISOString(),por:S.uid}},'update');break}
    case'cfgTab':S.cfgTab=a.dataset.t;if(S.cfgTab==='uso'){carregarUso()}renderAll();break;
-   case'cfgSec':{const k=a.dataset.k;const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(ab.has(k))ab.delete(k);else{ab.add(k);if(k==='uso'){carregarUso()}if(k==='notif')estadoPush()}renderAll();break}
+   case'cfgSec':{const k=a.dataset.k;const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(ab.has(k))ab.delete(k);else{ab.add(k);if(k==='uso'){carregarUso()}if(k==='notif'){estadoPush();carregarPrefsNotif()}}renderAll();break}
    case'cfgTudo':{const ab=S.cfgAbertos||(S.cfgAbertos=new Set());if(a.dataset.v==='1'){CFG_SEC.forEach(([k])=>ab.add(k));carregarUso()}else ab.clear();renderAll();break}
    case'atualizarUso':carregarUso();break;
    case'salvarLim':{const b=parseInt($('#limB').value)||500,c2=parseInt($('#limA').value)||1000;if(await w('cfg/geral',{...(S.cfg||{}),limiteBancoMB:b,limiteArquivosMB:c2}))toast('Limites salvos.');break}
@@ -1769,6 +1821,14 @@ document.addEventListener('click',async e=>{
    case'painelF':S.painelF=a.dataset.f;renderAll();break;
    case'ordSort':{const k=a.dataset.k;const cur=S.ordSort||{k:'entrada',d:-1};const txt=['cliente','unidade','situacao','nicho'].includes(k);S.ordSort=cur.k===k?{k,d:-cur.d}:{k,d:txt?1:-1};renderAll();break}
    case'relP':S.relP=a.dataset.p;renderAll();break;
+   case'sinoFechar':S.sinoAberto=false;renderSino();break;
+   case'sinoAba':S.sinoAba=a.dataset.k;renderSino();break;
+   case'sinoTodas':lerSino([],true);break;
+   case'sinoLer':lerSino([+a.dataset.id]);break;
+   case'sinoConfig':S.sinoAberto=false;renderSino();S.modal={t:'notif'};S.ntMsg='';S.ntPrefs=null;renderModal();estadoPush();carregarPrefsNotif();break;
+   case'salvarPrazosNotif':{const n={};for(const k of Object.keys(PRAZOS_NOTIF)){const v=parseInt($('#np_'+k)?.value);if(!(v>0)){toast('Preencha todos os prazos com números.');return}n[k]=v}
+     if(n.prontoEscala<n.prontoAviso||n.transitoEscalaH<n.transitoH){toast('O prazo para escalar precisa ser maior ou igual ao do primeiro aviso.');return}
+     if(await w('cfg/geral',{...(S.cfg||{}),notif:n}))toast('Prazos salvos. Valem a partir da próxima conferência (até 15 min).');break}
    case'jornadaCSV':jornadaCSV();break;
    case'lote':moverLote(a.dataset.un,a.dataset.e);break;
    case'confNicho':pdfNichos(a.dataset.un).catch(e=>{console.error(e);toast('Não foi possível gerar a lista.')});break;
@@ -1806,7 +1866,7 @@ document.addEventListener('click',async e=>{
    case'insVar':{const t=$('#mfTexto');if(!t)break;const v=a.dataset.v;const st=t.selectionStart??t.value.length,en=t.selectionEnd??st;t.setRangeText(v,st,en,'end');t.focus();t.dispatchEvent(new Event('input',{bubbles:true}));break}
    case'copiarModelo':{const o=S.os[S.modal?.id];const m=(S.cfg?.modelos||[]).find(x=>x.id===a.dataset.id);if(o&&m){try{await navigator.clipboard.writeText(montarMsg(m.texto,o));toast('Mensagem copiada.')}catch(_){toast('Não foi possível copiar.')}}break}
    case'salvarMsg':if(await w('cfg/geral',{...(S.cfg||{}),msgEntrada:$('#msgEntrada').value,msgPronto:$('#msgPronto').value}))toast('Mensagens salvas.');break;
-   case'abrirNotif':S.modal={t:'notif'};S.ntMsg='';renderModal();estadoPush();break;
+   case'abrirNotif':S.modal={t:'notif'};S.ntMsg='';S.ntPrefs=null;renderModal();estadoPush();carregarPrefsNotif();break;
    case'ativarPush':ativarPush();break;
    case'desativarPush':desativarPush();break;
    case'testePush':testePush();break;
@@ -1902,6 +1962,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
 document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.ntpref){const off=new Set(S.ntPrefs||[]);if(t.checked)off.delete(t.dataset.ntpref);else off.add(t.dataset.ntpref);S.ntPrefs=[...off];try{await window.AtelieDB.salvarPrefsNotif(S.uid,S.ntPrefs);toast('Preferência salva.')}catch(er){toast('Não foi possível salvar. Tente de novo.')}return}
   if(t.dataset.quem){const [oid,k]=t.dataset.quem.split('|');const o=S.os[oid];if(!o)return;const at=S.prod?.[oid]||{};const quem={...(at.quem||{})};if(t.value)quem[k]=t.value;else delete quem[k];
     if(await w('prod/'+oid,{unidade:o.unidade,quem,em:new Date().toISOString(),por:S.uid})){S.prod[oid]={id:oid,unidade:o.unidade,quem};}return}
   if(t.dataset.eqpagar){const st=S.eqSt||(S.eqSt={});st[t.dataset.eqpagar]={...(st[t.dataset.eqpagar]||{motivo:''}),pagar:t.checked};renderAll();return}
@@ -1937,7 +1998,7 @@ async function buscarUsu(q){if(!S.user)return;const r=await S.user.search(q);con
   r.forEach(p=>{const b=document.createElement('button');b.className='btn s';b.dataset.act='addUsu';b.dataset.id=p.id;b.textContent=`Cadastrar ${p.name}${p.email?' ('+p.email+')':''}`;el.appendChild(b)});
   if(!r.length&&q)el.innerHTML='<span class="note">Ninguém encontrado. A pessoa precisa estar na organização ou ter sido convidada para este sistema.</span>'}
 document.addEventListener('focusin',e=>{if(e.target.id==='usuBusca')buscarUsu(e.target.value||'')});
-document.addEventListener('keydown',e=>{if(e.target.id==='busca'&&e.key==='Enter'){buscar(e.target.value);return}if(e.key==='Escape'&&S.modal)fecharModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='busca'&&e.key==='Enter'){buscar(e.target.value);return}if(e.key==='Escape'&&S.sinoAberto){S.sinoAberto=false;renderSino()}if(e.key==='Escape'&&S.modal)fecharModal();if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
 window.addEventListener('hashchange',()=>{S.pfMsg='';S.snMsg='';if(S.view==='nova')S.nfRendered=false;renderAll();window.scrollTo(0,0)});
 
 /* ============ ajuda (?) ============ */
@@ -1980,7 +2041,7 @@ async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').
     else if(act==='novaSenha'){if($('#lgSenha').value!==$('#lgSenha2').value)throw {message:'As duas senhas não são iguais.'};const {error}=await sb.auth.updateUser({password:$('#lgSenha').value});if(error)throw error;S.recuperar=false;S.convite=false;S.lgMsg='';toast('Senha salva.');history.replaceState(null,'',location.pathname);location.reload();return}
   }catch(e){S.lgErro=true;S.lgMsg=msgErro(e)}renderAll()}
 document.addEventListener('submit',e=>{if(e.target.id==='lgForm'){e.preventDefault();const m=e.target.dataset.m;login({entrar:'entrar',criar:'criarConta',esqueci:'esqueci',nova:'novaSenha'}[m])}});
-document.addEventListener('click',e=>{if(e.target.closest?.('#btAjuda')){abrirAjuda();return}if(e.target.closest?.('#btNotif')){location.hash='#avisos';return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){sairAgora()}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
+document.addEventListener('click',e=>{if(e.target.closest?.('#btAjuda')){abrirAjuda();return}if(e.target.closest?.('#btNotif')){abrirSino();return}if(e.target.id==='minhaConta2'){S.modal={t:'senha'};S.snMsg='';renderModal();return}if(e.target.id==='sair'||e.target.id==='sair2'||e.target.id==='sair3'){sairAgora()}if(e.target.id==='minhaConta'){S.modal={t:'senha'};S.snMsg='';renderModal();setTimeout(()=>$('#snAtual')?.focus(),50)}});
 function htmlSenha(){const em=S.email||S.usu?.[S.uid]?.email||'';const msg=S.snMsg?`<p class="${S.snErro?'err':'warn'}">${esc(S.snMsg)}</p>`:'';
   const f=S.modal?.forcar;
   return `<h2>${f?'Crie sua senha pessoal':'Trocar minha senha'}</h2>${f?'<p class="warn">Você entrou com a senha provisória. Por segurança, crie agora uma senha só sua para continuar usando o sistema.</p>':''}<p class="note">${esc(em)}</p>${msg}<form id="snForm" style="max-width:380px">
@@ -2007,7 +2068,7 @@ function iniciarSessao(ses){if(S.uid)return;S.login=false;S.uid=ses.user.id;S.em
   subCol('vendas','vend',db.collection('vendas').orderBy('data','desc').limit(3000));
   subCol('fech','fech');
   subCol('equipe','equipe');subCol('prod','prod');subCol('fechsem','fechsem');
-  setTimeout(carregarAlertas,1500);if(!window.__alTimer){window.__alTimer=setInterval(carregarAlertas,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarAlertas()})}
+  setTimeout(carregarAlertas,1500);setTimeout(iniciarSino,1200);if(!window.__alTimer){window.__alTimer=setInterval(carregarAlertas,5*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregarAlertas()})}
   setInterval(()=>{if(S._dia!==hoje()){S._dia=hoje();schedule()}},60000);S._dia=hoje();setTimeout(carregarUso,4000);setInterval(carregarUso,6*3600e3);renderAll()}
 /* sair: a tela de entrada aparece na hora; depois a página recarrega para limpar os dados da memória */
 function sairAgora(){if(S.saindo)return;S.saindo=true;ajbFechar?.();S.modal=null;try{renderModal()}catch(e){}S.login=true;S.lgModo='entrar';S.lgMsg='';

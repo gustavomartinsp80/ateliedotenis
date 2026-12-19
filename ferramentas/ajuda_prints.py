@@ -88,7 +88,11 @@ def capturar():
         tela(pg, 'painel', {
             'painel.menu': '.sd-nav', 'painel.ajuda': '#btAjuda', 'painel.busca': '#busca', 'painel.unid': '#unitSel',
             'painel.eu': '.sd-eu-a', 'painel.acoes': '.acoes .lst', 'painel.kpis': '.kgrid .kpi >> nth=0', 'painel.pipe': '.pipe',
-            'painel.hoje': '.pn-row > .card >> nth=1', 'painel.lista': '.dash table', 'painel.parados': '.pn-par a:has-text("Avisar") >> nth=0'}, altura=1180)
+            'painel.hoje': '.pn-row > .card >> nth=1', 'painel.lista': '.dash table', 'painel.parados': '.pn-par a:has-text("Avisar") >> nth=0'}, altura=1300)
+        pg.click('#btNotif'); pg.wait_for_timeout(700)
+        tela(pg, 'sino', {'sino.botao': '#btNotif', 'sino.abas': '.sn-tabs', 'sino.item': '#sino .sn-i >> nth=1', 'sino.lida': '#sino .sn-i [data-act=sinoLer] >> nth=0',
+            'sino.config': '[data-act=sinoConfig]'}, altura=620)
+        pg.click('[data-act=sinoFechar]'); pg.wait_for_timeout(300)
         pg.click('#btAjuda'); pg.wait_for_timeout(500)
         tela(pg, 'ajuda_janela', {'ajuda.campo': '.ajb-campo input', 'ajuda.tela': '.ajb-lista .ajb-item >> nth=0', 'ajuda.todos': '[data-ajb-todos]'}, recorte='.ajb')
         pg.keyboard.press('Escape')
@@ -115,7 +119,7 @@ def capturar():
         tela(pg, 'avisos', {'avisos.lista': '.av-it >> nth=0', 'avisos.detalhe': '.av-cab', 'avisos.agora': '[data-act=recarregarAvisos]'}, altura=860)
 
         ir(pg, '#relatorios', 1400)
-        tela(pg, 'relatorios', {'rel.periodo': 'main button:has-text("7 dias")', 'rel.kpis': 'main .kpi >> nth=0', 'rel.evo': '[data-act=relEvo] >> nth=0'}, altura=1100)
+        tela(pg, 'relatorios', {'rel.periodo': 'main button:has-text("7 dias")', 'rel.kpis': 'main .kpi >> nth=0', 'rel.evo': '[data-act=relEvo] >> nth=0'}, altura=2350)
 
         ir(pg, '#clientes', 1200)
         tela(pg, 'clientes', {'cli.kpis': 'main .kpi >> nth=0', 'cli.busca': '#cliQ', 'cli.ordem': '[data-act=cliOrd] >> nth=0', 'cli.linha': 'main tbody tr >> nth=0'}, altura=860)
@@ -145,7 +149,7 @@ def capturar():
             ('mensagens', 'cfg_msg', {'msg.novo': '[data-act=msgNovo]', 'msg.nome': '#mfNome', 'msg.vars': '.var-chip >> nth=0', 'msg.prev': '#mfPrev', 'msg.salvar': '[data-act=msgSalvar]'}, 1200),
             ('usuarios', 'cfg_usu', {'usu.funcao': 'tr[data-usu=u-bia] [data-uu=papel]', 'usu.loja': 'tr[data-usu=u-bia] [data-uu=unidade]', 'usu.salvar': 'tr[data-usu=u-bia] [data-act=salvarUsu]'}, 760),
             ('permissoes', 'cfg_perm', {'perm.marca': 'input[data-perm=atendente][data-tela=relatorios]', 'perm.padrao': '[data-act=permPadrao]', 'perm.salvar': '[data-act=salvarPerm]'}, 1300),
-            ('notif', 'cfg_notif', {'notif.ativar': '[data-act=ativarPush]', 'notif.teste': '[data-act=testePush], [data-act=ativarPush]'}, 560),
+            ('notif', 'cfg_notif', {'notif.ativar': '[data-act=ativarPush], .cfg-sec[data-sec=notif] p.err, .cfg-sec[data-sec=notif] p.warn', 'notif.teste': '[data-act=testePush], [data-act=ativarPush], .cfg-sec[data-sec=notif] p.err', 'notif.prefs': '[data-ntpref] >> nth=0'}, 900),
         ]:
             ir(pg, '#config', 700)
             pg.click(f'.cfg-sec[data-sec={sec}] .cfg-h'); pg.wait_for_timeout(600)
