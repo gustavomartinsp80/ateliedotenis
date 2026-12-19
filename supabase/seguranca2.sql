@@ -97,3 +97,13 @@ revoke execute on function public.quem_alerta(uuid, text), public.alerta_para_si
 alter default privileges in schema public revoke execute on functions from public, anon;
 
 select 'ok' as seguranca2;
+
+-- 7) Funções de gatilho não são chamadas pelo app: ninguém executa direto; caminho de busca fixo
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as fn from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype = 'trigger'::regtype loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.fn);
+  end loop;
+end $$;
+alter function public.docs_antes() set search_path = public;
+alter function public.jsonb_diff(jsonb, jsonb) set search_path = public;
+alter function public.rede_ip(text) set search_path = public;
