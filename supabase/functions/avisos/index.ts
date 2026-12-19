@@ -2,6 +2,7 @@
 // - POST com cabeçalho x-token (chamada pelo agendador do banco): monta o aviso diário (e o semanal às segundas),
 //   envia notificação push aos donos e guarda o aviso na tabela public.avisos.
 // - GET ?token=...: devolve o último aviso (usado pelo e-mail).
+// - POST x-token {acao:"gatilhos"} (a cada 15 min): gera as notificações do sino e envia o push das novas.
 // - POST {acao:"teste"} com o login do usuário: envia uma notificação de teste para os aparelhos dele.
 // As chaves do push (VAPID) são criadas aqui na primeira execução e ficam só no banco.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -169,6 +170,85 @@ function htmlEmail(r, link) {
   return `<div style="font-family:Arial,sans-serif;color:#1d2433;max-width:640px">${h.join('')}</div>`;
 }
 
+
+// ---------- gatilhos do sino (INICIO-GATILHOS) ----------
+// Cada gatilho vira uma notificação no sino da pessoa certa; se ninguém resolve, escala para o gerente (ou administrador).
+// A chave evita repetir o mesmo aviso; quando o problema some, a notificação é marcada como resolvida.
+const PRAZOS_PADRAO = { prontoAviso: 2, prontoEscala: 4, transitoH: 24, transitoEscalaH: 48, prazoEscala: 2, fechamentoHora: 16 };
+function gerarGatilhos(dados, perfis, agora = Date.now()) {
+  const P = { ...PRAZOS_PADRAO, ...(dados.cfg?.notif || {}) };
+  const U = dados.unidades || {}; const hoje = ymdL(local(agora)); const amanha = addDias(hoje, 1); const hora = local(agora).getUTCHours();
+  const ids = f => perfis.filter(f).map(p => p.id);
+  const donos = ids(p => p.papel === 'dono'); const gerentes0 = ids(p => p.papel === 'gerente');
+  const gerentes = gerentes0.length ? gerentes0 : donos;
+  const central0 = ids(p => p.papel === 'central'); const central = central0.length ? central0 : gerentes;
+  const atend = un => { const a = ids(p => p.papel === 'atendente' && p.unidade === un); return a.length ? a : gerentes; };
+  const out = []; const nome = o => o.cliente?.nome ? ` · ${o.cliente.nome}` : '';
+  const add = (us, n) => { for (const u of new Set(us)) out.push({ usuario: u, nivel: 1, ...n }); };
+  const pl = (n, s, p) => n === 1 ? s : p;
+  const boxes = porBox(U); const abreHoje = !boxes.length || boxes.some(u => isUtil(hoje, u));
+  if (abreHoje) for (const o of dados.os || []) {
+    if (o.status !== 'aberta') continue; const u = U[o.unidade] || {}; const its = (o.itens || []).filter(it => it.etapa !== 'entregue');
+    const link = 'os:' + o.id;
+    // 1) passou do prazo sem ficar pronto
+    const atr = its.filter(it => !prontoCliente(it, u) && it.prev && it.prev < hoje);
+    if (atr.length) {
+      const prev = atr.map(it => it.prev).sort()[0]; const dias = diasEntre(prev, hoje);
+      const naCentral = atr.some(it => vaiCentral(it, u) && it.etapa !== 'recebido');
+      const t = { tipo: 'prazo', titulo: `${o.numFmt}: ${atr.length} ${pl(atr.length, 'par passou', 'pares passaram')} do prazo`,
+        texto: `Prazo era ${br(prev)} (${dias} ${pl(dias, 'dia', 'dias')} de atraso)${nome(o)}.`, link };
+      add([...atend(o.unidade), ...(naCentral ? central : [])], { ...t, chave: `prazo:${o.id}:${prev}` });
+      if (dias >= P.prazoEscala) add(gerentes, { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `prazo2:${o.id}:${prev}` });
+    }
+    // 2) pronto e o cliente ainda não foi avisado
+    const sem = its.filter(it => prontoCliente(it, u)).map(it => ({ it, q: quandoFicouPronto(it, u) }))
+      .filter(x => x.q && !(o.envios || []).some(e => e.tipo === 'pronto' && e.em >= x.q));
+    if (sem.length) {
+      const q = sem.map(x => x.q).sort()[0]; const dias = diasEntre(ymdOf(q), hoje);
+      if (dias >= P.prontoAviso) {
+        const t = { tipo: 'pronto', titulo: `${o.numFmt}: pronto há ${dias} dias e o cliente não foi avisado`,
+          texto: `${sem.length} ${pl(sem.length, 'par pronto', 'pares prontos')} desde ${br(ymdOf(q))}${nome(o)}. Avise pelo WhatsApp na OS.`, link };
+        add(atend(o.unidade), { ...t, chave: `pronto:${o.id}:${ymdOf(q)}` });
+        if (dias >= P.prontoEscala) add(gerentes, { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `pronto2:${o.id}:${ymdOf(q)}` });
+      }
+    }
+    // 3) enviado à central e não recebido
+    const tr = its.filter(it => it.etapa === 'enviado').map(it => (it.hist || []).filter(h => h.e === 'enviado').pop()?.em).filter(Boolean);
+    if (tr.length) {
+      const em = tr.sort()[0]; const horas = (agora - Date.parse(em)) / 3600e3;
+      if (horas >= P.transitoH) {
+        const t = { tipo: 'transito', titulo: `${o.numFmt}: em trânsito há ${Math.floor(horas)}h`,
+          texto: `${tr.length} ${pl(tr.length, 'par enviado', 'pares enviados')} à central em ${br(ymdOf(em))} e ainda não ${pl(tr.length, 'recebido', 'recebidos')}. Confira com o romaneio.`, link };
+        add(central, { ...t, chave: `transito:${o.id}:${em}` });
+        if (horas >= P.transitoEscalaH) add([...gerentes, ...donos], { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `transito2:${o.id}:${em}` });
+      }
+    }
+  }
+  // 4) contas a pagar
+  for (const d of dados.desp || []) {
+    if (d.status !== 'apagar' || !d.venc) continue;
+    const q = d.venc === amanha ? 'amanha' : d.venc === hoje ? 'hoje' : d.venc < hoje ? 'vencida' : null; if (!q) continue;
+    const desc = d.desc || d.cat || 'Conta';
+    add([...donos, ...gerentes], { tipo: 'desp', nivel: q === 'vencida' ? 2 : 1,
+      titulo: q === 'amanha' ? `Conta vence amanhã: ${desc}` : q === 'hoje' ? `Conta vence hoje: ${desc}` : `Conta vencida: ${desc}`,
+      texto: `${brl(d.valor || 0)} · vencimento ${br(d.venc)}${d.parc ? ` · parcela ${d.parc}${d.de ? '/' + d.de : ''}` : ''}.`, link: '#financeiro', chave: `desp:${d.id}:${q}` });
+  }
+  // 5) fechamento da semana da equipe (sexta)
+  const temEquipe = Object.values(dados.equipe || {}).some(e => e.ativo !== false && (e.regras || []).some(r => r.tipo && r.tipo !== 'nenhum' && r.desde <= hoje));
+  const dow = fromYmd(hoje).getUTCDay();
+  if (temEquipe) {
+    const sexta = dow === 5 ? hoje : dow === 6 ? addDias(hoje, -1) : null;
+    const fechada = sexta && dados.fechsem?.[sexta]?.fechado;
+    if (sexta && !fechada) {
+      const t = { tipo: 'fechamento', titulo: `Fechar a semana da equipe (sexta ${br(sexta).slice(0, 5)})`, texto: 'Os pagamentos da semana ainda não foram fechados em Equipe e produção.', link: '#equipe' };
+      if (dow === 5 && hora >= P.fechamentoHora) add(gerentes, { ...t, chave: `fech:${sexta}` });
+      if (dow === 6 && hora >= 10) add(donos, { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `fech2:${sexta}` });
+    }
+  }
+  return out;
+}
+// (FIM-GATILHOS)
+
 // ---------- servidor ----------
 const URL_APP = 'https://lucianotmelo.github.io/ateliedotenis/';
 function chaveServidor(): string {
@@ -194,16 +274,18 @@ async function chavesVapid() {
 
 async function carregarDados() {
   const limite = new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10);
-  const { data: docs, error } = await db.from('docs').select('path,col,data').in('col', ['os', 'unidades', 'cfg', 'vendas', 'desp']);
+  const { data: docs, error } = await db.from('docs').select('path,col,data').in('col', ['os', 'unidades', 'cfg', 'vendas', 'desp', 'equipe', 'fechsem']);
   if (error) throw error;
-  const d: any = { unidades: {}, cfg: {}, os: [], vendas: [], desp: [] };
+  const d: any = { unidades: {}, cfg: {}, os: [], vendas: [], desp: [], equipe: {}, fechsem: {} };
   for (const r of docs || []) {
     const id = r.path.split('/')[1]; const v = { id, ...(r.data || {}) };
     if (r.col === 'unidades') d.unidades[id] = v;
     else if (r.col === 'cfg' && id === 'geral') d.cfg = v;
     else if (r.col === 'os') { if (v.status === 'aberta' || (v.entradaYmd || '') >= limite || (v.nf?.precisa && v.nf?.status !== 'emitida')) d.os.push(v); }
     else if (r.col === 'vendas' && (v.data || '') >= limite) d.vendas.push(v);
-    else if (r.col === 'desp' && (v.data || '') >= limite) d.desp.push(v);
+    else if (r.col === 'desp' && ((v.data || '') >= limite || v.status === 'apagar')) d.desp.push(v);
+    else if (r.col === 'equipe') d.equipe[id] = v;
+    else if (r.col === 'fechsem') d.fechsem[id] = v;
   }
   return d;
 }
@@ -241,6 +323,45 @@ async function rodarAgendado() {
   return { ok: true, avisos: res, destinatarios: (donos || []).map(p => p.email) };
 }
 
+
+const TIPOS_RESOLVE = ['prazo', 'pronto', 'transito', 'desp', 'fechamento'];
+async function rodarGatilhos() {
+  const agora = Date.now();
+  const [dados, { data: perfis }] = await Promise.all([carregarDados(), db.from('perfis').select('id,papel,unidade')]);
+  const lista = gerarGatilhos(dados, perfis || [], agora);
+  let novas = 0;
+  for (let i = 0; i < lista.length; i += 200) {
+    const { data, error } = await db.from('notificacoes').upsert(lista.slice(i, i + 200), { onConflict: 'usuario,chave', ignoreDuplicates: true }).select('id');
+    if (error) throw error; novas += (data || []).length;
+  }
+  // resolvidas: o problema sumiu e a notificação ainda estava como não lida
+  const ativas = new Set(lista.map(n => n.usuario + '|' + n.chave));
+  const { data: abertas } = await db.from('notificacoes').select('id,usuario,chave').is('lida_em', null).in('tipo', TIPOS_RESOLVE);
+  const resolver = (abertas || []).filter(n => !ativas.has(n.usuario + '|' + n.chave)).map(n => n.id);
+  if (resolver.length) await db.from('notificacoes').update({ lida_em: new Date(agora).toISOString(), resolvida: true }).in('id', resolver);
+  const push = await enviarPendentes();
+  return { ok: true, gatilhos: lista.length, novas, resolvidas: resolver.length, push };
+}
+// push das notificações novas (gatilhos e alertas), respeitando o que cada pessoa desligou
+async function enviarPendentes() {
+  const desde = new Date(Date.now() - 6 * 3600e3).toISOString();
+  const { data: pend } = await db.from('notificacoes').select('id,usuario,tipo,titulo,texto,link').is('push_em', null).is('lida_em', null).gte('criado', desde).order('criado').limit(500);
+  if (!pend?.length) return { enviados: 0 };
+  const { data: prefs } = await db.from('notif_prefs').select('usuario,sem_push').in('usuario', [...new Set(pend.map(n => n.usuario))]);
+  const off = Object.fromEntries((prefs || []).map(p => [p.usuario, new Set(p.sem_push || [])]));
+  const porUsuario = {};
+  for (const n of pend) if (!off[n.usuario]?.has(n.tipo)) (porUsuario[n.usuario] = porUsuario[n.usuario] || []).push(n);
+  let enviados = 0;
+  for (const [u, ns] of Object.entries(porUsuario) as [string, any[]][]) {
+    const url = URL_APP + '#sino';
+    const payload = ns.length === 1 ? { title: ns[0].titulo, body: ns[0].texto || '', url, tag: 'ateliê-sino-' + ns[0].id }
+      : { title: `Ateliê do Tênis · ${ns.length} notificações novas`, body: ns.slice(0, 4).map(n => n.titulo).join('\n') + (ns.length > 4 ? `\ne mais ${ns.length - 4}` : ''), url, tag: 'ateliê-sino' };
+    enviados += (await enviarPush([u], payload)).enviados;
+  }
+  await db.from('notificacoes').update({ push_em: new Date().toISOString() }).in('id', pend.map(n => n.id));
+  return { enviados, notificacoes: pend.length };
+}
+
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url); const token = await segredo('token_avisos');
@@ -253,7 +374,10 @@ Deno.serve(async req => {
       const { data: donos } = await db.from('perfis').select('nome,email').eq('papel', 'dono');
       return json({ avisos: data, destinatarios: (donos || []).map(p => p.email) });
     }
-    if (req.headers.get('x-token') && req.headers.get('x-token') === token) return json(await rodarAgendado());
+    if (req.headers.get('x-token') && req.headers.get('x-token') === token) {
+      const c = await req.json().catch(() => ({}));
+      return json(c.acao === 'gatilhos' ? await rodarGatilhos() : await rodarAgendado());
+    }
     // chamada do app: teste de notificação para o próprio usuário
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer /i, '');
     const { data: u } = await db.auth.getUser(jwt);
