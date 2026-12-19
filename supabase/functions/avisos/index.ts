@@ -3,6 +3,7 @@
 //   envia notificação push aos donos e guarda o aviso na tabela public.avisos.
 // - GET ?token=...: devolve o último aviso (usado pelo e-mail).
 // - POST x-token {acao:"gatilhos"} (a cada 15 min): gera as notificações do sino e envia o push das novas.
+// - POST {acao:"criarUsuario"|"novaSenhaUsuario"} com o login de um administrador: cria a conta com senha provisória.
 // - POST {acao:"teste"} com o login do usuário: envia uma notificação de teste para os aparelhos dele.
 // As chaves do push (VAPID) são criadas aqui na primeira execução e ficam só no banco.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -362,6 +363,48 @@ async function enviarPendentes() {
   return { enviados, notificacoes: pend.length };
 }
 
+
+// ---------- usuários (só administrador) ----------
+// A conta só nasce pelo sistema: o administrador informa nome, e-mail, função e loja; o servidor cria com senha provisória.
+const PAPEIS_OK = ['dono', 'gerente', 'atendente', 'central', 'contador'];
+function senhaProvisoria() {
+  const L = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789', T = L + D; const b = crypto.getRandomValues(new Uint32Array(12));
+  const s = Array.from(b, (x, i) => (i === 0 ? L : i === 1 ? D : T)[x % (i === 0 ? L.length : i === 1 ? D.length : T.length)]);
+  for (let i = s.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [s[i], s[j]] = [s[j], s[i]]; }
+  return s.join('');
+}
+async function acaoUsuarios(uid: string, corpo: any) {
+  const { data: eu } = await db.from('perfis').select('papel').eq('id', uid).maybeSingle();
+  if (eu?.papel !== 'dono') return json({ erro: 'Só um administrador pode fazer isso.' }, 403);
+  if (corpo.acao === 'criarUsuario') {
+    const email = String(corpo.email || '').trim().toLowerCase(); const nome = String(corpo.nome || '').trim().replace(/\s+/g, ' ');
+    const papel = String(corpo.papel || ''); const unidade = corpo.unidade ? String(corpo.unidade) : null;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return json({ erro: 'E-mail inválido.' }, 400);
+    if (nome.length < 2 || nome.length > 80) return json({ erro: 'Informe o nome (2 a 80 letras).' }, 400);
+    if (!PAPEIS_OK.includes(papel)) return json({ erro: 'Escolha a função.' }, 400);
+    if (papel === 'atendente') {
+      if (!unidade) return json({ erro: 'Escolha a loja da atendente.' }, 400);
+      const { data: u } = await db.from('docs').select('path').eq('path', 'unidades/' + unidade).maybeSingle(); if (!u) return json({ erro: 'Loja inválida.' }, 400);
+    }
+    const { error: e1 } = await db.from('pre_cadastro').upsert({ email, nome, papel, unidade: papel === 'atendente' ? unidade : null }, { onConflict: 'email' });
+    if (e1) return json({ erro: 'Não foi possível preparar o cadastro: ' + e1.message }, 500);
+    const senha = senhaProvisoria();
+    const { data: cr, error: e2 } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { nome } });
+    if (e2) { await db.from('pre_cadastro').delete().eq('email', email);
+      return json({ erro: /already|registered|exists/i.test(e2.message) ? 'Este e-mail já tem conta. Para mudar a função, use a lista abaixo.' : 'Não foi possível criar a conta: ' + e2.message }, 400); }
+    return json({ ok: true, id: cr.user?.id, senha });
+  }
+  if (corpo.acao === 'novaSenhaUsuario') {
+    const id = String(corpo.id || ''); if (!id || id === uid) return json({ erro: 'Escolha outra pessoa.' }, 400);
+    const senha = senhaProvisoria();
+    const { error } = await db.auth.admin.updateUserById(id, { password: senha });
+    if (error) return json({ erro: 'Não foi possível trocar a senha: ' + error.message }, 400);
+    await db.from('perfis').update({ precisa_trocar: true }).eq('id', id);
+    return json({ ok: true, senha });
+  }
+  return json({ erro: 'ação desconhecida' }, 400);
+}
+
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const url = new URL(req.url); const token = await segredo('token_avisos');
@@ -382,6 +425,7 @@ Deno.serve(async req => {
     const { data: u } = await db.auth.getUser(jwt);
     if (!u?.user) return json({ erro: 'não autorizado' }, 401);
     const corpo = await req.json().catch(() => ({}));
+    if (corpo.acao === 'criarUsuario' || corpo.acao === 'novaSenhaUsuario') return await acaoUsuarios(u.user.id, corpo);
     if (corpo.acao === 'teste') return json(await enviarPush([u.user.id], { title: 'Ateliê do Tênis', body: 'Notificações ativadas neste aparelho.', url: URL_APP, tag: 'ateliê-teste' }));
     return json({ erro: 'ação desconhecida' }, 400);
   } catch (e: any) { return json({ erro: String(e?.message || e) }, 500); }

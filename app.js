@@ -219,6 +219,9 @@ async function ativarPush(){S.ntErro=false;S.ntMsg='Ativando…';atNotif();
     const j=sub.toJSON();const {error}=await window.AtelieDB.sb.from('push_inscricoes').upsert({usuario:S.uid,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:aparelho(navigator.userAgent)},{onConflict:'endpoint'});if(error)throw error;
     S.ntAtivo=true;S.ntMsg='Pronto. Enviando uma notificação de teste…';atNotif();await testePush(true)}
   catch(e){S.ntErro=true;S.ntMsg=e.message||'Não foi possível ativar.';atNotif()}}
+async function chamarServidor(corpo){const s=(await window.AtelieDB.sb.auth.getSession()).data.session;if(!s)throw new Error('Sessão expirada. Entre de novo.');
+  let r;try{r=await fetch(FN_AVISOS(),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+s.access_token},body:JSON.stringify(corpo)})}catch(e){throw new Error('Sem conexão com o servidor. Confira a internet.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.erro)throw new Error(j.erro||'O servidor recusou o pedido.');return j}
 async function testePush(silencioso){try{const s=(await window.AtelieDB.sb.auth.getSession()).data.session;
   const r=await fetch(FN_AVISOS(),{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+s.access_token},body:JSON.stringify({acao:'teste'})});const j=await r.json();
   if(!r.ok||!j.enviados)throw new Error(j.erro||'O servidor não conseguiu entregar a notificação.');S.ntErro=false;S.ntMsg='Notificação de teste enviada. Se não aparecer em alguns segundos, confira se o aparelho não está em modo Não Perturbe.'}
@@ -394,7 +397,7 @@ function ajqDesenhar(){const el=$('#ajRes'),c=$('#ajQ');if(!el||!c)return;const 
   el.innerHTML=h;el.hidden=false}
 function ajqMarcar(){$('#ajRes')?.querySelectorAll('[data-n]').forEach(e=>e.classList.toggle('on',+e.dataset.n===ajqSel));$(`#ajRes [data-n="${ajqSel}"]`)?.scrollIntoView({block:'nearest'})}
 let ajqT=null;
-document.addEventListener('input',e=>{if(e.target.id==='ajQ'){clearTimeout(ajqT);ajqT=setTimeout(()=>{ajqSel=0;ajqDesenhar()},100)}});
+document.addEventListener('input',e=>{if(e.target.dataset?.un&&e.target.tagName==='INPUT'){S.usuNovo=S.usuNovo||{};S.usuNovo[e.target.dataset.un]=e.target.value}if(e.target.id==='ajQ'){clearTimeout(ajqT);ajqT=setTimeout(()=>{ajqSel=0;ajqDesenhar()},100)}});
 document.addEventListener('focusin',e=>{if(e.target.id==='ajQ'){ajqSel=0;ajqDesenhar()}});
 document.addEventListener('focusout',e=>{if(e.target.id==='ajQ')setTimeout(()=>{const r=$('#ajRes');if(r&&!r.contains(document.activeElement))r.hidden=true},180)});
 document.addEventListener('mouseover',e=>{const it=e.target.closest?.('#ajRes [data-n]');if(it){ajqSel=+it.dataset.n;ajqMarcar()}});
@@ -1591,7 +1594,7 @@ function resumoCfg(k){const sv=Object.values(S.serv||{});const at=sv.filter(x=>x
    case'unidades':{const u=Object.values(S.unid||{}).sort((a,b)=>(a.ordem||0)-(b.ordem||0));return `${u.filter(x=>x.ativa!==false).map(x=>x.nome).join(', ')||'nenhuma'} · horários, feriados e etiquetas`}
    case'pagamentos':return `${taxas().length} forma(s) · taxas da maquininha`;
    case'mensagens':{const n=(S.cfg?.modelos||[]).length;return `modelos de abertura e de pronto${n?` + ${n} modelo(s) próprio(s)`:''} · copiar ou abrir no WhatsApp a partir da OS`}
-   case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} administrador(es)${pend?` · <span class="late">${pend} aguardando liberação</span>`:''}`}
+   case'usuarios':{const u=Object.values(S.usu||{});const pend=u.filter(x=>!x.papel).length;return `${u.length} usuário(s) · ${u.filter(x=>x.papel==='dono').length} administrador(es)${pend?` · <span class="late">${pend} sem função</span>`:''}`}
    case'permissoes':return PAPEIS_PERM.map(([k,n])=>`${n}: ${permDe(k).length} tela(s)`).join(' · ');
    case'geral':return `condições impressas na OS · etiqueta ${S.cfg?.lacreManual?'com lacre pré-numerado':'automática'}`;
    case'notif':return (S.ntAtivo?'<span class="ok">celular ativado neste aparelho</span>':'sino com gatilhos e alertas')+' · prazos dos avisos · o que roda sozinho';
@@ -1689,12 +1692,20 @@ function cfgPerm(){const f=S.permForm||(S.permForm=Object.fromEntries(PAPEIS_PER
   <p class="note">A permissão controla o que aparece na tela. O que cada perfil pode gravar continua protegido no banco: atendente não cancela OS nem altera valores, e Financeiro e Relatórios ficam só para consulta para quem não é administrador.</p>
   <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="permPadrao">Voltar ao padrão</button><button class="btn p" data-act="salvarPerm">Salvar permissões</button></div></div>`}
 function cfgUsu(){const l=Object.entries(S.usu).sort((a,b)=>(a[1].papel?1:0)-(b[1].papel?1:0)||String(a[1].nome).localeCompare(String(b[1].nome)));const pend=l.filter(([,u])=>!u.papel).length;
-  return `<div class="card"><p class="note">Pessoa nova: a conta é criada no painel do Supabase (<b>Authentication › Users › Add user</b>, com o e-mail dela e uma senha provisória). Ela aparece aqui como "sem acesso": escolha a função (e a loja, se for atendente) e salve. No primeiro acesso, ela troca a senha provisória em Meu perfil. Para tirar o acesso, escolha "Sem acesso". Passo a passo em <a href="#ajuda/usuarios">Central de ajuda › Usuários e funções</a>.</p>
-  ${pend?`<p class="warn">${pend} pessoa(s) aguardando liberação.</p>`:''}
+  const f=S.usuNovo||(S.usuNovo={nome:'',email:'',papel:'atendente',unidade:''});const lojas=Object.values(S.unid).filter(x=>x.tipo!=='central');const cr=S.usuCriado;
+  return `<div class="card"><h3 style="margin-top:0">Adicionar pessoa${Q('A conta só é criada por aqui, por um administrador. O cadastro pela tela de login está fechado. O sistema gera uma senha provisória: passe pessoalmente. No primeiro acesso a pessoa é obrigada a trocar.')}</h3>
+   <div class="grid"><label>Nome<input data-un="nome" value="${esc(f.nome)}" autocomplete="off"></label><label>E-mail<input data-un="email" type="email" inputmode="email" value="${esc(f.email)}" autocomplete="off"></label>
+   <label>Função<select data-un="papel">${Object.entries(PAPEIS).map(([k,n])=>`<option value="${k}"${f.papel===k?' selected':''}>${n}</option>`).join('')}</select></label>
+   ${f.papel==='atendente'?`<label>Loja<select data-un="unidade"><option value="">Escolha</option>${lojas.map(x=>`<option value="${esc(x.id)}"${f.unidade===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>`:''}</div>
+   <div class="row" style="margin-top:10px"><button class="btn p" data-act="criarUsu"${S.usuCriando?' disabled':''}>${S.usuCriando?'Criando…':'Criar acesso'}</button></div>
+   ${cr?`<div class="senha-prov" role="status"><b>${esc(cr.titulo)}</b><span>${esc(cr.email)}</span><span>Senha provisória: <code id="senhaProv">${esc(cr.senha)}</code> <button class="btn s" data-act="copiarSenhaProv">Copiar</button></span><small>Passe pessoalmente (não mande por grupo). Ela só aparece agora. No primeiro acesso, a pessoa troca a senha.</small><button class="btn s" data-act="fecharSenhaProv">Já anotei</button></div>`:''}
+  </div>
+  <div class="card">
+  ${pend?`<p class="warn">${pend} pessoa(s) sem função. Contas antigas criadas por conta própria: só dê função se você conhece a pessoa.</p>`:''}
   <table class="stack"><thead><tr><th>Pessoa</th><th>Função</th><th>Loja</th><th></th></tr></thead><tbody>${l.map(([id,u])=>`<tr data-usu="${esc(id)}"${u.papel?'':' style="background:var(--hl)"'}><td><b>${esc(u.nome||'—')}</b><div class="sub">${esc(u.email||'')}${id===S.uid?' · você':''}</div></td>
    <td><select data-uu="papel"${id===S.uid?' disabled':''}><option value="">Sem acesso</option>${Object.entries(PAPEIS).map(([k,n])=>`<option value="${k}"${u.papel===k?' selected':''}>${n}</option>`).join('')}</select></td>
    <td><select data-uu="unidade"${id===S.uid?' disabled':''}><option value="">—</option>${Object.values(S.unid).filter(x=>x.tipo!=='central').map(x=>`<option value="${esc(x.id)}"${u.unidade===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></td>
-   <td>${id===S.uid?'':`<button class="btn s p" data-act="salvarUsu" data-id="${esc(id)}">Salvar</button>`}</td></tr>`).join('')}</tbody></table></div>`}
+   <td>${id===S.uid?'':`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn s p" data-act="salvarUsu" data-id="${esc(id)}">Salvar</button><button class="btn s" data-act="novaSenhaUsu" data-id="${esc(id)}" title="Gerar nova senha provisória">Nova senha</button></div>`}</td></tr>`).join('')}</tbody></table></div>`}
 const MB=b=>(b/1048576).toFixed(b<10485760?1:0).replace('.',',')+' MB';
 function limites(){const c=S.cfg||{};return {banco:(c.limiteBancoMB||500)*1048576,arq:(c.limiteArquivosMB||1000)*1048576}}
 async function carregarUso(){if(!['dono','contador'].includes(papel()))return;try{S.uso=await window.AtelieDB.uso();S.usoEm=Date.now();schedule()}catch(e){console.error(e)}}
@@ -1932,6 +1943,11 @@ document.addEventListener('click',async e=>{
      if(await w('cfg/geral',{...(S.cfg||{}),permissoes:perm})){S.permForm=null;toast('Permissões salvas.');renderAll()}break}
    case'permPadrao':{S.permForm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,new Set(PERM_PAD[k])]));renderAll();break}
    case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value,lacreManual:!!$('#gLacre')?.checked}))toast('Dados salvos.');break;
+   case'criarUsu':{const f=S.usuNovo||(S.usuNovo={});document.querySelectorAll('[data-un]').forEach(el=>f[el.dataset.un]=el.value);f.nome=f.nome||'';f.email=f.email||'';if(f.nome.trim().length<2){toast('Informe o nome.');break}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())){toast('Confira o e-mail.');break}if(f.papel==='atendente'&&!f.unidade){toast('Escolha a loja da atendente.');break}
+     S.usuCriando=true;renderAll();try{const j=await chamarServidor({acao:'criarUsuario',...f});S.usuCriado={titulo:'Acesso criado para '+f.nome.trim(),email:f.email.trim().toLowerCase(),senha:j.senha};S.usuNovo=null}catch(e){toast(e.message)}S.usuCriando=false;renderAll();break}
+   case'novaSenhaUsu':{if(!a.dataset.ok){a.dataset.ok='1';a.textContent='Confirmar?';break}const u=S.usu[a.dataset.id];try{const j=await chamarServidor({acao:'novaSenhaUsuario',id:a.dataset.id});S.usuCriado={titulo:'Nova senha provisória para '+(u?.nome||''),email:u?.email||'',senha:j.senha};renderAll()}catch(e){toast(e.message)}break}
+   case'copiarSenhaProv':{try{await navigator.clipboard.writeText(S.usuCriado?.senha||'');toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.')}break}
+   case'fecharSenhaProv':S.usuCriado=null;renderAll();break;
    case'salvarUsu':{const tr=a.closest('tr');const pp=tr.querySelector('[data-uu="papel"]').value,uu=tr.querySelector('[data-uu="unidade"]').value;if(pp==='atendente'&&!uu){toast('Escolha a loja do atendente.');break}if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:pp==='atendente'?uu:''}))toast('Acesso atualizado.');break}
    case'entrar':case'criarConta':case'esqueci':case'novaSenha':login(act);break;
    case'lgModo':S.lgModo=a.dataset.m;S.lgMsg='';renderAll();break;
@@ -1962,6 +1978,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
 document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.un){S.usuNovo=S.usuNovo||{};S.usuNovo[t.dataset.un]=t.value;if(t.dataset.un==='papel')renderAll();return}
   if(t.dataset.ntpref){const off=new Set(S.ntPrefs||[]);if(t.checked)off.delete(t.dataset.ntpref);else off.add(t.dataset.ntpref);S.ntPrefs=[...off];try{await window.AtelieDB.salvarPrefsNotif(S.uid,S.ntPrefs);toast('Preferência salva.')}catch(er){toast('Não foi possível salvar. Tente de novo.')}return}
   if(t.dataset.quem){const [oid,k]=t.dataset.quem.split('|');const o=S.os[oid];if(!o)return;const at=S.prod?.[oid]||{};const quem={...(at.quem||{})};if(t.value)quem[k]=t.value;else delete quem[k];
     if(await w('prod/'+oid,{unidade:o.unidade,quem,em:new Date().toISOString(),por:S.uid})){S.prod[oid]={id:oid,unidade:o.unidade,quem};}return}
@@ -2032,7 +2049,7 @@ function vLogin(){const m=S.recuperar?'nova':(S.lgModo||'entrar');const msg=S.lg
   </div>${seletorTema()}</div>`}
 function temaAtual(){return document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
 function seletorTema(){const t=temaAtual();return `<div class="lg-tema" role="group" aria-label="Tema"><button type="button" data-act="tema" data-t="dark" class="${t==='dark'?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Escuro</button><button type="button" data-act="tema" data-t="light" class="${t==='light'?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Claro</button></div>`}
-const msgErro=e=>{const m=e?.message||'';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/different from the old|should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos antes de entrar.';if(/already registered/i.test(m))return 'Este e-mail já tem acesso. Use "Esqueci a senha" se precisar.';if(/at least|Password should/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres, com letras e números.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos.';return 'Não foi possível concluir: '+m};
+const msgErro=e=>{const m=e?.message||'';if(/Cadastro fechado|Database error saving new user/i.test(m))return 'O cadastro é feito pelo administrador do Ateliê. Peça a ele para criar seu acesso.';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/different from the old|should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/not confirmed/i.test(m))return 'Confirme o e-mail pelo link que enviamos antes de entrar.';if(/already registered/i.test(m))return 'Este e-mail já tem acesso. Use "Esqueci a senha" se precisar.';if(/at least|Password should/i.test(m))return 'A senha precisa ter pelo menos 8 caracteres, com letras e números.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde alguns minutos.';return 'Não foi possível concluir: '+m};
 async function login(act){const sb=window.SB;const g=id=>($('#'+id)?.value||'').trim();const volta=location.origin+location.pathname;S.lgErro=false;
   try{
     if(act==='entrar'){const {error}=await sb.auth.signInWithPassword({email:g('lgEmail'),password:$('#lgSenha').value});if(error)throw error}

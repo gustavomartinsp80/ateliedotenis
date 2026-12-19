@@ -1320,10 +1320,13 @@ Em **Configurações › Mensagens do WhatsApp** ficam os textos que saem pronto
   corpo:`
 ## Pessoa nova
 
-1. No painel do Supabase do Ateliê, vá em **Authentication › Users › Add user** e crie o usuário com o e-mail da pessoa e uma senha provisória.
-2. Volte ao sistema, em **Configurações › Usuários**. A pessoa aparece em destaque como "sem acesso".
-3. Escolha a **função** e, se for atendente, a **loja**. Clique em **Salvar**.
-4. Passe a senha provisória pessoalmente. No primeiro acesso, ela troca em Meu perfil.
+O acesso só é criado pelo sistema, por um administrador. O cadastro pela tela de login está fechado: ninguém cria conta sozinho.
+
+1. Em **Configurações › Usuários**, no quadro **Adicionar pessoa**, preencha o **nome**, o **e-mail**, a **função** e, se for atendente, a **loja**.
+2. Clique em **Criar acesso**. O sistema mostra uma **senha provisória** uma única vez. Anote ou copie.
+3. Passe a senha pessoalmente (não mande em grupo). No primeiro acesso, a pessoa é obrigada a trocar.
+
+Se a pessoa esquecer a senha, ela usa **Esqueci minha senha** na tela de entrada. Ou o administrador clica em **Nova senha** na linha dela, e o sistema gera outra senha provisória.
 
 :::passos Liberar o acesso
 1. cfg_usu.webp | usu.funcao | Escolha a **função**: Administrador, Atendente do box, Central de Operações ou Contador.
@@ -1333,7 +1336,7 @@ Em **Configurações › Mensagens do WhatsApp** ficam os textos que saem pronto
 
 ## Tirar o acesso
 
-Escolha **Sem acesso** e salve. A pessoa continua conseguindo entrar com a senha, mas não vê nada. O que ela registrou continua no nome dela.
+Escolha **Sem acesso** e salve. A pessoa continua conseguindo entrar com a senha, mas não vê nada. Contas antigas sem função, criadas antes do fechamento do cadastro, também aparecem assim: só dê função a quem você conhece. O que ela registrou continua no nome dela.
 
 > Ninguém consegue mudar a própria função. Mantenha pelo menos dois administradores, para não ficar sem acesso às configurações.
 
@@ -1466,6 +1469,7 @@ window.AJ_TAREFAS = [
   { quero:"Esqueci minha senha",                          slug:"entrar-e-senha" },
   { quero:"Entender o que significa cada parte da etiqueta", slug:"etiqueta",       papeis:["atendente","gerente"] },
   { quero:"Dar acesso a um funcionário novo",             slug:"usuarios",          admin:true },
+  { quero:"Gerar nova senha para um funcionário",          slug:"usuarios",          admin:true },
   { quero:"Mudar o preço de um serviço",                  slug:"servicos-precos",   admin:true },
   { quero:"Criar uma mensagem pronta de WhatsApp",        slug:"modelos-whatsapp",  admin:true },
   { quero:"Cadastrar feriado ou dia em que a loja fecha", slug:"unidades",          admin:true },
