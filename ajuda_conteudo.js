@@ -111,8 +111,8 @@ Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **fun�
 | --- | --- | --- |
 | Administrador | Tudo, de todas as lojas | Tudo, inclusive configurações, financeiro e usuários |
 | Gerente | Todas as lojas, financeiro, relatórios, equipe e notas | O mesmo que a atendente em qualquer loja, mais lançar e pagar despesas, marcar quem fez cada serviço e fechar a semana da equipe |
-| Atendente do box | Só a própria loja | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia, pedir cancelamento |
-| Central de Operações | Os pares de todas as lojas | Receber os pares que chegam, iniciar, concluir |
+| Atendente do box | Só a própria loja (sem os pagamentos da equipe) | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia, pedir cancelamento |
+| Central de Operações | Os pares de todas as lojas (sem cadastro de clientes, financeiro, caixa ou equipe) | Receber os pares que chegam, iniciar, concluir |
 | Contador | Financeiro, relatórios e notas fiscais | Consultar, exportar, registrar notas emitidas |
 
 ## O que cada uma pode marcar no fluxo
@@ -121,7 +121,7 @@ Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **fun�
 - **Central:** Recebido, iniciar · Concluir · e voltar a etapa se marcou errado.
 - **Gerente e administrador:** qualquer etapa, para corrigir.
 
-> Só o administrador cancela OS, altera valores, mexe em pagamento já lançado, muda configurações, cadastra a equipe e vê o relatório de descontos. O gerente e as outras funções pedem o cancelamento e ele aprova. Isso vale mesmo que a tela seja liberada, porque a trava está no banco. A atendente não vê OS de outra loja nem, no padrão, o financeiro. Os clientes, porém, são um cadastro único: ao digitar o WhatsApp de quem já foi em outra loja, o nome aparece sozinho. Veja [Cliente que já veio antes](cliente-cadastrado).
+> Só o administrador cancela OS, altera valores, muda a loja, o número ou a data de entrada de uma OS, mexe em pagamento já lançado, muda configurações, cadastra a equipe e vê o relatório de descontos. O gerente e as outras funções pedem o cancelamento e ele aprova. Isso vale mesmo que a tela seja liberada, porque a trava está no banco. A atendente não vê OS de outra loja nem, no padrão, o financeiro. Os clientes, porém, são um cadastro único: ao digitar o WhatsApp de quem já foi em outra loja, o nome aparece sozinho. Veja [Cliente que já veio antes](cliente-cadastrado).
 `
 },
 {
