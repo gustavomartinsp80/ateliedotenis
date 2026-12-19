@@ -29,6 +29,11 @@
 /* indicadores: tamanho contido e grades estáveis (Relatórios e Financeiro) */
 main .kgrid .kpi b,main .kg-fin .kpi b{font-size:clamp(20px,1.7vw,28px);white-space:nowrap;letter-spacing:-.01em}
 main .kg-rel{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.como-ler p{margin:0 0 8px}.cl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.cl-g>div{background:var(--bg2,rgba(127,127,127,.07));border-radius:12px;padding:12px 14px}.cl-g span{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut2,#667085);margin-bottom:6px}.cl-g p{margin:4px 0}
+.jn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:10px}
+.jn-s{background:var(--bg2,rgba(127,127,127,.07));border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}.jn-s>span:first-child{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut2,#667085)}.jn-s b{font-size:22px}
+.card h4{margin:0 0 8px;font-size:14px}
 main .kg-fin{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 main .kg-rel .kpi>span:first-child,main .kg-fin .kpi>span:first-child{min-height:0}
 main .kg-rel .kpi .sub,main .kg-rel .kpi .dl{font-size:13px}
@@ -67,7 +72,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612170930"></script>
+<script src="tabela.js?v=202612191430"></script>
 </head>
 <body class="carregando">
 <style>
@@ -778,10 +783,10 @@ tr.al-nv td{background:light-dark(#fdecea,#3a1717)}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612170930"></script>
+<script src="config.js?v=202612191430"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612170930"></script>
+<script src="supa.js?v=202612191430"></script>
 
-<script src="app.js?v=202612170930"></script>
+<script src="app.js?v=202612191430"></script>
 </body>
 </html>

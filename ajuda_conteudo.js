@@ -910,7 +910,7 @@ Cada aparelho precisa ser ativado uma vez.
   papeis:["contador","gerente"],
   corpo:`
 :::passos Usar os relatórios
-1. relatorios.webp | rel.periodo | Escolha o **período**: 7 dias, 30 dias, mês ou datas.
+1. relatorios.webp | rel.periodo | Escolha o **período**: hoje, 7, 30 ou 90 dias, mês ou datas.
 2. relatorios.webp | rel.kpis | Os **indicadores** comparam com o período anterior de mesmo tamanho. ▲ subiu, ▼ caiu. "Sem base de comparação" aparece quando o período anterior teve movimento pequeno demais para comparar.
 3. relatorios.webp | rel.evo | **Evolução mês a mês:** alterne entre Recebido, Pares e Ticket médio. Passe o mouse nas colunas para ver o valor.
 :::
@@ -919,13 +919,28 @@ Cada aparelho precisa ser ativado uma vez.
 
 | Indicador | O que mede |
 | --- | --- |
-| Recebido | Dinheiro que entrou no período (OS e balcão), antes das taxas |
-| Vendido em OS | Soma das OS abertas no período, com desconto. Parte pode não ter sido paga. |
+| Entrou no caixa | Todo o dinheiro que entrou no período, pela **data do pagamento**: OS de qualquer data e vendas no balcão, antes das taxas |
+| Serviços contratados | Valor das OS que entraram no período, pela **data em que o cliente deixou o tênis**, com desconto. Mostra quanto ainda falta receber delas |
+| Jornada do cliente | Média de dias entre o cliente deixar o tênis e buscar, nas OS retiradas no período |
 | Ticket médio | Valor médio por OS e por par |
 | Entregues no prazo | Dos pares que ficaram prontos no período, quantos ficaram até a data prometida |
 | Descontos | Total dado e o peso sobre o valor de tabela |
 | Clientes | Clientes diferentes; novos x recorrentes |
 | Pagaram na entrada | OS em que o cliente pagou tudo ou deu sinal ao deixar o tênis |
+
+## Por que o caixa e os serviços contratados não batem
+
+O caixa conta pela data do pagamento; os serviços contratados, pela data em que o cliente deixou o tênis. Uma OS aberta no dia 28 e paga no dia 3 entra nos serviços de um mês e no caixa do outro. O quadro **Caixa × serviços contratados** abre os dois números: quanto do caixa veio de OS do período, de OS antigas e do balcão, e quanto das OS do período já foi pago ou falta receber.
+
+## Jornada do cliente
+
+Mostra, nas OS retiradas no período, quantos dias passam entre:
+
+- deixar o tênis e buscar (a média e a metade);
+- deixar e ficar pronto, e pronto até o cliente buscar (só nas OS com as etapas marcadas no sistema; as de talão não têm a data de pronto);
+- deixar e quitar (último pagamento; quem pagou tudo na entrada quita no dia 0).
+
+Também mostra quantas OS levaram até 3 dias, 4 a 7, 8 a 14 e assim por diante, a média por tipo de serviço e as que mais demoraram (clique para abrir a OS). O botão **Planilha (CSV)** baixa a lista completa.
 
 ## Os gráficos
 

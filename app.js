@@ -564,7 +564,7 @@ function metricas_(ini,fim,un){const inP=d=>d&&d>=ini&&d<=fim;const okU=o=>un===
   const os=Object.values(S.os).filter(o=>inP(o.entradaYmd)&&o.status!=='cancelada'&&okU(o));const l=lancamentos(inP,un);
   let np=0,cp=0;Object.values(S.os).forEach(o=>{if(!okU(o)||o.status==='cancelada')return;const u=S.unid[o.unidade];o.itens.forEach(it=>{const r=readyDate(it,uv(it,u));if(r&&inP(r)){cp++;if(r<=it.prev)np++}})});
   const vend=os.reduce((a,o)=>a+o.total,0);
-  return {rec:l.reduce((a,x)=>a+x.valor,0),vend,os:os.length,tk:os.length?vend/os.length:null,pct:cp?np/cp*100:null,cli:new Set(os.map(o=>o.cliente?.tel||o.id)).size,pares:os.reduce((a,o)=>a+o.itens.length,0)}}
+  return {rec:l.reduce((a,x)=>a+x.valor,0),vend,os:os.length,tk:os.length?vend/os.length:null,pct:cp?np/cp*100:null,cli:new Set(os.map(o=>o.cliente?.tel||o.id)).size,pares:os.reduce((a,o)=>a+o.itens.length,0),jor:(()=>{const j=jornada(inP,un);return j.n?j.mRet:null})()}}
 function delta(a,b,{pp=false,inv=false}={}){if(a==null||b==null)return '';if(!pp&&!b)return '';const d=pp?a-b:(a-b)/b*100;if(Math.abs(d)<0.5)return `<span class="dl">= período anterior</span>`;if(!pp&&d>300)return `<span class="dl" title="O período anterior tem pouco movimento para comparar">sem base de comparação</span>`;const bom=inv?d<0:d>0;
   return `<span class="dl ${bom?'up':'down'}" title="Comparado com o período anterior de mesmo tamanho">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(0)}${pp?' p.p.':'%'}</span>`}
 /* tempo médio entre etapas */
@@ -722,18 +722,28 @@ function vRelatorios(){
   const DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   const nd=dias.length;const pf=fromYmd(ini);pf.setDate(pf.getDate()-1);const pi=new Date(pf);pi.setDate(pi.getDate()-(nd-1));const ant=metricas(ymd(pi),ymd(pf),un);
   const M=mensal(un);
+  const faltaP=osP.reduce((a,o)=>a+saldo(o),0);const J=jornada(inP,un);
+  const idsP=new Set(osP.map(o=>o.id));const cxP=lanc.filter(l=>l.osId&&idsP.has(l.osId)).reduce((a,l)=>a+l.valor,0),cxAnt=lanc.filter(l=>l.osId&&!idsP.has(l.osId)).reduce((a,l)=>a+l.valor,0),cxBal=lanc.filter(l=>l.vendaId).reduce((a,l)=>a+l.valor,0);
   return `<div class="row" style="justify-content:space-between;align-items:flex-end"><h1 style="margin:0">Relatórios${un!=='todas'?' · '+esc(S.unid[un]?.nome):''}</h1>
-   <div class="row"><div class="subtabs" style="margin:0">${[['7','7 dias'],['30','30 dias'],['mes','Mês'],['custom','Escolher datas']].map(([k,n])=>`<button class="btn s ${(S.relP||'30')===k?'p':''}" data-act="relP" data-p="${k}">${n}</button>`).join('')}</div>${(S.relP||'30')==='mes'?`<input type="month" id="relMes" value="${esc(S.relMes||mesAtual())}" style="width:auto">`:''}${S.relP==='custom'?`<label style="width:auto">De<input type="date" id="relIni" value="${esc(ini)}"></label><label style="width:auto">Até<input type="date" id="relFim" value="${esc(fim)}" max="${hoje()}"></label>`:''}</div></div>
+   <div class="row"><div class="subtabs" style="margin:0">${[['1','Hoje'],['7','7 dias'],['30','30 dias'],['90','90 dias'],['mes','Mês'],['custom','Escolher datas']].map(([k,n])=>`<button class="btn s ${(S.relP||'30')===k?'p':''}" data-act="relP" data-p="${k}">${n}</button>`).join('')}</div>${(S.relP||'30')==='mes'?`<input type="month" id="relMes" value="${esc(S.relMes||mesAtual())}" style="width:auto">`:''}${S.relP==='custom'?`<label style="width:auto">De<input type="date" id="relIni" value="${esc(ini)}"></label><label style="width:auto">Até<input type="date" id="relFim" value="${esc(fim)}" max="${hoje()}"></label>`:''}</div></div>
   <p class="note">${br(ini)} a ${br(fim)} · ${dias.length} dias · as setas comparam com ${br(ymd(pi))} a ${br(ymd(pf))}</p>
   <div class="kgrid kg-rel">
-   <div class="kpi y"><span>Recebido${Q('Dinheiro que entrou no período (pagamentos de OS e vendas no balcão), antes das taxas.')}</span><b>${brl(receb)}</b>${delta(receb,ant.rec)}<span class="sub" style="color:inherit">taxas ${brl(taxa)}</span></div>
-   <div class="kpi"><span>Vendido em OS${Q('Soma do valor das OS abertas no período, já com desconto. Parte pode ainda não ter sido paga.')}</span><b>${brl(vendido)}</b>${delta(vendido,ant.vend)}<span class="sub">${osP.length} OS · ${pares} pares</span></div>
+   <div class="kpi y"><span>Entrou no caixa${Q('Todo o dinheiro que entrou no período, pela data do pagamento: pagamentos de OS (de qualquer data) e vendas no balcão. Valor antes das taxas da maquininha.')}</span><b>${brl(receb)}</b>${delta(receb,ant.rec)}<span class="sub" style="color:inherit">taxas ${brl(taxa)}</span></div>
+   <div class="kpi"><span>Serviços contratados${Q('Quanto valem os serviços das OS que entraram no período, pela data em que o cliente deixou o tênis, já com desconto. Não é dinheiro no caixa: parte o cliente paga depois, quando vem buscar.')}</span><b>${brl(vendido)}</b>${delta(vendido,ant.vend)}<span class="sub">${osP.length} OS · ${pares} pares · falta receber ${brl(faltaP)}</span></div>
+   <div class="kpi"><span>Jornada do cliente${Q('Em média, quantos dias o cliente leva entre deixar o tênis e buscar (e pagar). Conta as OS retiradas no período. Detalhes no quadro Jornada do cliente, mais abaixo.')}</span><b>${J.n?fdias(J.mRet):'—'}</b>${delta(J.n?J.mRet:null,ant.jor,{inv:true})}<span class="sub">${J.n?`${J.n} OS retiradas · metade em até ${fdias(J.medRet)}`:'nenhuma OS retirada no período'}</span></div>
    <div class="kpi"><span>Ticket médio${Q('Valor médio por OS e por par no período.')}</span><b>${osP.length?brl(Math.round(vendido/osP.length)):'—'}</b>${delta(osP.length?vendido/osP.length:null,ant.tk)}<span class="sub">${pares?brl(Math.round(vendido/pares))+' por par':''}</span></div>
    <div class="kpi ${pct!=null&&pct<85?'red':'n'}"><span>Entregues no prazo${Q('Dos pares que ficaram prontos para o cliente no período, quantos ficaram prontos até a data prometida.')}</span><b>${pct==null?'—':pct+'%'}</b>${delta(pct,ant.pct,{pp:true})}<span class="sub" style="color:inherit">${comPronto} pares · média ${comPronto?Math.round(somaDias/comPronto):'—'} dias</span></div>
    <div class="kpi"><span>Descontos${Q('Total de descontos dados nas OS do período e o peso sobre o valor de tabela.')}</span><b>${brl(desc)}</b><span class="sub">${subt?(desc/subt*100).toFixed(1).replace('.',',')+'% da tabela':''}${canc?` · ${canc} cancelada(s)`:''}</span></div>
    <div class="kpi"><span>Clientes${Q('Clientes diferentes atendidos no período. Novos = primeira OS no período; recorrentes já tinham vindo antes.')}</span><b>${nCli}</b>${delta(nCli,ant.cli)}<span class="sub">${novos} novos · ${nCli-novos} recorrentes</span></div>
    ${(()=>{const modo=o=>o.pagEntrada||((o.pagamentos||[]).some(p=>p.momento==='entrada')?(((o.pagamentos||[]).filter(p=>p.momento==='entrada').reduce((a,p)=>a+p.valor,0)>=o.total)?'total':'parcial'):'retirada');const tt=osP.filter(o=>modo(o)==='total').length,pp=osP.filter(o=>modo(o)==='parcial').length;const pc=osP.length?Math.round((tt+pp)*100/osP.length):null;
      return `<div class="kpi g"><span>Pagaram na entrada${Q('OS do período em que o cliente pagou alguma coisa ao deixar o tênis. "Tudo" = quitou na entrada; "parte" = deu um sinal.')}</span><b>${pc==null?'—':pc+'%'}</b><span class="sub">${tt} pagaram tudo · ${pp} deram parte</span></div>`})()}</div>
+  <div class="card como-ler"><h3>Caixa × serviços contratados: por que os números não batem</h3>
+   <p>O <b>caixa</b> conta pela <b>data do pagamento</b>. Os <b>serviços contratados</b> contam pela <b>data em que o cliente deixou o tênis</b>. Uma OS aberta no dia 28 e paga no dia 3 entra nos serviços de um mês e no caixa do outro.</p>
+   <div class="cl-g"><div><span>Do caixa do período (${brl(receb)})</span>
+    <p>${brl(cxP)} de OS que entraram no período</p><p>${brl(cxAnt)} de OS que entraram antes (o cliente buscou agora)</p><p>${brl(cxBal)} de vendas no balcão</p></div>
+    <div><span>Dos serviços contratados (${brl(vendido)})</span>
+    <p>${brl(vendido-faltaP)} já pagos (na entrada ou na retirada)</p><p>${brl(faltaP)} ainda a receber</p>${desc?`<p>${brl(desc)} de desconto já descontado</p>`:''}</div></div></div>
+  <div class="card">${htmlJornada(J)}</div>
   <div class="card">${htmlEvolucao(M)}</div>
   <div class="g2"><div class="card">${htmlResultado(M,un)}</div><div class="card">${htmlClientesMes(M)}</div></div>
   <div class="card"><h3>Tempo em cada etapa${Q('Quanto tempo, em média, os pares ficam em cada etapa: do box até sair para a central, na ida, em serviço, na volta e esperando o cliente. Conta os pares que terminaram a etapa no período. Depende de cada etapa ser marcada no sistema na hora em que acontece.')}</h3>${htmlTempos(temposEtapas(inP,un),un)}</div>
@@ -748,6 +758,37 @@ function vRelatorios(){
    <div class="card"><h3>Melhores clientes${Q('Clientes com maior valor em OS no período.')}</h3>${nCli?`<table><tbody>${Object.values(cli).sort((a,b)=>b.v-a.v).slice(0,8).map(c=>`<tr><td>${esc(c.nome)}<div class="sub">${esc(fone(c.t))} · ${c.n} OS</div></td><td class="num">${brl(c.v)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Sem OS no período.</p>'}</div></div>
   <div class="card"><h3>Movimento por dia e hora${Q('Quantas OS foram abertas em cada dia da semana e faixa de horário no período. Quanto mais escura a célula, mais movimento. Use para montar a escala dos atendentes.')}</h3>${htmlCalor(osP)}</div>
   <div class="card"><h3>Por atendente${Q('OS abertas no período por quem registrou no sistema: quantidade, valor, ticket médio, descontos dados (e o peso sobre o valor de tabela) e quantos clientes pagaram algo na entrada.')}</h3>${htmlAtendentes(osP)}</div>${papel()==='dono'?htmlDescontos(osP):''}`}
+/* jornada do cliente: dias entre deixar o tênis, ficar pronto, buscar e quitar. Base: OS retiradas (entregues) no período */
+const fdias=v=>v==null?'—':(v<1&&v>0?'menos de 1 dia':(Math.round(v*10)/10).toString().replace('.',',')+(Math.round(v*10)/10===1?' dia':' dias'));
+function mediana(a){if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);const m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2}
+// data em que o cliente buscou: entregueEm da OS ou, se faltar, a última marcação "entregue" dos pares
+function dataRetirada(o){if(o.entregueEm)return ymdOf(o.entregueEm);const e=o.itens.flatMap(it=>(it.hist||[]).filter(h=>h.e==='entregue').map(h=>h.em)).sort().pop();return e?ymdOf(e):null}
+function jornada(inP,un){const L=[];
+  for(const o of Object.values(S.os)){if(o.status!=='entregue'||(un!=='todas'&&o.unidade!==un))continue;const ret=dataRetirada(o);if(!ret||!inP(ret))continue;
+    const ent=o.entradaYmd;const u0=S.unid[o.unidade];let pr=null;let todosProntos=true;
+    o.itens.forEach(it=>{const r=readyDate(it,uv(it,u0));if(!r)todosProntos=false;else if(!pr||r>pr)pr=r});if(!todosProntos)pr=null;
+    const pags=o.pagamentos||[];const quit=somaPag(o)>=o.total&&pags.length?pags.map(p=>ymdOf(p.em)).sort().pop():null;
+    const vc={};o.itens.forEach(it=>it.servicos.forEach(sv=>vc[sv.cat]=(vc[sv.cat]||0)+(sv.preco||0)));const cat=Object.entries(vc).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+    L.push({o,cat,dRet:Math.max(0,diasEntre(ent,ret)),dPr:pr?Math.max(0,diasEntre(ent,pr)):null,dEsp:pr?Math.max(0,diasEntre(pr,ret)):null,dQuit:quit?Math.max(0,diasEntre(ent,quit)):null,entrada:pags.some(p=>p.momento==='entrada'),atraso:o.itens.some(it=>{const r=readyDate(it,uv(it,u0));return r&&it.prev&&r>it.prev})})}
+  const md=k=>{const v=L.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  return {L,n:L.length,mRet:md('dRet'),medRet:mediana(L.map(x=>x.dRet)),mPr:md('dPr'),nPr:L.filter(x=>x.dPr!=null).length,mEsp:md('dEsp'),mQuit:md('dQuit'),nQuit:L.filter(x=>x.dQuit!=null).length,nEnt:L.filter(x=>x.entrada).length}}
+function htmlJornada(J){const Qj='Da data em que o cliente deixou o tênis até a data em que veio buscar, contando as OS retiradas no período. "Até ficar pronto" e "esperando o cliente" só aparecem nas OS em que cada etapa foi marcada no sistema (as OS de talão importadas não têm a data de pronto). "Até quitar" é a data do último pagamento; quem pagou tudo na entrada quita no dia 0.';
+  if(!J.n)return `<h3>Jornada do cliente${Q(Qj)}</h3><p class="empty">Nenhuma OS retirada no período.</p>`;
+  const F=[['No mesmo dia',0,0],['1 a 3 dias',1,3],['4 a 7 dias',4,7],['8 a 14 dias',8,14],['15 a 30 dias',15,30],['Mais de 30 dias',31,1e9]];
+  const fx=F.map(([l,a,b])=>({l,v:J.L.filter(x=>x.dRet>=a&&x.dRet<=b).length}));
+  const pc={};J.L.forEach(x=>{const c=pc[x.cat]=pc[x.cat]||{n:0,s:0};c.n++;c.s+=x.dRet});
+  const lenta=[...J.L].sort((a,b)=>b.dRet-a.dRet).slice(0,8);
+  const st=(t,v,sub)=>`<div class="jn-s"><span>${t}</span><b>${v}</b><span class="sub">${sub}</span></div>`;
+  return `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Jornada do cliente${Q(Qj)}</h3><button class="btn s" data-act="jornadaCSV">⬇ Planilha (CSV)</button></div>
+   <p class="note">${J.n} OS retiradas no período. Em média o cliente leva <b>${fdias(J.mRet)}</b> entre deixar o tênis e buscar; metade busca em até ${fdias(J.medRet)}.</p>
+   <div class="jn">${st('Deixou → buscou',fdias(J.mRet),'média de '+J.n+' OS')}${st('Deixou → ficou pronto',fdias(J.mPr),J.nPr?J.nPr+' OS com a data de pronto':'sem data de pronto')}${st('Pronto → cliente buscou',fdias(J.mEsp),J.nPr?'tempo parado na loja':'sem data de pronto')}${st('Deixou → quitou',fdias(J.mQuit),`${J.nEnt} de ${J.n} pagaram algo na entrada`)}</div>
+   <div class="g2" style="margin-top:14px"><div><h4>Quanto tempo levam para buscar</h4>${hbars(fx,v=>v===1?'1 OS':v+' OS')}</div>
+    <div><h4>Por tipo de serviço</h4><table class="stack cm"><thead><tr><th>Serviço principal da OS</th><th class="num">OS</th><th class="num">Média</th></tr></thead><tbody>${Object.entries(pc).sort((a,b)=>b[1].n-a[1].n).map(([k,c])=>`<tr><td class="cm-t">${esc(k)}</td><td class="num">${c.n}</td><td class="num">${fdias(c.s/c.n)}</td></tr>`).join('')}</tbody></table></div></div>
+   <h4 style="margin-top:14px">As que mais demoraram</h4><table class="stack cm"><thead><tr><th>OS</th><th>Cliente</th><th>Deixou</th><th>Buscou</th><th class="num">Dias</th><th>Serviço</th></tr></thead><tbody>${lenta.map(x=>`<tr class="click" data-os="${esc(x.o.id)}"><td class="cm-t"><b>${esc(x.o.numFmt)}</b></td><td>${esc(x.o.cliente?.nome||'')}</td><td>${br(x.o.entradaYmd)}</td><td>${br(dataRetirada(x.o))}</td><td class="num ${x.dRet>14?'late':''}">${x.dRet}</td><td>${esc(x.cat)}</td></tr>`).join('')}</tbody></table>`}
+async function jornadaCSV(){const [ini,fim]=periodo();const J=jornada(d=>d&&d>=ini&&d<=fim,S.unitSel);const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=[['OS','Box','Cliente','Deixou','Ficou pronto (dias)','Buscou','Dias até buscar','Dias até quitar','Pagou na entrada','Serviço principal','Valor']];
+  J.L.forEach(x=>rows.push([x.o.numFmt,S.unid[x.o.unidade]?.nome,x.o.cliente?.nome,br(x.o.entradaYmd),x.dPr??'',br(dataRetirada(x.o)),x.dRet,x.dQuit??'',x.entrada?'sim':'não',x.cat,((x.o.total||0)/100).toFixed(2).replace('.',',')]));
+  await baixar(`Jornada do cliente ${br(ini).replace(/\//g,'-')} a ${br(fim).replace(/\//g,'-')}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'))}
 // relatório de descontos (só administrador): cada desconto com motivo e percentual, agrupado por motivo e por quem deu
 function htmlDescontos(osP){const l=osP.filter(o=>(o.desconto||0)>0).sort((a,b)=>(b.desconto/(b.subtotal||1))-(a.desconto/(a.subtotal||1)));
   const Qd='Todas as OS do período com desconto, do maior percentual para o menor. Percentual = desconto ÷ valor de tabela da OS. Use para conferir no fim do mês se os descontos seguem a política (ex.: quem tem relação com a empresa).';
@@ -1728,6 +1769,7 @@ document.addEventListener('click',async e=>{
    case'painelF':S.painelF=a.dataset.f;renderAll();break;
    case'ordSort':{const k=a.dataset.k;const cur=S.ordSort||{k:'entrada',d:-1};const txt=['cliente','unidade','situacao','nicho'].includes(k);S.ordSort=cur.k===k?{k,d:-cur.d}:{k,d:txt?1:-1};renderAll();break}
    case'relP':S.relP=a.dataset.p;renderAll();break;
+   case'jornadaCSV':jornadaCSV();break;
    case'lote':moverLote(a.dataset.un,a.dataset.e);break;
    case'confNicho':pdfNichos(a.dataset.un).catch(e=>{console.error(e);toast('Não foi possível gerar a lista.')});break;
    case'romaneio':pdfRomaneio(a.dataset.un,a.dataset.e).catch(()=>toast('Não foi possível gerar o romaneio.'));break;
