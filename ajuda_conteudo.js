@@ -110,8 +110,8 @@ Cada pessoa entra com o próprio e-mail e senha. O que ela vê depende da **fun�
 | Função | O que vê | O que pode fazer |
 | --- | --- | --- |
 | Administrador | Tudo, de todas as lojas | Tudo, inclusive configurações, financeiro e usuários |
-| Gerente | Todas as lojas, financeiro, relatórios, equipe e notas | O mesmo que a atendente em qualquer loja, mais lançar e pagar despesas, marcar quem fez cada serviço e fechar a semana da equipe |
-| Atendente do box | Só a própria loja (sem os pagamentos da equipe) | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia, pedir cancelamento |
+| Gerente | Todas as lojas (ou só as marcadas no cadastro), financeiro, relatórios, equipe e notas | O mesmo que a atendente em qualquer loja, mais lançar e pagar despesas, marcar quem fez cada serviço e fechar a semana da equipe |
+| Atendente do box | Só as lojas dela, uma ou mais (sem os pagamentos da equipe) | Abrir OS, enviar à central, receber de volta, avisar, receber pagamento, entregar, caixa do dia, pedir cancelamento |
 | Central de Operações | Os pares de todas as lojas (sem cadastro de clientes, financeiro, caixa ou equipe) | Receber os pares que chegam, iniciar, concluir |
 | Contador | Financeiro, relatórios e notas fiscais | Consultar, exportar, registrar notas emitidas |
 
@@ -817,13 +817,13 @@ Guarde o comprovante. Saídas pagas com Pix ou cartão da empresa não são do c
   resumo:"Os números do topo, onde estão os pares e a lista de urgentes.",
   tags:["painel","dashboard","início","urgentes","atrasados","indicadores","kpi","prazos"],
   telas:["painel"],
-  papeis:["atendente","central","gerente"],
+  papeis:["atendente","central","gerente","dono"],
   corpo:`
 O Painel responde uma pergunta: **o que precisa de atenção agora?**
 
 :::passos O Painel
 1. painel.webp | painel.acoes | **O que você pode fazer:** atalhos para as tarefas mais comuns.
-2. painel.webp | painel.kpis | **Os números do topo** são filtros: clique em um para ver a lista dele embaixo.
+2. painel.webp | painel.kpis | **Os números do topo** são filtros: clique em um e a tela desce até a lista dele, com uma explicação do que fazer naquele caso.
 3. painel.webp | painel.pipe | **Onde estão os pares:** quantos pares estão em cada etapa agora.
 4. painel.webp | painel.hoje | **Hoje:** OS abertas, pares recebidos, dinheiro recebido e pares entregues no dia.
 5. painel.webp | painel.lista | **A lista** traz os pares do filtro escolhido, com o botão da próxima ação.
@@ -1322,7 +1322,7 @@ Em **Configurações › Mensagens do WhatsApp** ficam os textos que saem pronto
 
 O acesso só é criado pelo sistema, por um administrador. O cadastro pela tela de login está fechado: ninguém cria conta sozinho.
 
-1. Em **Configurações › Usuários**, no quadro **Adicionar pessoa**, preencha o **nome**, o **e-mail**, a **função**, a **loja** (se for atendente) e a **senha provisória** que você quer dar (pelo menos 8 caracteres, com letras e números).
+1. Em **Configurações › Usuários**, no quadro **Adicionar pessoa**, preencha o **nome**, o **e-mail**, a **função**, as **lojas** (para atendente ou gerente; pode marcar mais de uma) e a **senha provisória** que você quer dar (pelo menos 8 caracteres, com letras e números).
 2. Clique em **Criar acesso**.
 3. Passe a senha pessoalmente (não mande em grupo). No primeiro acesso, a pessoa é obrigada a trocar por uma senha dela.
 

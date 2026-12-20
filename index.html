@@ -29,6 +29,11 @@
 /* indicadores: tamanho contido e grades estáveis (Relatórios e Financeiro) */
 main .kgrid .kpi b,main .kg-fin .kpi b{font-size:clamp(20px,1.7vw,28px);white-space:nowrap;letter-spacing:-.01em}
 #btNotif{position:relative}
+.pn-fazer{margin:-4px 0 12px;padding:10px 12px;border-radius:10px;background:rgba(247,197,49,.14);font-size:14px;line-height:1.45}
+#pnLista{scroll-margin-top:84px}#pnLista.pisca{animation:pnPisca 1.2s ease-out}@keyframes pnPisca{0%{box-shadow:0 0 0 3px #f7c531}100%{box-shadow:0 0 0 0 rgba(247,197,49,0)}}
+@media (prefers-reduced-motion: reduce){#pnLista.pisca{animation:none}}
+.pipe-st[data-act]{cursor:pointer}.pipe-st[data-act]:hover{filter:brightness(.97)}
+.lojas-chk{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:4px}.lojas-chk .chk{margin:0}.lbl-g{display:flex;flex-direction:column;gap:6px}.lbl-t{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut2,#667085)}
 .senha-prov{margin-top:14px;padding:14px;border-radius:12px;background:rgba(247,197,49,.16);border:1px solid rgba(247,197,49,.5);display:flex;flex-direction:column;gap:6px;align-items:flex-start}.senha-prov code{font-size:17px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:var(--card)}.senha-prov small{color:var(--mut2,#667085)}
 .sn-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--card)}
 #sino{position:fixed;top:64px;right:14px;width:400px;max-width:calc(100vw - 16px);max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(16,24,40,.22);z-index:45;overflow:hidden}
@@ -88,7 +93,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612201015"></script>
+<script src="tabela.js?v=202612201130"></script>
 </head>
 <body class="carregando">
 <style>
@@ -800,10 +805,10 @@ tr.al-nv td{background:light-dark(#fdecea,#3a1717)}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612201015"></script>
+<script src="config.js?v=202612201130"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612201015"></script>
+<script src="supa.js?v=202612201130"></script>
 
-<script src="app.js?v=202612201015"></script>
+<script src="app.js?v=202612201130"></script>
 </body>
 </html>

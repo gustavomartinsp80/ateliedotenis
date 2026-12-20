@@ -70,10 +70,19 @@ const descItem=it=>[it.tipo,it.cor,it.marca,it.tam?('nº '+it.tam):''].filter(Bo
 function fechado(un,ym){return !!S.fech[`${un}_${ym}`]?.fechado}
 
 function papel(){return S.usu[S.uid]?.papel||null}
-function minhaUnidade(){return S.usu[S.uid]?.unidade||null}
-function unidadesVisiveis(){const p=papel();const all=Object.values(S.unid).sort((a,b)=>(a.ordem||0)-(b.ordem||0));if(p==='atendente')return all.filter(u=>u.id===minhaUnidade());return all}
-function filtroUnid(){const p=papel();if(p==='atendente')return minhaUnidade();return S.unitSel}
+function minhasUnidades(){const u=S.usu[S.uid];return u?.unidades?.length?u.unidades:(u?.unidade?[u.unidade]:[])}
+function minhaUnidade(){const m=minhasUnidades();return m.includes(S.unitSel)?S.unitSel:(m[0]||null)}
+// atendente sempre presa às lojas dela; gerente só quando tem lojas escolhidas (sem lojas = todas)
+function lojasRestritas(){const p=papel();return p==='atendente'||(p==='gerente'&&minhasUnidades().length>0)}
+const nomesLojas=ids=>ids.map(i=>S.unid[i]?.nome||i).join(', ');
+const lojasDoUsu=u=>u?.unidades?.length?u.unidades:(u?.unidade?[u.unidade]:[]);
+// lojas com marcação múltipla (atendente: pelo menos uma; gerente: nenhuma = todas)
+function chkLojas(attr,sel,dis){const bx=Object.values(S.unid).filter(x=>x.tipo!=='central').sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+  return `<div class="lojas-chk">${bx.map(x=>`<label class="chk"><input type="checkbox" ${attr} value="${esc(x.id)}"${sel.includes(x.id)?' checked':''}${dis?' disabled':''}> ${esc(x.nome)}</label>`).join('')}</div>`}
+function unidadesVisiveis(){const p=papel();const all=Object.values(S.unid).sort((a,b)=>(a.ordem||0)-(b.ordem||0));if(lojasRestritas()){const m=minhasUnidades();return all.filter(u=>m.includes(u.id))}return all}
+function filtroUnid(){if(lojasRestritas()){const m=minhasUnidades();if(m.length===1)return m[0];return m.includes(S.unitSel)?S.unitSel:'todas'}return S.unitSel}
 const boxesAtivos=()=>Object.values(S.unid).filter(u=>u.tipo!=='central'&&u.ativa!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0));
+const boxesPermitidos=()=>{const b=boxesAtivos();if(!lojasRestritas())return b;const m=minhasUnidades();return b.filter(u=>m.includes(u.id))};
 
 function podeMover(de,para,u){
   const p=papel();if(p==='dono'||p==='gerente')return true;
@@ -131,7 +140,7 @@ function renderSide(vs,v){const s=$('#side');if(!s)return;const p=papel();const 
   s.innerHTML=`<div class="sd-top"><img src="logo.jpg" alt="Ateliê do Tênis"><button type="button" class="sd-x" data-act="sideMini" title="Recolher ou expandir o menu" aria-label="Recolher ou expandir o menu"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.seta}</svg></button></div>
   <div class="sd-g" style="padding-top:4px">Tema</div><div class="sd-tema">${seletorTema()}</div>
   <nav class="sd-nav">${navGrupos(vs,v)}</nav>
-  <div class="sd-eu${v==='perfil'?' on':''}"><a href="#perfil" class="sd-eu-a" title="Meu perfil">${avatar(eu)}<span class="sd-eu-t"><b>${esc(eu?.nome||'')}</b><span>${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</span></span></a><button type="button" class="btn s sd-sair" data-act="sair" title="Sair">Sair</button></div>`}
+  <div class="sd-eu${v==='perfil'?' on':''}"><a href="#perfil" class="sd-eu-a" title="Meu perfil">${avatar(eu)}<span class="sd-eu-t"><b>${esc(eu?.nome||'')}</b><span>${esc(PAPEIS[p]||'')}${lojasRestritas()?' · '+esc(nomesLojas(minhasUnidades())):''}</span></span></a><button type="button" class="btn s sd-sair" data-act="sair" title="Sair">Sair</button></div>`}
 try{if(localStorage.getItem('atelie-side')==='mini')document.body.classList.add('sidemini')}catch(e){}
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]||ICON.mais}</svg>`;
 const BNAV={dono:['painel','ordens','nova','producao'],atendente:['painel','ordens','nova','caixa'],central:['producao','painel','ordens'],contador:['financeiro','relatorios','notas']};
@@ -275,7 +284,7 @@ function vPerfil(){const eu=S.usu?.[S.uid]||{};const p=papel();const em=S.email|
    <div class="card"><h3>Foto e nome</h3>
     <div class="pf-foto">${avatar(eu,'xl')}<div class="pf-fbt"><label class="btn">Trocar foto<input type="file" id="pfFoto" accept="image/*" hidden></label>${eu.foto?'<button type="button" class="btn" data-act="pfTirarFoto">Remover foto</button>':''}</div></div>
     <form id="pfForm"><label style="margin-top:16px"><span>Nome de exibição${REQ}</span><input id="pfNome" value="${esc(eu.nome||'')}" maxlength="80" autocomplete="name" required></label><p class="note" style="margin:4px 0 0">É o nome que aparece no menu, na auditoria e nas OS que você registra.</p>
-    <p class="cfg-cap" style="margin:16px 0 4px">E-mail de acesso</p><p style="margin:0">${esc(em)} · ${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''}</p><p class="note" style="margin:4px 0 0">O e-mail, a função e a unidade são alterados por um administrador em Configurações › Usuários.</p>
+    <p class="cfg-cap" style="margin:16px 0 4px">E-mail de acesso</p><p style="margin:0">${esc(em)} · ${esc(PAPEIS[p]||'')}${lojasRestritas()?' · '+esc(nomesLojas(minhasUnidades())):''}</p><p class="note" style="margin:4px 0 0">O e-mail, a função e a unidade são alterados por um administrador em Configurações › Usuários.</p>
     ${S.pfMsg?`<p class="${S.pfErro?'err':'okbox'}" style="margin-top:12px">${esc(S.pfMsg)}</p>`:''}
     <p style="margin:16px 0 0"><button class="btn p" type="submit">Salvar</button></p></form></div>
    <div class="card"><h3>Senha de acesso</h3>${msg}<form id="snForm">
@@ -294,7 +303,7 @@ async function salvarFoto(d){S.pfErro=false;try{const {error}=await window.Ateli
 document.addEventListener('submit',e=>{if(e.target.id==='pfForm'){e.preventDefault();salvarNome()}if(e.target.id==='cliForm'){e.preventDefault();if(S.modal?.t==='cli')salvarCli(S.modal.tel)}});
 document.addEventListener('change',async e=>{if(e.target.id==='pfFoto'&&e.target.files?.[0]){try{salvarFoto(await reduzFoto(e.target.files[0]))}catch(er){S.pfErro=true;S.pfMsg=er.message;renderAll()}}});
 function htmlMais(){const vs=viewsDoPapel();const p=papel();const eu=S.usu?.[S.uid];
-  return `<h2>Menu</h2><a href="#perfil" class="mais-eu" data-act="fecharMais">${avatar(eu)}<span><b>${esc(eu?.nome||'')}</b><span class="note">${esc(PAPEIS[p]||'')}${p==='atendente'?' · '+esc(S.unid[minhaUnidade()]?.nome||''):''} · ver meu perfil</span></span></a>
+  return `<h2>Menu</h2><a href="#perfil" class="mais-eu" data-act="fecharMais">${avatar(eu)}<span><b>${esc(eu?.nome||'')}</b><span class="note">${esc(PAPEIS[p]||'')}${lojasRestritas()?' · '+esc(nomesLojas(minhasUnidades())):''} · ver meu perfil</span></span></a>
   <div class="mais-lista"><div class="sd-g">Tema</div><div class="sd-tema" style="padding:0">${seletorTema()}</div>${navGrupos(vs,S.view,' data-act="fecharMais"')}${navConta()}</div>`}
 function ajustaKpis(){const cel=innerWidth<=700;document.querySelectorAll('main .kpi b').forEach(b=>{let f=cel?24:28;b.style.setProperty('font-size',f+'px','important');while(f>15&&b.scrollWidth>b.clientWidth+1){f--;b.style.setProperty('font-size',f+'px','important')}})}
 addEventListener('resize',()=>{clearTimeout(ajustaKpis.t);ajustaKpis.t=setTimeout(ajustaKpis,120)});
@@ -302,8 +311,8 @@ function renderAll(){document.body.classList.remove('carregando');setTimeout(che
   const p=papel();
   // cabeçalho
   const sel=$('#unitSel');
-  if(p==='atendente'){const u=S.unid[minhaUnidade()];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
-  else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${estreito?'Todas':'Todas as unidades'}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(S.unitSel==='todas')sel.value='todas'}
+  if(lojasRestritas()&&minhasUnidades().length<=1){const u=S.unid[minhasUnidades()[0]];sel.innerHTML=`<option>${esc(u?.nome||'Sem unidade')}</option>`;sel.disabled=true}
+  else{sel.disabled=false;const us=unidadesVisiveis();const estreito=innerWidth<=700;$('#busca').placeholder=estreito?'Buscar OS, lacre, cliente':'Buscar lacre, OS ou cliente';sel.innerHTML=`<option value="todas">${lojasRestritas()?(estreito?'Minhas':'Minhas lojas'):(estreito?'Todas':'Todas as unidades')}</option>`+us.map(u=>`<option value="${esc(u.id)}"${S.unitSel===u.id?' selected':''}>${esc(u.nome)}${u.ativa===false?' (inativa)':''}</option>`).join('');if(filtroUnid()==='todas')sel.value='todas'}
   $('#who').textContent=S.login||!S.uid?'':(p?PAPEIS[p]:'Sem acesso');$('#who').hidden=!S.uid;$('#sair').hidden=!S.uid;$('#minhaConta').hidden=!S.uid;$('#btNotif').hidden=!S.uid||!papel()||S.login||S.recuperar;$('#btAjuda').hidden=!S.uid||!p||S.login||S.recuperar;$('#unitSel').hidden=!S.uid||!p;$('#tabs').hidden=!S.uid;$('#busca').hidden=!p||p==='contador';
   const vs=viewsDoPapel();
   const hs=(location.hash||'').slice(1).split('/');let v=hs[0];if(v==='sino'){S.sinoAberto=true;setTimeout(()=>{renderSino();carregarSino()},0);v='';history.replaceState(null,'',location.pathname+location.search)}S.ajArt=v==='ajuda'?decodeURIComponent(hs.slice(1).join('/')):'';if(!vs.some(x=>x[0]===v)&&!(v==='perfil'&&p))v=vs[0]?.[0]||null;S.view=v;
@@ -507,6 +516,14 @@ function acaoRapida(x){const fl=fluxo(x.u);const nx=fl[fl.indexOf(x.it.etapa)+1]
   if(prontoCliente(x.it,x.u))h+=`<a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">Avisar cliente</a>`;
   return h}
 function rotuloAcao(de,para,u){if(de==='recebido'&&para==='enviado')return'Enviar à central';if(de==='enviado'&&para==='servico')return'Recebido, iniciar';if(para==='pronto')return u?.local?'Pronto p/ retirada':'Concluir';if(para==='devolvido')return'Chegou no box';if(para==='servico')return'Iniciar serviço';return etapaNome(para,u)}
+// o que fazer em cada lista do Painel
+const PN_FAZER={urgentes:'<b>O que fazer:</b> comece pelos atrasados (em vermelho), depois os que vencem hoje e os do próximo dia útil. O botão da coluna Ação leva o par para a próxima etapa; clique na linha para abrir a OS.',
+  atrasado:'<b>O que fazer:</b> termine o serviço o quanto antes. Se não der, abra a OS e avise o cliente do novo prazo pelo WhatsApp.',
+  hoje:'<b>O que fazer:</b> priorize estes pares hoje para não atrasar. Quando ficar pronto, use o botão da coluna Ação.',
+  amanha:'<b>O que fazer:</b> deixe estes pares encaminhados hoje para entregar no próximo dia útil sem correria.',
+  semAviso:'<b>O que fazer:</b> o par está pronto e o cliente ainda não sabe. Clique em <b>Avisar</b> para mandar a mensagem de pronto pelo WhatsApp.',
+  pronto:'<b>O que fazer:</b> estão esperando o cliente buscar. Na retirada, abra a OS e use <b>Receber e entregar</b>. Os que estão parados há 3 dias ou mais aparecem em Prontos parados.',
+  todos:'Todos os pares em andamento, do mais urgente para o menos urgente.'};
 const FILTROS=[['urgentes','Urgentes','Atrasados + vencem hoje + vencem no próximo dia útil e ainda não estão prontos. É a lista de trabalho do dia.'],['atrasado','Atrasados','Prazo de entrega já passou e o par ainda não está pronto para o cliente.'],['hoje','Vencem hoje','Prazo de entrega é hoje e o par ainda não está pronto para o cliente.'],['amanha','Próximo dia útil','Prazo de entrega é o próximo dia em que a unidade abre. Foco da produção para não atrasar.'],['semAviso','Prontos sem aviso','Pares prontos para o cliente que ainda não receberam o aviso de pronto pelo WhatsApp. Clique em Avisar cliente.'],['pronto','Prontos p/ retirada','Pares prontos e disponíveis no box, esperando o cliente buscar. Use "Avisar cliente" para mandar o WhatsApp.'],['todos','Em andamento','Todos os pares que ainda não foram entregues ao cliente.']];
 function estChip(c){c=/^#[0-9a-f]{6}$/i.test(c||'')?c:'#f7c531';const n=parseInt(c.slice(1),16);const L=(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255;return `background:${c};color:${L>0.6?'#13213f':'#fff'};text-shadow:none;box-shadow:0 0 0 1px rgba(127,140,170,.35)`}
 function acoesRapidas(){const p=papel();const vs=Object.fromEntries(viewsDoPapel());const a=[];
@@ -545,13 +562,13 @@ function vPainel(){
   <div class="pn-row">
    <div class="card pn-pipe"><h3>Onde estão os pares${Q('Quantos pares em andamento estão em cada etapa agora. "Com o cliente" = prontos esperando retirada.')}</h3>
     ${(()=>{const st=[...FLUXO_BOX.filter(e=>e!=='entregue'&&e!=='devolvido'),'cliente'];const tot=Object.values(etapas).reduce((a,b)=>a+b,0);
-      return tot?`<div class="pipe">${st.map((e,k)=>`${k?'<span class="pipe-ar" aria-hidden="true"></span>':''}<div class="pipe-st${etapas[e]?'':' zero'}${e==='cliente'?' fim':''}"><b>${etapas[e]||0}</b><span>${e==='cliente'?'Pronto p/ o cliente':esc(ETAPA[e])}</span></div>`).join('')}</div><p class="note" style="margin:10px 0 0">${tot} par(es) em andamento</p>`:'<p class="vazio-ok">Nenhum par em andamento agora.</p>'})()}</div>
+      return tot?`<div class="pipe">${st.map((e,k)=>`${k?'<span class="pipe-ar" aria-hidden="true"></span>':''}<div class="pipe-st${etapas[e]?'':' zero'}${e==='cliente'?' fim':''}" role="button" tabindex="0" data-act="pipeIr" data-e="${e}" title="Ver no Fluxo dos pares"><b>${etapas[e]||0}</b><span>${e==='cliente'?'Pronto p/ o cliente':esc(ETAPA[e])}</span></div>`).join('')}</div><p class="note" style="margin:10px 0 0">${tot} par(es) em andamento</p>`:'<p class="vazio-ok">Nenhum par em andamento agora.</p>'})()}</div>
    <div class="card pn-hoje"><h3>Hoje${Q('Movimento do dia na unidade selecionada (ou em todas).')}</h3><div class="mini">
     <div><span>OS abertas</span><b>${osHoje.length}</b></div><div><span>Pares recebidos</span><b>${osHoje.reduce((a,o)=>a+o.itens.length,0)}</b></div>
     <div><span>Recebido</span><b>${brl(recHoje)}</b></div><div><span>Pares entregues</span><b>${entHoje}</b></div></div>
     <p class="note" style="margin:10px 0 0">A receber em OS abertas: <b>${brl(aRec)}</b></p></div>
   </div>
-  <div class="dash"><div class="card" style="margin:0"><h2>${esc(FILTROS.find(x=>x[0]===f)[1])} <span class="note">${lista.length} par(es)</span></h2>
+  <div class="dash"><div class="card pn-lista" id="pnLista" style="margin:0"><h2>${esc(FILTROS.find(x=>x[0]===f)[1])} <span class="note">${lista.length} par(es)</span></h2>${lista.length&&PN_FAZER[f]?`<p class="pn-fazer">${PN_FAZER[f]}</p>`:''}
    ${lista.length?`<table class="stack kc"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th><th>Entrega</th>${showU?'<th>Unidade</th>':''}<th>Ação</th></tr></thead><tbody>${lista.map(x=>{const c=classe(x);
     return `<tr class="click" data-os="${esc(x.o.id)}"><td class="k-os"><b>${esc(x.o.numFmt)}</b><div class="sub">${esc(x.it.lacre)}</div></td><td class="k-cli">${esc(x.o.cliente?.nome)}</td><td class="k-item">${esc(descItem(x.it))}<div class="sub">${esc((x.it.servicos||[]).map(s=>s.nome).join(' + '))}</div></td><td class="k-et">${chip(x.it.etapa,x.u)}</td><td class="k-pz ${c==='atrasado'?'late':c==='hoje'?'today':''}">${brCurto(x.it.prev)}${c==='atrasado'?`<div class="sub late">${diasEntre(x.it.prev,h)}d de atraso</div>`:''}</td>${showU?`<td class="k-un">${esc(x.u?.nome)}</td>`:''}<td class="k-ac"><div class="row">${acaoRapida(x)}</div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nada nesta lista. Bom sinal.</p>'}</div>
   <div class="card pn-par"><h3>Prontos parados${Q('Pares prontos há 3 dias ou mais sem o cliente buscar. Vale lembrar o cliente pelo WhatsApp.')}${parados.length?` <span class="chip c-cancelada" style="margin-left:4px">${parados.length}</span>`:''}</h3>
@@ -885,8 +902,8 @@ function temConteudo(n){return !!(n&&(n.nome?.trim()||digits(n.tel||'').length>3
 let tRasc=null;function salvarRascunho(){clearTimeout(tRasc);tRasc=setTimeout(()=>{try{if(S.view==='nova'&&temConteudo(S.nf))localStorage.setItem(chaveRasc(),JSON.stringify({em:Date.now(),nf:{...S.nf,erro:''}}));}catch(e){}},400)}
 function apagarRascunho(){try{localStorage.removeItem(chaveRasc())}catch(e){}}
 function restaurarRascunho(){try{const r=JSON.parse(localStorage.getItem(chaveRasc())||'null');if(!r||Date.now()-r.em>36e5*24||!temConteudo(r.nf))return false;
-  const p=papel();if(p==='atendente'&&r.nf.unidade!==minhaUnidade())return false;if(!S.unid[r.nf.unidade])return false;S.nf=r.nf;S.rascRest=true;return true}catch(e){return false}}
-function iniciarNova(){apagarRascunho();S.rascRest=false;const p=papel();let un=p==='atendente'?minhaUnidade():(S.unitSel!=='todas'&&S.unid[S.unitSel]?.tipo!=='central'?S.unitSel:boxesAtivos()[0]?.id);
+  const p=papel();if(lojasRestritas()&&!minhasUnidades().includes(r.nf.unidade))return false;if(!S.unid[r.nf.unidade])return false;S.nf=r.nf;S.rascRest=true;return true}catch(e){return false}}
+function iniciarNova(){apagarRascunho();S.rascRest=false;const p=papel();const bp=boxesPermitidos();let un=bp.some(u=>u.id===S.unitSel)?S.unitSel:bp[0]?.id;
   S.nf={unidade:un||'',nome:'',tel:'',cpf:'',email:'',itens:[novoItem(un)],desconto:'',motivo:'',palmilha:false,cadarco:false,obs:'',pagar:'',pagModo:'retirada',temDesc:false,forma:'pix',nfPrecisa:false,doc:'',retro:false,dataRetro:'',motivoRetro:'',erro:''}}
 function servicosAtivos(){return Object.values(S.serv).filter(s=>s.ativo!==false).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}
 function linhaValor(s){return s.manual?parseBRL(s.valorTxt):s.preco}
@@ -898,10 +915,10 @@ function prevItem(it,un,base=hoje()){const sla=Math.max(0,...it.servicos.map(s=>
 function vNova(){
   if(!S.nf&&!restaurarRascunho())iniciarNova();const n=S.nf;const p=papel();if(n.temDesc===undefined)n.temDesc=!!parseBRL(n.desconto);
   if(!boxesAtivos().length)return `<div class="card"><h2>Nenhuma unidade ativa</h2><p>Cadastre uma unidade em Configurações.</p></div>`;
-  if(p==='atendente'&&!minhaUnidade())return `<div class="card"><p>Seu usuário está sem unidade definida. Peça ao responsável para ajustar.</p></div>`;
+  if(lojasRestritas()&&!boxesPermitidos().length)return `<div class="card"><p>Seu usuário está sem unidade definida. Peça ao responsável para ajustar.</p></div>`;
   return `<h1>Nova ordem de serviço</h1>${S.rascRest?`<p class="warn row" style="justify-content:space-between">Recuperamos a OS que estava sendo preenchida.<button class="btn s" data-act="limparNova">Descartar e começar outra</button></p>`:''}
   <div class="card"><div class="grid">
-   ${p==='atendente'?'':`<label><span>Unidade${REQ}</span><select data-nf="unidade">${boxesAtivos().map(u=>`<option value="${esc(u.id)}"${n.unidade===u.id?' selected':''}>${esc(u.nome)}</option>`).join('')}</select></label>`}
+   ${boxesPermitidos().length<=1&&lojasRestritas()?'':`<label><span>Unidade${REQ}</span><select data-nf="unidade">${boxesPermitidos().map(u=>`<option value="${esc(u.id)}"${n.unidade===u.id?' selected':''}>${esc(u.nome)}</option>`).join('')}</select></label>`}
    <label><span>WhatsApp do cliente (com DDD)${REQ}</span><input data-nf="tel" inputmode="tel" value="${esc(n.tel)}" placeholder="85 9 0000-0000" autocomplete="off"></label>
    <label><span>Nome do cliente${REQ}</span><input data-nf="nome" value="${esc(n.nome)}" autocomplete="off"></label>
    <label>CPF ou CNPJ<input data-nf="cpf" inputmode="numeric" value="${esc(n.cpf||'')}" placeholder="opcional" autocomplete="off"></label>
@@ -1698,15 +1715,15 @@ function cfgUsu(){const l=Object.entries(S.usu).sort((a,b)=>(a[1].papel?1:0)-(b[
    <div class="grid"><label>Nome<input data-un="nome" value="${esc(f.nome)}" autocomplete="off"></label><label>E-mail<input data-un="email" type="email" inputmode="email" value="${esc(f.email)}" autocomplete="off"></label>
    <label>Função<select data-un="papel">${Object.entries(PAPEIS).map(([k,n])=>`<option value="${k}"${f.papel===k?' selected':''}>${n}</option>`).join('')}</select></label>
    <label>Senha provisória${Q('Você define a senha e passa pessoalmente. Pelo menos 8 caracteres, com letras e números. No primeiro acesso a pessoa é obrigada a trocar.')}<span class="row" style="gap:6px;flex-wrap:nowrap"><input data-un="senha" type="${S.usuVer?'text':'password'}" autocomplete="new-password" value="${esc(f.senha||'')}" style="flex:1;min-width:0"><button class="btn s" type="button" data-act="verSenhaUsu" aria-label="${S.usuVer?'Esconder':'Mostrar'} senha">${S.usuVer?'Esconder':'Mostrar'}</button></span></label>
-   ${f.papel==='atendente'?`<label>Loja<select data-un="unidade"><option value="">Escolha</option>${lojas.map(x=>`<option value="${esc(x.id)}"${f.unidade===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>`:''}</div>
+   ${['atendente','gerente'].includes(f.papel)?`<div class="lbl-g"><span class="lbl-t">Lojas${Q('Marque uma ou mais lojas. Atendente: só vê e abre OS nas lojas marcadas. Gerente: sem nenhuma marcada, vê todas; marcando, fica só nelas.')}</span>${chkLojas('data-unl',f.unidades||[],false)}</div>`:''}</div>
    <div class="row" style="margin-top:10px"><button class="btn p" data-act="criarUsu"${S.usuCriando?' disabled':''}>${S.usuCriando?'Criando…':'Criar acesso'}</button></div>
    ${cr?`<div class="senha-prov" role="status"><b>${esc(cr.titulo)}</b><span>${esc(cr.email)}</span><small>Passe a senha pessoalmente (não mande por grupo). No primeiro acesso, a pessoa é obrigada a criar a dela.</small><button class="btn s" data-act="fecharSenhaProv">Ok</button></div>`:''}
   </div>
   <div class="card">
   ${pend?`<p class="warn">${pend} pessoa(s) sem função. Contas antigas criadas por conta própria: só dê função se você conhece a pessoa.</p>`:''}
-  <table class="stack"><thead><tr><th>Pessoa</th><th>Função</th><th>Loja</th><th></th></tr></thead><tbody>${l.map(([id,u])=>`<tr data-usu="${esc(id)}"${u.papel?'':' style="background:var(--hl)"'}><td><b>${esc(u.nome||'—')}</b><div class="sub">${esc(u.email||'')}${id===S.uid?' · você':''}</div></td>
+  <table class="stack"><thead><tr><th>Pessoa</th><th>Função</th><th>Lojas</th><th></th></tr></thead><tbody>${l.map(([id,u])=>`<tr data-usu="${esc(id)}"${u.papel?'':' style="background:var(--hl)"'}><td><b>${esc(u.nome||'—')}</b><div class="sub">${esc(u.email||'')}${id===S.uid?' · você':''}</div></td>
    <td><select data-uu="papel"${id===S.uid?' disabled':''}><option value="">Sem acesso</option>${Object.entries(PAPEIS).map(([k,n])=>`<option value="${k}"${u.papel===k?' selected':''}>${n}</option>`).join('')}</select></td>
-   <td><select data-uu="unidade"${id===S.uid?' disabled':''}><option value="">—</option>${Object.values(S.unid).filter(x=>x.tipo!=='central').map(x=>`<option value="${esc(x.id)}"${u.unidade===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></td>
+   <td>${['atendente','gerente'].includes(u.papel)||S.usuPapelTmp?.[id]?chkLojas('data-uul',lojasDoUsu(u),id===S.uid):'<span class="note">todas</span>'}</td>
    <td>${id===S.uid?'':`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn s p" data-act="salvarUsu" data-id="${esc(id)}">Salvar</button><button class="btn s" data-act="novaSenhaUsu" data-id="${esc(id)}" title="Definir nova senha provisória">Nova senha</button></div>${S.usuSenhaId===id?`<div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><input type="password" autocomplete="new-password" id="ns_${esc(id)}" placeholder="Nova senha provisória" style="flex:1;min-width:0"><button class="btn s p" data-act="novaSenhaOk" data-id="${esc(id)}">Salvar senha</button></div>`:''}`}</td></tr>`).join('')}</tbody></table></div>`}
 const MB=b=>(b/1048576).toFixed(b<10485760?1:0).replace('.',',')+' MB';
 function limites(){const c=S.cfg||{};return {banco:(c.limiteBancoMB||500)*1048576,arq:(c.limiteArquivosMB||1000)*1048576}}
@@ -1831,7 +1848,8 @@ document.addEventListener('click',async e=>{
    case'impOK':{const r=S.nfImport[+a.dataset.k];if(!r.osId){toast('Escolha a OS.');break}if(await marcarNF(r.osId,r.numero,r.arquivo)){r.ok=true;renderAll();toast('Nota marcada.')}break}
    case'nfLote':{const ids=Object.keys(S.nfSel||{}).filter(k=>S.nfSel[k]&&S.os[k]?.nf?.status!=='emitida');let n=0;for(const id of ids){if(await marcarNF(id,(S.nfNum?.[id]||'').trim(),null))n++}S.nfSel={};toast(`${n} nota(s) marcada(s) como emitida(s).`);break}
    case'copiarNF':{try{await navigator.clipboard.writeText(discrNF(S.os[a.dataset.id]));toast('Texto copiado. Cole na discriminação da nota.')}catch(_){toast('Não foi possível copiar.')}break}
-   case'painelF':S.painelF=a.dataset.f;renderAll();break;
+   case'pipeIr':{const e=a.dataset.e;if(e==='cliente'){S.painelF='pronto';renderAll();requestAnimationFrame(()=>$('#pnLista')?.scrollIntoView({behavior:'smooth',block:'start'}));break}location.hash=viewsDoPapel().some(v=>v[0]==='producao')?'#producao':'#ordens';break}
+   case'painelF':S.painelF=a.dataset.f;renderAll();requestAnimationFrame(()=>{const l=$('#pnLista');if(!l)return;l.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});l.classList.remove('pisca');void l.offsetWidth;l.classList.add('pisca')});break;
    case'ordSort':{const k=a.dataset.k;const cur=S.ordSort||{k:'entrada',d:-1};const txt=['cliente','unidade','situacao','nicho'].includes(k);S.ordSort=cur.k===k?{k,d:-cur.d}:{k,d:txt?1:-1};renderAll();break}
    case'relP':S.relP=a.dataset.p;renderAll();break;
    case'sinoFechar':S.sinoAberto=false;renderSino();break;
@@ -1946,15 +1964,17 @@ document.addEventListener('click',async e=>{
    case'permPadrao':{S.permForm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,new Set(PERM_PAD[k])]));renderAll();break}
    case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value,lacreManual:!!$('#gLacre')?.checked}))toast('Dados salvos.');break;
    case'verSenhaUsu':{const el=document.querySelector('[data-un=senha]');if(el){S.usuNovo=S.usuNovo||{};S.usuNovo.senha=el.value}S.usuVer=!S.usuVer;renderAll();break}
-   case'criarUsu':{const f=S.usuNovo||(S.usuNovo={});document.querySelectorAll('[data-un]').forEach(el=>f[el.dataset.un]=el.value);f.nome=f.nome||'';f.email=f.email||'';f.senha=f.senha||'';if(f.nome.trim().length<2){toast('Informe o nome.');break}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())){toast('Confira o e-mail.');break}if(f.papel==='atendente'&&!f.unidade){toast('Escolha a loja da atendente.');break}
+   case'criarUsu':{const f=S.usuNovo||(S.usuNovo={});document.querySelectorAll('[data-un]').forEach(el=>f[el.dataset.un]=el.value);f.unidades=[...document.querySelectorAll('[data-unl]:checked')].map(x=>x.value);f.nome=f.nome||'';f.email=f.email||'';f.senha=f.senha||'';if(f.nome.trim().length<2){toast('Informe o nome.');break}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())){toast('Confira o e-mail.');break}if(f.papel==='atendente'&&!f.unidades.length){toast('Marque pelo menos uma loja da atendente.');break}
      {const r=senhaFraca(f.senha);if(r){toast(r);break}}
-     S.usuCriando=true;renderAll();try{await chamarServidor({acao:'criarUsuario',nome:f.nome,email:f.email,papel:f.papel,unidade:f.unidade,senha:f.senha});S.usuCriado={titulo:'Acesso criado para '+f.nome.trim(),email:f.email.trim().toLowerCase()};S.usuNovo=null;S.usuVer=false}catch(e){toast(e.message)}S.usuCriando=false;renderAll();break}
+     S.usuCriando=true;renderAll();try{await chamarServidor({acao:'criarUsuario',nome:f.nome,email:f.email,papel:f.papel,unidades:['atendente','gerente'].includes(f.papel)?f.unidades:[],senha:f.senha});S.usuCriado={titulo:'Acesso criado para '+f.nome.trim(),email:f.email.trim().toLowerCase()};S.usuNovo=null;S.usuVer=false}catch(e){toast(e.message)}S.usuCriando=false;renderAll();break}
    case'novaSenhaUsu':S.usuSenhaId=S.usuSenhaId===a.dataset.id?null:a.dataset.id;renderAll();setTimeout(()=>document.getElementById('ns_'+a.dataset.id)?.focus(),50);break;
    case'novaSenhaOk':{const id=a.dataset.id;const v=document.getElementById('ns_'+id)?.value||'';const r=senhaFraca(v);if(r){toast(r);break}const u=S.usu[id];a.disabled=true;
      try{await chamarServidor({acao:'novaSenhaUsuario',id,senha:v});S.usuSenhaId=null;S.usuCriado={titulo:'Nova senha provisória definida para '+(u?.nome||''),email:u?.email||''};renderAll()}catch(e){a.disabled=false;toast(e.message)}break}
    case'copiarSenhaProv':{try{await navigator.clipboard.writeText(S.usuCriado?.senha||'');toast('Senha copiada.')}catch(e){toast('Não foi possível copiar. Anote a senha.')}break}
    case'fecharSenhaProv':S.usuCriado=null;renderAll();break;
-   case'salvarUsu':{const tr=a.closest('tr');const pp=tr.querySelector('[data-uu="papel"]').value,uu=tr.querySelector('[data-uu="unidade"]').value;if(pp==='atendente'&&!uu){toast('Escolha a loja do atendente.');break}if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:pp==='atendente'?uu:''}))toast('Acesso atualizado.');break}
+   case'salvarUsu':{const tr=a.closest('tr');const pp=tr.querySelector('[data-uu="papel"]').value;const ls=[...tr.querySelectorAll('[data-uul]:checked')].map(x=>x.value);
+     if(pp==='atendente'&&!ls.length){toast('Marque pelo menos uma loja da atendente.');break}const un=['atendente','gerente'].includes(pp)?ls:[];
+     if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:un[0]||'',unidades:un})){if(S.usuPapelTmp)delete S.usuPapelTmp[a.dataset.id];toast('Acesso atualizado.')}break}
    case'entrar':case'criarConta':case'esqueci':case'novaSenha':login(act);break;
    case'lgModo':S.lgModo=a.dataset.m;S.lgMsg='';renderAll();break;
    case'addUsu':{const pp=$('#usuPapel').value,uu=$('#usuUnid').value;if(pp==='atendente'&&!uu){toast('Escolha a unidade do atendente.');break}if(await w('usuarios/'+a.dataset.id,{papel:pp,unidade:pp==='atendente'?uu:''})){toast('Usuário cadastrado.')}break}
@@ -1984,7 +2004,9 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.dataset.un){S.usuNovo=S.usuNovo||{};S.usuNovo[t.dataset.un]=t.value;if(t.dataset.un==='papel')renderAll();return}
+  if(t.dataset.unl!==undefined){S.usuNovo=S.usuNovo||{};S.usuNovo.unidades=[...document.querySelectorAll('[data-unl]:checked')].map(x=>x.value);return}
+  if(t.dataset.uu==='papel'){const id=t.closest('tr')?.dataset.usu;if(id){S.usuPapelTmp=S.usuPapelTmp||{};const tr=t.closest('tr');const td=tr.children[2];const u=S.usu[id];td.innerHTML=['atendente','gerente'].includes(t.value)?chkLojas('data-uul',lojasDoUsu(u),false):'<span class="note">todas</span>'}return}
+  if(t.dataset.un){S.usuNovo=S.usuNovo||{};S.usuNovo[t.dataset.un]=t.value;if(t.dataset.un==='papel'){document.querySelectorAll('[data-un]').forEach(el=>S.usuNovo[el.dataset.un]=el.value);renderAll()}return}
   if(t.dataset.ntpref){const off=new Set(S.ntPrefs||[]);if(t.checked)off.delete(t.dataset.ntpref);else off.add(t.dataset.ntpref);S.ntPrefs=[...off];try{await window.AtelieDB.salvarPrefsNotif(S.uid,S.ntPrefs);toast('Preferência salva.')}catch(er){toast('Não foi possível salvar. Tente de novo.')}return}
   if(t.dataset.quem){const [oid,k]=t.dataset.quem.split('|');const o=S.os[oid];if(!o)return;const at=S.prod?.[oid]||{};const quem={...(at.quem||{})};if(t.value)quem[k]=t.value;else delete quem[k];
     if(await w('prod/'+oid,{unidade:o.unidade,quem,em:new Date().toISOString(),por:S.uid})){S.prod[oid]={id:oid,unidade:o.unidade,quem};}return}

@@ -180,10 +180,13 @@ function gerarGatilhos(dados, perfis, agora = Date.now()) {
   const P = { ...PRAZOS_PADRAO, ...(dados.cfg?.notif || {}) };
   const U = dados.unidades || {}; const hoje = ymdL(local(agora)); const amanha = addDias(hoje, 1); const hora = local(agora).getUTCHours();
   const ids = f => perfis.filter(f).map(p => p.id);
+  const lojasDe = p => (p.unidades && p.unidades.length ? p.unidades : (p.unidade ? [p.unidade] : []));
   const donos = ids(p => p.papel === 'dono'); const gerentes0 = ids(p => p.papel === 'gerente');
   const gerentes = gerentes0.length ? gerentes0 : donos;
+  // gerente sem lojas marcadas cuida de todas; com lojas, só das marcadas
+  const gerentesDe = un => { const g = ids(p => p.papel === 'gerente' && (!lojasDe(p).length || lojasDe(p).includes(un))); return g.length ? g : donos; };
   const central0 = ids(p => p.papel === 'central'); const central = central0.length ? central0 : gerentes;
-  const atend = un => { const a = ids(p => p.papel === 'atendente' && p.unidade === un); return a.length ? a : gerentes; };
+  const atend = un => { const a = ids(p => p.papel === 'atendente' && lojasDe(p).includes(un)); return a.length ? a : gerentesDe(un); };
   const out = []; const nome = o => o.cliente?.nome ? ` · ${o.cliente.nome}` : '';
   const add = (us, n) => { for (const u of new Set(us)) out.push({ usuario: u, nivel: 1, ...n }); };
   const pl = (n, s, p) => n === 1 ? s : p;
@@ -199,7 +202,7 @@ function gerarGatilhos(dados, perfis, agora = Date.now()) {
       const t = { tipo: 'prazo', titulo: `${o.numFmt}: ${atr.length} ${pl(atr.length, 'par passou', 'pares passaram')} do prazo`,
         texto: `Prazo era ${br(prev)} (${dias} ${pl(dias, 'dia', 'dias')} de atraso)${nome(o)}.`, link };
       add([...atend(o.unidade), ...(naCentral ? central : [])], { ...t, chave: `prazo:${o.id}:${prev}` });
-      if (dias >= P.prazoEscala) add(gerentes, { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `prazo2:${o.id}:${prev}` });
+      if (dias >= P.prazoEscala) add(gerentesDe(o.unidade), { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `prazo2:${o.id}:${prev}` });
     }
     // 2) pronto e o cliente ainda não foi avisado
     const sem = its.filter(it => prontoCliente(it, u)).map(it => ({ it, q: quandoFicouPronto(it, u) }))
@@ -210,7 +213,7 @@ function gerarGatilhos(dados, perfis, agora = Date.now()) {
         const t = { tipo: 'pronto', titulo: `${o.numFmt}: pronto há ${dias} dias e o cliente não foi avisado`,
           texto: `${sem.length} ${pl(sem.length, 'par pronto', 'pares prontos')} desde ${br(ymdOf(q))}${nome(o)}. Avise pelo WhatsApp na OS.`, link };
         add(atend(o.unidade), { ...t, chave: `pronto:${o.id}:${ymdOf(q)}` });
-        if (dias >= P.prontoEscala) add(gerentes, { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `pronto2:${o.id}:${ymdOf(q)}` });
+        if (dias >= P.prontoEscala) add(gerentesDe(o.unidade), { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `pronto2:${o.id}:${ymdOf(q)}` });
       }
     }
     // 3) enviado à central e não recebido
@@ -221,7 +224,7 @@ function gerarGatilhos(dados, perfis, agora = Date.now()) {
         const t = { tipo: 'transito', titulo: `${o.numFmt}: em trânsito há ${Math.floor(horas)}h`,
           texto: `${tr.length} ${pl(tr.length, 'par enviado', 'pares enviados')} à central em ${br(ymdOf(em))} e ainda não ${pl(tr.length, 'recebido', 'recebidos')}. Confira com o romaneio.`, link };
         add(central, { ...t, chave: `transito:${o.id}:${em}` });
-        if (horas >= P.transitoEscalaH) add([...gerentes, ...donos], { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `transito2:${o.id}:${em}` });
+        if (horas >= P.transitoEscalaH) add([...gerentesDe(o.unidade), ...donos], { ...t, nivel: 2, titulo: 'Escalado · ' + t.titulo, chave: `transito2:${o.id}:${em}` });
       }
     }
   }
@@ -230,7 +233,7 @@ function gerarGatilhos(dados, perfis, agora = Date.now()) {
     if (d.status !== 'apagar' || !d.venc) continue;
     const q = d.venc === amanha ? 'amanha' : d.venc === hoje ? 'hoje' : d.venc < hoje ? 'vencida' : null; if (!q) continue;
     const desc = d.desc || d.cat || 'Conta';
-    add([...donos, ...gerentes], { tipo: 'desp', nivel: q === 'vencida' ? 2 : 1,
+    add([...donos, ...(d.unidade ? gerentesDe(d.unidade) : gerentes)], { tipo: 'desp', nivel: q === 'vencida' ? 2 : 1,
       titulo: q === 'amanha' ? `Conta vence amanhã: ${desc}` : q === 'hoje' ? `Conta vence hoje: ${desc}` : `Conta vencida: ${desc}`,
       texto: `${brl(d.valor || 0)} · vencimento ${br(d.venc)}${d.parc ? ` · parcela ${d.parc}${d.de ? '/' + d.de : ''}` : ''}.`, link: '#financeiro', chave: `desp:${d.id}:${q}` });
   }
@@ -328,7 +331,7 @@ async function rodarAgendado() {
 const TIPOS_RESOLVE = ['prazo', 'pronto', 'transito', 'desp', 'fechamento'];
 async function rodarGatilhos() {
   const agora = Date.now();
-  const [dados, { data: perfis }] = await Promise.all([carregarDados(), db.from('perfis').select('id,papel,unidade')]);
+  const [dados, { data: perfis }] = await Promise.all([carregarDados(), db.from('perfis').select('id,papel,unidade,unidades')]);
   const lista = gerarGatilhos(dados, perfis || [], agora);
   let novas = 0;
   for (let i = 0; i < lista.length; i += 200) {
@@ -384,15 +387,18 @@ async function acaoUsuarios(uid: string, corpo: any) {
   if (eu?.papel !== 'dono') return json({ erro: 'Só um administrador pode fazer isso.' }, 403);
   if (corpo.acao === 'criarUsuario') {
     const email = String(corpo.email || '').trim().toLowerCase(); const nome = String(corpo.nome || '').trim().replace(/\s+/g, ' ');
-    const papel = String(corpo.papel || ''); const unidade = corpo.unidade ? String(corpo.unidade) : null;
+    const papel = String(corpo.papel || '');
+    const unidades = [...new Set((Array.isArray(corpo.unidades) ? corpo.unidades : (corpo.unidade ? [corpo.unidade] : [])).map(String))];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return json({ erro: 'E-mail inválido.' }, 400);
     if (nome.length < 2 || nome.length > 80) return json({ erro: 'Informe o nome (2 a 80 letras).' }, 400);
     if (!PAPEIS_OK.includes(papel)) return json({ erro: 'Escolha a função.' }, 400);
-    if (papel === 'atendente') {
-      if (!unidade) return json({ erro: 'Escolha a loja da atendente.' }, 400);
-      const { data: u } = await db.from('docs').select('path').eq('path', 'unidades/' + unidade).maybeSingle(); if (!u) return json({ erro: 'Loja inválida.' }, 400);
+    if (papel === 'atendente' && !unidades.length) return json({ erro: 'Marque pelo menos uma loja da atendente.' }, 400);
+    const lojas = ['atendente', 'gerente'].includes(papel) ? unidades : [];
+    if (lojas.length) {
+      const { data: us } = await db.from('docs').select('path').in('path', lojas.map(u => 'unidades/' + u));
+      if ((us || []).length !== lojas.length) return json({ erro: 'Loja inválida.' }, 400);
     }
-    const { error: e1 } = await db.from('pre_cadastro').upsert({ email, nome, papel, unidade: papel === 'atendente' ? unidade : null }, { onConflict: 'email' });
+    const { error: e1 } = await db.from('pre_cadastro').upsert({ email, nome, papel, unidade: lojas[0] || null, unidades: lojas }, { onConflict: 'email' });
     if (e1) return json({ erro: 'Não foi possível preparar o cadastro: ' + e1.message }, 500);
     const senha = corpo.senha ? String(corpo.senha) : senhaProvisoria();
     const ruim = senhaRuim(senha); if (ruim) { await db.from('pre_cadastro').delete().eq('email', email); return json({ erro: ruim }, 400); }

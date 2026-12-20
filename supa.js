@@ -9,7 +9,7 @@ const snapDoc=(id,data)=>({id,exists:data!==undefined&&data!==null,data:()=>data
 const cache={};const ouvintes={};const prontos={};
 function aplicar(col,id,data){(cache[col]=cache[col]||new Map());if(data===null)cache[col].delete(id);else cache[col].set(id,data);(ouvintes[col]||[]).forEach(f=>f({id,data}))}
 async function carregar(col){
-  if(col==='usuarios'){const {data,error}=await sb.from('perfis').select('id,email,nome,papel,unidade,precisa_trocar,foto');if(error)throw erro(error);cache.usuarios=new Map(data.map(r=>[r.id,{papel:r.papel,unidade:r.unidade,nome:r.nome,email:r.email,precisa_trocar:!!r.precisa_trocar,foto:r.foto||''}]));prontos.usuarios=true;return}
+  if(col==='usuarios'){const {data,error}=await sb.from('perfis').select('id,email,nome,papel,unidade,unidades,precisa_trocar,foto');if(error)throw erro(error);cache.usuarios=new Map(data.map(r=>[r.id,{papel:r.papel,unidade:r.unidade,unidades:r.unidades||[],nome:r.nome,email:r.email,precisa_trocar:!!r.precisa_trocar,foto:r.foto||''}]));prontos.usuarios=true;return}
   const m=new Map();let de=0;const passo=1000;
   for(;;){const {data,error}=await sb.from('docs').select('path,data').eq('col',col).order('updated_at',{ascending:false}).range(de,de+passo-1);if(error)throw erro(error);
     data.forEach(r=>m.set(r.path.slice(col.length+1),r.data));if(data.length<passo||de>=20000)break;de+=passo}
@@ -19,7 +19,7 @@ function tempoReal(){if(canal||!sb)return;canal=sb.channel('docs-'+Math.random()
   .on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const row=p.new&&p.new.path?p.new:null;const old=p.old;
     if(p.eventType==='DELETE'){const path=old?.path;if(!path)return;const [c,...r]=path.split('/');aplicar(c,r.join('/'),null)}
     else if(row){const [c,...r]=row.path.split('/');if(cache[c])aplicar(c,r.join('/'),row.data)}})
-  .on('postgres_changes',{event:'*',schema:'public',table:'perfis'},p=>{const r=p.new&&p.new.id?p.new:null;if(p.eventType==='DELETE'){if(p.old?.id)aplicar('usuarios',p.old.id,null)}else if(r)aplicar('usuarios',r.id,{papel:r.papel,unidade:r.unidade,nome:r.nome,email:r.email,precisa_trocar:!!r.precisa_trocar,foto:r.foto||''})})
+  .on('postgres_changes',{event:'*',schema:'public',table:'perfis'},p=>{const r=p.new&&p.new.id?p.new:null;if(p.eventType==='DELETE'){if(p.old?.id)aplicar('usuarios',p.old.id,null)}else if(r)aplicar('usuarios',r.id,{papel:r.papel,unidade:r.unidade,unidades:r.unidades||[],nome:r.nome,email:r.email,precisa_trocar:!!r.precisa_trocar,foto:r.foto||''})})
   .subscribe()}
 function consulta(col,ordem,lim){
   return {orderBy(f,dir='asc'){return consulta(col,{f,dir},lim)},limit(n){return consulta(col,ordem,n)},where(){return this},
@@ -36,10 +36,10 @@ function docRef(path){const i=path.indexOf('/');const col=path.slice(0,i),id=pat
   return {id,path,
     async get(){if(col==='usuarios'){if(!prontos.usuarios)await carregar('usuarios');return snapDoc(id,cache.usuarios.get(id))}
       const {data,error}=await sb.from('docs').select('data').eq('path',path).maybeSingle();if(error)throw erro(error);return snapDoc(id,data?.data)},
-    async set(d){if(col==='usuarios'){const {error}=await sb.from('perfis').update({papel:d.papel||null,unidade:d.unidade||null}).eq('id',id);if(error)throw erro(error);const at=cache.usuarios?.get(id)||{};aplicar('usuarios',id,{...at,papel:d.papel||null,unidade:d.unidade||null});return}
+    async set(d){if(col==='usuarios'){const un=Array.isArray(d.unidades)?d.unidades:(d.unidade?[d.unidade]:[]);const {error}=await sb.from('perfis').update({papel:d.papel||null,unidade:un[0]||null,unidades:un}).eq('id',id);if(error)throw erro(error);const at=cache.usuarios?.get(id)||{};aplicar('usuarios',id,{...at,papel:d.papel||null,unidade:un[0]||null,unidades:un});return}
       const {error}=await sb.from('docs').upsert({path,col,data:d});if(error)throw erro(error);if(cache[col])aplicar(col,id,d)},
     async update(d){const {data,error}=await sb.rpc('doc_merge',{p_path:path,p_data:d});if(error)throw erro(error);if(cache[col])aplicar(col,id,data)},
-    async delete(){if(col==='usuarios'){const {error}=await sb.from('perfis').update({papel:null,unidade:null}).eq('id',id);if(error)throw erro(error);const at=cache.usuarios?.get(id)||{};aplicar('usuarios',id,{...at,papel:null,unidade:null});return}
+    async delete(){if(col==='usuarios'){const {error}=await sb.from('perfis').update({papel:null,unidade:null,unidades:[]}).eq('id',id);if(error)throw erro(error);const at=cache.usuarios?.get(id)||{};aplicar('usuarios',id,{...at,papel:null,unidade:null,unidades:[]});return}
       const {error}=await sb.from('docs').delete().eq('path',path);if(error)throw erro(error);if(cache[col])aplicar(col,id,null)},
     onSnapshot(next,fail){return consulta(col).onSnapshot(s=>{if(s.mudanca&&s.mudanca.id!==id)return;next(s.mudanca?snapDoc(id,s.mudanca.data??undefined):(s.docs.find(x=>x.id===id)||snapDoc(id,undefined)))},fail)},
     collection(){throw new TypeError('subcoleções não suportadas')}}}
