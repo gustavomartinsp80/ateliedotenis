@@ -625,7 +625,9 @@ Ele aparece em três lugares:
 1. os_pronto.webp | osp.avisar | **WhatsApp: avisar que está pronto** abre a conversa com a mensagem. Envie no WhatsApp.
 :::
 
-O sistema registra o aviso. O par passa de "Não avisado" para "Avisado" e sai do contador **Prontos sem aviso** do Painel.
+O sistema registra o clique na hora. Aparece o selo verde **"✓ Avisado em DD/MM/AAAA às HH:MM por (nome)"** no par, na OS e no Painel, o botão passa a ser **Avisar de novo** e o par sai do contador **Prontos sem aviso**. O mesmo vale para **WhatsApp: enviar OS**, que mostra quando a OS foi enviada ao cliente. Na OS, **Histórico de envios pelo WhatsApp** lista todos os cliques, com data, hora e quem clicou.
+
+O registro mostra que o WhatsApp foi aberto com a mensagem pronta. Não é confirmação de que a mensagem foi enviada ou lida: se fechar o WhatsApp sem enviar, o selo aparece do mesmo jeito.
 
 ## O cliente não veio buscar
 

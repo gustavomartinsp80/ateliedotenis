@@ -52,6 +52,12 @@ const siglaDe=u=>(u?.sigla||(u?.prefixo||'').replace(/-$/,'')||'').toUpperCase()
 const CORES_ETQ=[['#f7c531','Amarelo'],['#1f6fd1','Azul'],['#1d9a5b','Verde'],['#d23a2a','Vermelho'],['#7b4bc4','Roxo'],['#f07f1a','Laranja'],['#13213f','Marinho']];
 function localPar(it,u){const c=vaiCentral(it,u);const e=it.etapa;if(e==='entregue')return 'Com o cliente';if(!c)return 'No box '+(u?.nome||'');if(e==='recebido')return 'No box '+(u?.nome||'')+', a enviar';if(e==='enviado')return 'A caminho da central';if(e==='servico'||e==='pronto')return 'Na central';if(e==='devolvido')return 'No box '+(u?.nome||'')+', pronto';return ''}
 function readyIso(it,u){const alvo=u?.local?'pronto':'devolvido';const x=(it.hist||[]).filter(h=>h.e===alvo).pop();return x?.em||null}
+function ultEnvio(o,tipo,desde){return (o.envios||[]).filter(e=>e.tipo===tipo&&(!desde||e.em>=desde)).pop()}
+let _nomesFila=new Set(),_nomesT=0;
+function pedirNome(id){if(!id||!S.user||id in S.pn||_nomesFila.has(id))return;_nomesFila.add(id);clearTimeout(_nomesT);_nomesT=setTimeout(async()=>{const ids=[..._nomesFila];_nomesFila=new Set();try{const ps=await S.user.profiles(ids);ids.forEach(x=>S.pn[x]=(ps[x]?.name||'').split(' ')[0]);schedule()}catch(e){ids.forEach(x=>S.pn[x]='')}},150)}
+function quemEnv(e){pedirNome(e?.por);const n=S.pn?.[e?.por];return n?' por '+esc(String(n).split(' ')[0]):''}
+function carimbo(e,txt,bl){return e?`<span class="env-ok${bl?' env-bl':''}" title="Registrado quando o botão foi clicado">✓ ${txt} em ${brdt(e.em).replace(' ',' às ')}${quemEnv(e)}</span>`:''}
+function envPronto(o,it,u){return ultEnvio(o,'pronto',readyIso(it,u)||undefined)}
 function avisado(o,it,u){const r=readyIso(it,u);if(!r)return false;return (o.envios||[]).some(e=>e.tipo==='pronto'&&e.em>=r)}
 const TIPOS=['Tênis','Sapato','Sapatilha','Bota','Sandália','Chinelo','Bolsa','Camisa','Blusa','Calça','Bermuda','Saia','Vestido','Macacão','Jaqueta','Outro'];
 const CATS_DESP=['Aluguel e condomínio','Pessoal','Produtos e insumos','Energia e água','Internet e telefone','Marketing','Manutenção e equipamentos','Logística (motoboy)','Impostos','Contador','Tarifas bancárias','Outros'];
@@ -513,7 +519,7 @@ function readyDate(it,u){const alvo=u?.local?'pronto':'devolvido';const h=(it.hi
 function diasEntre(a,b){return Math.round((fromYmd(b)-fromYmd(a))/864e5)}
 function acaoRapida(x){const fl=fluxo(x.u);const nx=fl[fl.indexOf(x.it.etapa)+1];let h='';
   if(nx&&nx!=='entregue'&&podeMover(x.it.etapa,nx,x.u))h+=`<button class="btn s p" data-act="moverK" data-os="${esc(x.o.id)}" data-i="${x.i}" data-to="${nx}">${esc(rotuloAcao(x.it.etapa,nx,x.u))}</button>`;
-  if(prontoCliente(x.it,x.u))h+=`<a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">Avisar cliente</a>`;
+  if(prontoCliente(x.it,x.u))h+=`<a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${envPronto(x.o,x.it,x.u)?'Avisar de novo':'Avisar cliente'}</a>${carimbo(envPronto(x.o,x.it,x.u),'Avisado',1)}`;
   return h}
 function rotuloAcao(de,para,u){if(de==='recebido'&&para==='enviado')return'Enviar à central';if(de==='enviado'&&para==='servico')return'Recebido, iniciar';if(para==='pronto')return u?.local?'Pronto p/ retirada':'Concluir';if(para==='devolvido')return'Chegou no box';if(para==='servico')return'Iniciar serviço';return etapaNome(para,u)}
 // o que fazer em cada lista do Painel
@@ -1038,7 +1044,7 @@ async function salvarNova(){
 
 /* ============ DETALHE DA OS (modal) ============ */
 function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;S.recusando=false;renderModal();nomesOS(id)}
-async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por),o.cancelPedido?.por,o.cancelPedido?.decididoPor,o.retroativa?.por,o.cancel?.por].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
+async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por),...(o.envios||[]).map(e=>e.por),o.cancelPedido?.por,o.cancelPedido?.decididoPor,o.retroativa?.por,o.cancel?.por].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
   const ps=await S.user.profiles(ids);ids.forEach(x=>S.pn[x]=(ps[x]?.name||'').split(' ')[0]);if(S.modal?.id===id)schedule()}
 function fecharModal(){if(S.modal?.forcar)return;S.modal=null;renderModal()}
 function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet').innerHTML='';return}
@@ -1057,7 +1063,7 @@ function htmlOS(o){
   if(!o)return '<p>OS não encontrada.</p>';
   const u=S.unid[o.unidade]||{};const p=papel();const pago=somaPag(o);const sd=saldo(o);const ro=p==='contador';
   const prontos=o.itens.filter(it=>prontoCliente(it,uv(it,u)));
-  const msgEnt=montarMsg(S.cfg?.msgEntrada||MSG_ENTRADA,o),msgPr=montarMsg(S.cfg?.msgPronto||MSG_PRONTO,o);
+  const envPr=(()=>{const rs=o.itens.map(it=>prontoCliente(it,uv(it,u))?readyIso(it,uv(it,u)):null).filter(Boolean).sort();return rs.length?ultEnvio(o,'pronto',rs[0]):null})();const msgEnt=montarMsg(S.cfg?.msgEntrada||MSG_ENTRADA,o),msgPr=montarMsg(S.cfg?.msgPronto||MSG_PRONTO,o);
   const pf=S.payForm;if(pf.valor===undefined)pf.valor=fmtIn(sd);if(!pf.forma)pf.forma='pix';
   return `${S.modal.nova?`<p class="warn" style="margin-top:34px">OS salva. Envie para o cliente pelo WhatsApp e, se quiser, baixe o PDF e as etiquetas.</p>`:''}
   <div class="os-cab" style="margin-top:${S.modal.nova?'10':'38'}px"><div class="os-cab-l">
@@ -1066,19 +1072,20 @@ function htmlOS(o){
    <p class="os-meta"><span>${esc(u.nome)}</span>${o.importada?'<span>OS em papel, cadastrada depois</span>':''}${o.retroativa?`<span>Lançada em ${brdt(o.retroativa.lancadoEm)} com data retroativa</span>`:''}<span>Entrada ${brdt(o.entrada)}</span><span>Previsão <b>${br(o.prev)}</b></span>${o.palmilha?'<span>Deixou palmilha</span>':''}${o.cadarco?'<span>Deixou cadarço</span>':''}</p>${o.obs?`<p class="os-meta">Obs.: ${esc(o.obs)}</p>`:''}${o.retroativa?`<p class="os-meta">Motivo da data retroativa: ${esc(o.retroativa.motivo)} · lançada por ${esc(nomeUsu(o.retroativa.por))}</p>`:''}</div>
    ${o.status==='aberta'&&nicho(o)!==''?`<div class="os-nicho${prontos.length?' on':''}" title="Prateleira de prontos: os pares desta OS ficam no nicho do último número da OS"><small>${prontos.length?'Está no nicho':'Quando ficar pronto'}</small><b>${nicho(o)}</b><small>prateleira de prontos</small></div>`:''}</div>
   <div class="os-acoes">
-   <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">WhatsApp: enviar OS</a>
-   ${prontos.length?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgPr))}" target="_blank" rel="noopener" data-env="pronto">WhatsApp: avisar que está pronto</a>`:''}
+   <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">${ultEnvio(o,'entrada')?'WhatsApp: enviar OS de novo':'WhatsApp: enviar OS'}</a>
+   ${prontos.length?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgPr))}" target="_blank" rel="noopener" data-env="pronto">${envPr?'WhatsApp: avisar de novo':'WhatsApp: avisar que está pronto'}</a>`:''}
    ${S.dl?`<button class="btn" data-act="pdfOS">Baixar PDF</button><button class="btn" data-act="pdfEtq">Etiqueta térmica</button><button class="btn" data-act="pdfEtq" data-m="a4">Etiquetas em folha A4</button>`:''}
    <button class="btn" data-act="copiarMsg">Copiar texto da OS</button></div>
    ${htmlModelosOS(o)}
-  ${(o.envios||[]).length?`<p class="note" style="margin:0 0 10px">WhatsApp aberto em: ${o.envios.slice(-4).map(e=>`${e.tipo==='pronto'?'aviso de pronto':'OS'} ${brdt(e.em)}`).join(' · ')}</p>`:''}
+  ${(ultEnvio(o,'entrada')||envPr)?`<div class="env-carimbos">${carimbo(ultEnvio(o,'entrada'),'OS enviada ao cliente')}${carimbo(envPr,'Cliente avisado que está pronto')}</div>`:''}
+  ${(o.envios||[]).length>1?`<details class="env-hist"><summary>Histórico de envios pelo WhatsApp (${o.envios.length})</summary>${o.envios.slice().reverse().map(e=>`<div>${e.tipo==='pronto'?'Aviso de pronto':'OS enviada'} · ${brdt(e.em).replace(' ',' às ')}${quemEnv(e)}</div>`).join('')}</details>`:''}
   ${o.itens.map((it,i)=>{const ui=uv(it,u);const fl=fluxo(ui);const idx=fl.indexOf(it.etapa);const prox=fl[idx+1],ant=fl[idx-1];const late=it.etapa!=='entregue'&&!prontoCliente(it,ui)&&it.prev<hoje();
    return `<div class="item"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Par ${i+1}: ${esc(descItem(it))}</h3>${chip(it.etapa,ui)}</div>
    <p class="sub" style="margin:4px 0"><b style="color:var(--ink)">${esc(localPar(it,ui))}</b> · ${vaiCentral(it,u)?'vai para a central':'feito no box'} · Lacre ${esc(it.lacre)} · entrega <span class="${late?'late':''}">${br(it.prev)}${late?' (atrasado)':''}</span>${it.obs?` · ${esc(it.obs)}`:''}</p>
    <table><tbody>${it.servicos.map(s=>`<tr><td>${esc(s.nome)}<div class="sub">${esc(s.cat)} · prazo ${s.sla}d úteis</div></td><td class="num">${brl(s.preco)}</td></tr>`).join('')}</tbody></table>
    ${o.status==='aberta'&&!ro?`<div class="row" style="margin-top:8px">${prox&&podeMover(it.etapa,prox,ui)?`<button class="btn p s" data-act="mover" data-i="${i}" data-to="${prox}">Marcar: ${esc(etapaNome(prox,ui))}</button>`:''}${ant&&podeMover(it.etapa,ant,ui)&&it.etapa!=='entregue'?`<button class="btn s" data-act="mover" data-i="${i}" data-to="${ant}">Voltar etapa</button>`:''}</div>`:''}
    ${it.fotos?.length?`<div class="photos">${it.fotos.map(f=>`<a href="#" data-blobhref="${esc(f)}" target="_blank" rel="noopener"><img data-blob="${esc(f)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Foto"></a>`).join('')}</div>`:''}
-   <div class="os-hist">${(it.hist||[]).map(h=>`${esc(etapaNome(h.e,ui))} ${brdt(h.em)}${S.pn[h.por]?' ('+esc(S.pn[h.por])+')':''}`).join(' → ')}${prontoCliente(it,ui)?(avisado(o,it,ui)?' · cliente avisado':' · <b class="late">cliente ainda não avisado</b>'):''}</div></div>`}).join('')}
+   <div class="os-hist">${(it.hist||[]).map(h=>`${esc(etapaNome(h.e,ui))} ${brdt(h.em)}${S.pn[h.por]?' ('+esc(S.pn[h.por])+')':''}`).join(' → ')}${prontoCliente(it,ui)?(avisado(o,it,ui)?` · cliente avisado em ${brdt(envPronto(o,it,ui).em).replace(' ',' às ')}${quemEnv(envPronto(o,it,ui))}`:' · <b class="late">cliente ainda não avisado</b>'):''}</div></div>`}).join('')}
   <div class="g2 os-g2"><div class="card"><h3>Pagamento</h3>
    <div class="tot os-tot"><span>Subtotal</span><b>${brl(o.subtotal)}</b><span>Desconto${o.motivoDesc?` (${esc(o.motivoDesc)})`:''}</span><b>${o.desconto?'− '+brl(o.desconto):'—'}</b><span>Total</span><b>${brl(o.total)}</b><span>Pago</span><b>${brl(pago)}</b><span class="big">Saldo</span><b class="big ${sd?'late':'ok'}">${brl(sd)}</b></div>
    ${(o.pagamentos||[]).length?`<table style="margin-top:10px"><thead><tr><th>Data</th><th>Forma</th><th class="num">Valor</th><th class="num">Taxa</th></tr></thead><tbody>${o.pagamentos.map(pg=>`<tr><td>${brdt(pg.em)}<div class="sub">${pg.momento==='entrada'?'na entrada':'depois'}</div></td><td>${esc(pg.nomeForma)}</td><td class="num">${brl(pg.valor)}</td><td class="num">${brl(pg.taxa)}</td></tr>`).join('')}</tbody></table>`:''}
@@ -1234,9 +1241,9 @@ function vProducao(){
   <div class="cols cols-prod${p==='central'?'':' c5'}">${COLS_PROD.map(([e,n,t])=>{const l=central.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}${Q(t)}</span><span class="chip">${l.length}</span></h3>${l.length?(e==='servico'?l.map(cardProd).join(''):grupoBox(l,e)):'<p class="empty">Vazio</p>'}</div>`}).join('')}${p==='central'?'':colCliente(cli)}</div>
   ${locais.length?`<div class="card" style="margin-top:16px"><h2>Pares feitos no próprio box${Q('Pares em que a caixa "Enviar este par para a central" ficou desmarcada na abertura da OS. São executados no box, sem passar pela central.')}</h2><div class="cols">${[['recebido','Recebido'],['servico','Em serviço']].map(([e,n])=>{const l=locais.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}</span><span class="chip">${l.length}</span></h3>${l.map(cardProd).join('')||'<p class="empty">Vazio</p>'}</div>`}).join('')}</div></div>`:''}`}
 function colCliente(l){const showU=filtroUnid()==='todas';
-  const card=x=>{const av=(x.o.envios||[]).some(e=>e.tipo==='pronto');return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px">${nichoTag(x.o)}<b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b></span><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
+  const card=x=>{const avE=envPronto(x.o,x.it,x.u),av=!!avE;return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px">${nichoTag(x.o)}<b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b></span><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
    <div>${esc(descItem(x.it))} · ${esc(x.o.cliente?.nome)}</div>
-   <div class="sub">${av?'Avisado':'<span class="late">Não avisado</span>'} · ${saldo(x.o)>0?`a receber ${brl(saldo(x.o))}`:'já pago'}</div>
+   ${av?`<div class="env-ok env-bl">✓ Avisado em ${brdt(avE.em).replace(' ',' às ')}${quemEnv(avE)}</div>`:''}<div class="sub">${av?'':'<span class="late">Não avisado</span> · '}${saldo(x.o)>0?`a receber ${brl(saldo(x.o))}`:'já pago'}</div>
    <div class="row" style="margin-top:6px;gap:6px"><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${av?'Avisar de novo':'Avisar'}</a><button type="button" class="btn s p" data-act="verOS" data-os="${esc(x.o.id)}">Entregar</button></div></div>`};
   let corpo='';
   if(!l.length)corpo='<p class="empty">Vazio</p>';
