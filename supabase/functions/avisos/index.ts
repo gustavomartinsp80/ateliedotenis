@@ -3,7 +3,7 @@
 //   envia notificação push aos donos e guarda o aviso na tabela public.avisos.
 // - GET ?token=...: devolve o último aviso (usado pelo e-mail).
 // - POST x-token {acao:"gatilhos"} (a cada 15 min): gera as notificações do sino e envia o push das novas.
-// - POST {acao:"criarUsuario"|"novaSenhaUsuario"} com o login de um administrador: cria a conta com senha provisória.
+// - POST {acao:"criarUsuario"|"novaSenhaUsuario"} com o login de um administrador: cria a conta (ou troca a senha) com a senha provisória que o administrador definiu; a pessoa troca no primeiro acesso.
 // - POST {acao:"teste"} com o login do usuário: envia uma notificação de teste para os aparelhos dele.
 // As chaves do push (VAPID) são criadas aqui na primeira execução e ficam só no banco.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -373,6 +373,12 @@ function senhaProvisoria() {
   for (let i = s.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [s[i], s[j]] = [s[j], s[i]]; }
   return s.join('');
 }
+function senhaRuim(s: string) {
+  if (s.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.';
+  if (s.length > 72) return 'A senha pode ter no máximo 72 caracteres.';
+  if (!/[A-Za-zÀ-ÿ]/.test(s) || !/\d/.test(s)) return 'A senha precisa ter letras e números.';
+  return '';
+}
 async function acaoUsuarios(uid: string, corpo: any) {
   const { data: eu } = await db.from('perfis').select('papel').eq('id', uid).maybeSingle();
   if (eu?.papel !== 'dono') return json({ erro: 'Só um administrador pode fazer isso.' }, 403);
@@ -388,19 +394,21 @@ async function acaoUsuarios(uid: string, corpo: any) {
     }
     const { error: e1 } = await db.from('pre_cadastro').upsert({ email, nome, papel, unidade: papel === 'atendente' ? unidade : null }, { onConflict: 'email' });
     if (e1) return json({ erro: 'Não foi possível preparar o cadastro: ' + e1.message }, 500);
-    const senha = senhaProvisoria();
+    const senha = corpo.senha ? String(corpo.senha) : senhaProvisoria();
+    const ruim = senhaRuim(senha); if (ruim) { await db.from('pre_cadastro').delete().eq('email', email); return json({ erro: ruim }, 400); }
     const { data: cr, error: e2 } = await db.auth.admin.createUser({ email, password: senha, email_confirm: true, user_metadata: { nome } });
     if (e2) { await db.from('pre_cadastro').delete().eq('email', email);
       return json({ erro: /already|registered|exists/i.test(e2.message) ? 'Este e-mail já tem conta. Para mudar a função, use a lista abaixo.' : 'Não foi possível criar a conta: ' + e2.message }, 400); }
-    return json({ ok: true, id: cr.user?.id, senha });
+    return json({ ok: true, id: cr.user?.id, gerada: !corpo.senha ? senha : undefined });
   }
   if (corpo.acao === 'novaSenhaUsuario') {
     const id = String(corpo.id || ''); if (!id || id === uid) return json({ erro: 'Escolha outra pessoa.' }, 400);
-    const senha = senhaProvisoria();
+    const senha = corpo.senha ? String(corpo.senha) : senhaProvisoria();
+    const ruim = senhaRuim(senha); if (ruim) return json({ erro: ruim }, 400);
     const { error } = await db.auth.admin.updateUserById(id, { password: senha });
     if (error) return json({ erro: 'Não foi possível trocar a senha: ' + error.message }, 400);
     await db.from('perfis').update({ precisa_trocar: true }).eq('id', id);
-    return json({ ok: true, senha });
+    return json({ ok: true, gerada: !corpo.senha ? senha : undefined });
   }
   return json({ erro: 'ação desconhecida' }, 400);
 }

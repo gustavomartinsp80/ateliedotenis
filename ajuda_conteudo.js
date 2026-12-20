@@ -1322,17 +1322,11 @@ Em **Configurações › Mensagens do WhatsApp** ficam os textos que saem pronto
 
 O acesso só é criado pelo sistema, por um administrador. O cadastro pela tela de login está fechado: ninguém cria conta sozinho.
 
-1. Em **Configurações › Usuários**, no quadro **Adicionar pessoa**, preencha o **nome**, o **e-mail**, a **função** e, se for atendente, a **loja**.
-2. Clique em **Criar acesso**. O sistema mostra uma **senha provisória** uma única vez. Anote ou copie.
-3. Passe a senha pessoalmente (não mande em grupo). No primeiro acesso, a pessoa é obrigada a trocar.
+1. Em **Configurações › Usuários**, no quadro **Adicionar pessoa**, preencha o **nome**, o **e-mail**, a **função**, a **loja** (se for atendente) e a **senha provisória** que você quer dar (pelo menos 8 caracteres, com letras e números).
+2. Clique em **Criar acesso**.
+3. Passe a senha pessoalmente (não mande em grupo). No primeiro acesso, a pessoa é obrigada a trocar por uma senha dela.
 
-Se a pessoa esquecer a senha, ela usa **Esqueci minha senha** na tela de entrada. Ou o administrador clica em **Nova senha** na linha dela, e o sistema gera outra senha provisória.
-
-:::passos Liberar o acesso
-1. cfg_usu.webp | usu.funcao | Escolha a **função**: Administrador, Atendente do box, Central de Operações ou Contador.
-2. cfg_usu.webp | usu.loja | Para atendente, escolha a **loja**. Ela só vê as OS dessa loja.
-3. cfg_usu.webp | usu.salvar | **Salvar**. Se a pessoa já estiver com o sistema aberto, ela recarrega a página.
-:::
+Se a pessoa esquecer a senha, ela usa **Esqueci minha senha** na tela de entrada. Ou o administrador clica em **Nova senha** na linha dela, digita outra senha provisória e salva. No próximo acesso ela troca de novo.
 
 ## Tirar o acesso
 
@@ -1469,7 +1463,7 @@ window.AJ_TAREFAS = [
   { quero:"Esqueci minha senha",                          slug:"entrar-e-senha" },
   { quero:"Entender o que significa cada parte da etiqueta", slug:"etiqueta",       papeis:["atendente","gerente"] },
   { quero:"Dar acesso a um funcionário novo",             slug:"usuarios",          admin:true },
-  { quero:"Gerar nova senha para um funcionário",          slug:"usuarios",          admin:true },
+  { quero:"Dar nova senha para um funcionário",            slug:"usuarios",          admin:true },
   { quero:"Mudar o preço de um serviço",                  slug:"servicos-precos",   admin:true },
   { quero:"Criar uma mensagem pronta de WhatsApp",        slug:"modelos-whatsapp",  admin:true },
   { quero:"Cadastrar feriado ou dia em que a loja fecha", slug:"unidades",          admin:true },
