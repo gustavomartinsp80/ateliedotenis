@@ -52,6 +52,25 @@ const siglaDe=u=>(u?.sigla||(u?.prefixo||'').replace(/-$/,'')||'').toUpperCase()
 const CORES_ETQ=[['#f7c531','Amarelo'],['#1f6fd1','Azul'],['#1d9a5b','Verde'],['#d23a2a','Vermelho'],['#7b4bc4','Roxo'],['#f07f1a','Laranja'],['#13213f','Marinho']];
 function localPar(it,u){const c=vaiCentral(it,u);const e=it.etapa;if(e==='entregue')return 'Com o cliente';if(!c)return 'No box '+(u?.nome||'');if(e==='recebido')return 'No box '+(u?.nome||'')+', a enviar';if(e==='enviado')return 'A caminho da central';if(e==='servico'||e==='pronto')return 'Na central';if(e==='devolvido')return 'No box '+(u?.nome||'')+', pronto';return ''}
 function readyIso(it,u){const alvo=u?.local?'pronto':'devolvido';const x=(it.hist||[]).filter(h=>h.e===alvo).pop();return x?.em||null}
+const MOTIVOS_PREV=['Feriado','Pedido do cliente','Falta de material','Atraso na produção','Serviço mais demorado'];
+function podeMudarPrev(o,it){return o.status==='aberta'&&it.etapa!=='entregue'&&['atendente','gerente','dono'].includes(papel())}
+function htmlPrevEd(o,it,i){const e=S.prevEd;if(!e||e.i!==i)return '';
+  return `<div class="prev-ed"><b>Mudar a previsão de entrega deste par</b>
+   <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px"><label style="flex:0 0 auto"><span>Nova data${REQ}</span><input type="date" id="prevData" min="${hoje()}" value="${esc(e.data||it.prev)}"></label>
+   <label style="flex:1 1 220px"><span>Motivo${REQ}</span><input id="prevMot" maxlength="200" placeholder="Ex.: feriado na quinta, cliente pediu para sexta" value="${esc(e.motivo||'')}"></label></div>
+   <div class="row prev-sug" style="gap:6px;margin-top:6px">${MOTIVOS_PREV.map(m=>`<button type="button" class="btn s" data-act="prevSug" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+   <div class="row" style="margin-top:10px;gap:8px"><button class="btn p" data-act="prevOK" data-i="${i}">Salvar nova previsão</button><button class="btn" data-act="prevNao">Cancelar</button></div>
+   <p class="note" style="margin:8px 0 0">Fica registrado na OS e na auditoria quem mudou, quando e por quê. Depois, avise o cliente pelo WhatsApp.</p></div>`}
+function htmlPrevHist(it){const h=it.prevHist||[];if(!h.length)return '';
+  return `<div class="prev-hist">${h.slice().reverse().map(x=>`<div>Previsão alterada de <b>${br(x.de)}</b> para <b>${br(x.para)}</b> em ${brdt(x.em).replace(' ',' às ')}${quemEnv(x)} · motivo: ${esc(x.motivo)}</div>`).join('')}</div>`}
+async function salvarPrev(id,i){const o=S.os[id];if(!o)return;const it=o.itens[i];const d=($('#prevData')?.value||'').trim();const m=($('#prevMot')?.value||'').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Escolha a nova data.');return}
+  if(d<hoje()){toast('A nova previsão não pode ser antes de hoje.');return}
+  if(d===it.prev){toast('A data escolhida é a mesma da previsão atual.');return}
+  if(m.length<3){toast('Escreva o motivo da mudança.');S.prevEd={...S.prevEd,data:d};return}
+  const itens=o.itens.map((x,k)=>k===i?{...x,prev:d,prevHist:[...(x.prevHist||[]),{de:x.prev,para:d,motivo:m,em:new Date().toISOString(),por:S.uid}]}:x);
+  const prev=itens.map(x=>x.prev).filter(Boolean).sort().pop();
+  if(await w('os/'+o.id,{itens,prev},'update')){S.prevEd=null;S.pn[S.uid]=S.pn[S.uid]||(S.usu?.[S.uid]?.nome||'').split(' ')[0];toast('Previsão alterada para '+br(d)+'. Avise o cliente pelo WhatsApp.')}}
 function ultEnvio(o,tipo,desde){return (o.envios||[]).filter(e=>e.tipo===tipo&&(!desde||e.em>=desde)).pop()}
 let _nomesFila=new Set(),_nomesT=0;
 function pedirNome(id){if(!id||!S.user||id in S.pn||_nomesFila.has(id))return;_nomesFila.add(id);clearTimeout(_nomesT);_nomesT=setTimeout(async()=>{const ids=[..._nomesFila];_nomesFila=new Set();try{const ps=await S.user.profiles(ids);ids.forEach(x=>S.pn[x]=(ps[x]?.name||'').split(' ')[0]);schedule()}catch(e){ids.forEach(x=>S.pn[x]='')}},150)}
@@ -1043,8 +1062,8 @@ async function salvarNova(){
   }catch(e){console.error(e);S.salvando=false;n.erro='Não consegui gerar o número da OS agora. Tente salvar de novo.';refreshNova()}}
 
 /* ============ DETALHE DA OS (modal) ============ */
-function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;S.recusando=false;renderModal();nomesOS(id)}
-async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por),...(o.envios||[]).map(e=>e.por),o.cancelPedido?.por,o.cancelPedido?.decididoPor,o.retroativa?.por,o.cancel?.por].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
+function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;S.recusando=false;S.prevEd=null;renderModal();nomesOS(id)}
+async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por),...(o.envios||[]).map(e=>e.por),...o.itens.flatMap(it=>(it.prevHist||[]).map(x=>x.por)),o.cancelPedido?.por,o.cancelPedido?.decididoPor,o.retroativa?.por,o.cancel?.por].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
   const ps=await S.user.profiles(ids);ids.forEach(x=>S.pn[x]=(ps[x]?.name||'').split(' ')[0]);if(S.modal?.id===id)schedule()}
 function fecharModal(){if(S.modal?.forcar)return;S.modal=null;renderModal()}
 function renderModal(){const m=$('#modal');if(!S.modal){m.hidden=true;$('#sheet').innerHTML='';return}
@@ -1063,7 +1082,7 @@ function htmlOS(o){
   if(!o)return '<p>OS não encontrada.</p>';
   const u=S.unid[o.unidade]||{};const p=papel();const pago=somaPag(o);const sd=saldo(o);const ro=p==='contador';
   const prontos=o.itens.filter(it=>prontoCliente(it,uv(it,u)));
-  const envPr=(()=>{const rs=o.itens.map(it=>prontoCliente(it,uv(it,u))?readyIso(it,uv(it,u)):null).filter(Boolean).sort();return rs.length?ultEnvio(o,'pronto',rs[0]):null})();const msgEnt=montarMsg(S.cfg?.msgEntrada||MSG_ENTRADA,o),msgPr=montarMsg(S.cfg?.msgPronto||MSG_PRONTO,o);
+  const prevMudada=o.status==='aberta'?o.itens.flatMap(it=>it.prevHist||[]).sort((a,b)=>a.em<b.em?-1:1).pop():null;const envPr=(()=>{const rs=o.itens.map(it=>prontoCliente(it,uv(it,u))?readyIso(it,uv(it,u)):null).filter(Boolean).sort();return rs.length?ultEnvio(o,'pronto',rs[0]):null})();const msgEnt=montarMsg(S.cfg?.msgEntrada||MSG_ENTRADA,o),msgPr=montarMsg(S.cfg?.msgPronto||MSG_PRONTO,o);
   const pf=S.payForm;if(pf.valor===undefined)pf.valor=fmtIn(sd);if(!pf.forma)pf.forma='pix';
   return `${S.modal.nova?`<p class="warn" style="margin-top:34px">OS salva. Envie para o cliente pelo WhatsApp e, se quiser, baixe o PDF e as etiquetas.</p>`:''}
   <div class="os-cab" style="margin-top:${S.modal.nova?'10':'38'}px"><div class="os-cab-l">
@@ -1074,18 +1093,19 @@ function htmlOS(o){
   <div class="os-acoes">
    <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">${ultEnvio(o,'entrada')?'WhatsApp: enviar OS de novo':'WhatsApp: enviar OS'}</a>
    ${prontos.length?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgPr))}" target="_blank" rel="noopener" data-env="pronto">${envPr?'WhatsApp: avisar de novo':'WhatsApp: avisar que está pronto'}</a>`:''}
+   ${prevMudada?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,montarMsg(S.cfg?.msgPrazo||MSG_PRAZO,o)))}" target="_blank" rel="noopener" data-env="prazo">${ultEnvio(o,'prazo',prevMudada.em)?'WhatsApp: avisar nova data de novo':'WhatsApp: avisar nova data'}</a>`:''}
    ${S.dl?`<button class="btn" data-act="pdfOS">Baixar PDF</button><button class="btn" data-act="pdfEtq">Etiqueta térmica</button><button class="btn" data-act="pdfEtq" data-m="a4">Etiquetas em folha A4</button>`:''}
    <button class="btn" data-act="copiarMsg">Copiar texto da OS</button></div>
    ${htmlModelosOS(o)}
-  ${(ultEnvio(o,'entrada')||envPr)?`<div class="env-carimbos">${carimbo(ultEnvio(o,'entrada'),'OS enviada ao cliente')}${carimbo(envPr,'Cliente avisado que está pronto')}</div>`:''}
-  ${(o.envios||[]).length>1?`<details class="env-hist"><summary>Histórico de envios pelo WhatsApp (${o.envios.length})</summary>${o.envios.slice().reverse().map(e=>`<div>${e.tipo==='pronto'?'Aviso de pronto':'OS enviada'} · ${brdt(e.em).replace(' ',' às ')}${quemEnv(e)}</div>`).join('')}</details>`:''}
+  ${(ultEnvio(o,'entrada')||envPr||(prevMudada&&ultEnvio(o,'prazo',prevMudada.em)))?`<div class="env-carimbos">${carimbo(ultEnvio(o,'entrada'),'OS enviada ao cliente')}${carimbo(envPr,'Cliente avisado que está pronto')}${carimbo(prevMudada&&ultEnvio(o,'prazo',prevMudada.em),'Cliente avisado da nova data')}</div>`:''}
+  ${(o.envios||[]).length>1?`<details class="env-hist"><summary>Histórico de envios pelo WhatsApp (${o.envios.length})</summary>${o.envios.slice().reverse().map(e=>`<div>${e.tipo==='pronto'?'Aviso de pronto':e.tipo==='prazo'?'Aviso de nova data':'OS enviada'} · ${brdt(e.em).replace(' ',' às ')}${quemEnv(e)}</div>`).join('')}</details>`:''}
   ${o.itens.map((it,i)=>{const ui=uv(it,u);const fl=fluxo(ui);const idx=fl.indexOf(it.etapa);const prox=fl[idx+1],ant=fl[idx-1];const late=it.etapa!=='entregue'&&!prontoCliente(it,ui)&&it.prev<hoje();
    return `<div class="item"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Par ${i+1}: ${esc(descItem(it))}</h3>${chip(it.etapa,ui)}</div>
-   <p class="sub" style="margin:4px 0"><b style="color:var(--ink)">${esc(localPar(it,ui))}</b> · ${vaiCentral(it,u)?'vai para a central':'feito no box'} · Lacre ${esc(it.lacre)} · entrega <span class="${late?'late':''}">${br(it.prev)}${late?' (atrasado)':''}</span>${it.obs?` · ${esc(it.obs)}`:''}</p>
+   <p class="sub" style="margin:4px 0"><b style="color:var(--ink)">${esc(localPar(it,ui))}</b> · ${vaiCentral(it,u)?'vai para a central':'feito no box'} · Lacre ${esc(it.lacre)} · entrega <span class="${late?'late':''}">${br(it.prev)}${late?' (atrasado)':''}</span>${it.prevHist?.length?' <span class="chip">data alterada</span>':''}${it.obs?` · ${esc(it.obs)}`:''}${podeMudarPrev(o,it)&&!ro&&S.prevEd?.i!==i?` <button type="button" class="lnk-btn" data-act="prevEd" data-i="${i}">Mudar previsão</button>`:''}</p>${htmlPrevEd(o,it,i)}
    <table><tbody>${it.servicos.map(s=>`<tr><td>${esc(s.nome)}<div class="sub">${esc(s.cat)} · prazo ${s.sla}d úteis</div></td><td class="num">${brl(s.preco)}</td></tr>`).join('')}</tbody></table>
    ${o.status==='aberta'&&!ro?`<div class="row" style="margin-top:8px">${prox&&podeMover(it.etapa,prox,ui)?`<button class="btn p s" data-act="mover" data-i="${i}" data-to="${prox}">Marcar: ${esc(etapaNome(prox,ui))}</button>`:''}${ant&&podeMover(it.etapa,ant,ui)&&it.etapa!=='entregue'?`<button class="btn s" data-act="mover" data-i="${i}" data-to="${ant}">Voltar etapa</button>`:''}</div>`:''}
    ${it.fotos?.length?`<div class="photos">${it.fotos.map(f=>`<a href="#" data-blobhref="${esc(f)}" target="_blank" rel="noopener"><img data-blob="${esc(f)}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Foto"></a>`).join('')}</div>`:''}
-   <div class="os-hist">${(it.hist||[]).map(h=>`${esc(etapaNome(h.e,ui))} ${brdt(h.em)}${S.pn[h.por]?' ('+esc(S.pn[h.por])+')':''}`).join(' → ')}${prontoCliente(it,ui)?(avisado(o,it,ui)?` · cliente avisado em ${brdt(envPronto(o,it,ui).em).replace(' ',' às ')}${quemEnv(envPronto(o,it,ui))}`:' · <b class="late">cliente ainda não avisado</b>'):''}</div></div>`}).join('')}
+   ${htmlPrevHist(it)}<div class="os-hist">${(it.hist||[]).map(h=>`${esc(etapaNome(h.e,ui))} ${brdt(h.em)}${S.pn[h.por]?' ('+esc(S.pn[h.por])+')':''}`).join(' → ')}${prontoCliente(it,ui)?(avisado(o,it,ui)?` · cliente avisado em ${brdt(envPronto(o,it,ui).em).replace(' ',' às ')}${quemEnv(envPronto(o,it,ui))}`:' · <b class="late">cliente ainda não avisado</b>'):''}</div></div>`}).join('')}
   <div class="g2 os-g2"><div class="card"><h3>Pagamento</h3>
    <div class="tot os-tot"><span>Subtotal</span><b>${brl(o.subtotal)}</b><span>Desconto${o.motivoDesc?` (${esc(o.motivoDesc)})`:''}</span><b>${o.desconto?'− '+brl(o.desconto):'—'}</b><span>Total</span><b>${brl(o.total)}</b><span>Pago</span><b>${brl(pago)}</b><span class="big">Saldo</span><b class="big ${sd?'late':'ok'}">${brl(sd)}</b></div>
    ${(o.pagamentos||[]).length?`<table style="margin-top:10px"><thead><tr><th>Data</th><th>Forma</th><th class="num">Valor</th><th class="num">Taxa</th></tr></thead><tbody>${o.pagamentos.map(pg=>`<tr><td>${brdt(pg.em)}<div class="sub">${pg.momento==='entrada'?'na entrada':'depois'}</div></td><td>${esc(pg.nomeForma)}</td><td class="num">${brl(pg.valor)}</td><td class="num">${brl(pg.taxa)}</td></tr>`).join('')}</tbody></table>`:''}
@@ -1134,6 +1154,7 @@ async function receber(id){
 
 /* ============ mensagens / WhatsApp ============ */
 const MSG_ENTRADA='Olá, {cliente}! Recebemos seus itens no Ateliê do Tênis {unidade}.\n\nOS nº {os} · entrada {entrada}\n{itens}\n\nTotal: {total}\nPago: {pago}\nA pagar na retirada: {restante}\nPrevisão de entrega: {previsao}\n\n{endereco}';
+const MSG_PRAZO='Olá, {cliente}! A previsão de entrega da sua OS nº {os} no Ateliê do Tênis {unidade} mudou para {previsao}. Qualquer dúvida, é só responder por aqui.';
 const MSG_PRONTO='Olá, {cliente}! Sua OS nº {os} está pronta para retirada no Ateliê do Tênis {unidade}. {saldo}\n\n{endereco}';
 function varsMsg(o){const u=S.unid[o.unidade]||{};const pago=somaPag(o);const sd=saldo(o);
   return {cliente:(o.cliente?.nome||'').split(' ')[0],nome:o.cliente?.nome||'',os:o.numFmt,entrada:br(o.entradaYmd),previsao:br(o.prev),total:brl(o.total),pago:brl(pago),restante:brl(sd),unidade:u.nome||'',
@@ -1801,6 +1822,10 @@ document.addEventListener('click',async e=>{
      const box=document.querySelector(`.item[data-i="${i}"]`);if(box){box.outerHTML=htmlItemNova(it,i)}refreshTot();break}
    case'salvarNova':salvarNova();break;
    case'mover':moverItem(S.modal.id,i,a.dataset.to);break;
+   case'prevEd':S.prevEd={i};renderModal();setTimeout(()=>$('#prevData')?.focus(),30);break;
+   case'prevNao':S.prevEd=null;renderModal();break;
+   case'prevSug':{const c=$('#prevMot');if(c){c.value=a.dataset.m+(c.value&&!MOTIVOS_PREV.includes(c.value)?': '+c.value:'');c.focus()}break}
+   case'prevOK':salvarPrev(S.modal.id,i);break;
    case'moverK':moverItem(a.dataset.os,i,a.dataset.to);break;
    case'receber':receber(S.modal.id);break;
    case'receberEntregar':{const id=S.modal.id;S.payForm.valor=fmtIn(saldo(S.os[id]));if(await receber(id)){await sleep(400);await entregar(id,true)}break}

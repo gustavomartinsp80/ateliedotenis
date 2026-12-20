@@ -280,6 +280,17 @@ Os campos com **\\*** são obrigatórios: unidade, WhatsApp, nome e pelo menos u
 
 O sistema calcula sozinho: pega o serviço de maior prazo do par e conta os **dias úteis** pelo calendário da loja (domingos, feriados e dias em que a loja fecha não contam). Quando a OS tem vários pares, a previsão da OS é a do par que fica pronto por último.
 
+## Mudar a previsão depois
+
+Se a semana tem feriado, falta material ou o cliente pediu outra data, a previsão pode ser mudada na própria OS:
+
+1. Abra a OS e, no par, clique em **Mudar previsão** (ao lado da data de entrega).
+2. Escolha a **nova data** (não pode ser antes de hoje) e escreva o **motivo**. Ele é obrigatório. Os botões *Feriado*, *Pedido do cliente* e outros preenchem o motivo mais rápido.
+3. Clique em **Salvar nova previsão**. O par ganha a marca *data alterada* e a linha "Previsão alterada de… para… em… por… · motivo".
+4. Use **WhatsApp: avisar nova data** para mandar a mensagem ao cliente. O selo verde mostra quando o aviso foi aberto e por quem.
+
+Atendente, gerente e administrador podem mudar; a central e o contador não. O histórico das mudanças não pode ser apagado e também fica na Auditoria. Se o feriado vale para todo mundo, o melhor é cadastrar o dia em Configurações › Unidades, assim as próximas OS já saem com a data certa.
+
 ## Esqueceu de lançar no dia?
 
 Se o cliente deixou os pares num dia e a OS só está sendo lançada depois, marque **Lançar com data retroativa** em *Entrada do cliente*. Informe a data em que o cliente deixou (até 90 dias atrás) e escreva o motivo, por exemplo "esqueci de emitir no dia".
@@ -1424,6 +1435,7 @@ O banco cria os alertas sozinho quando algo foge do normal. Cada alerta vai na h
 /* Frases que as pessoas digitam na ajuda, apontando para o artigo que resolve.
    As primeiras de cada função aparecem em "Mais procurados". */
 window.AJ_TAREFAS = [
+  { quero:"Mudar a data de entrega de uma OS",             slug:"abrir-os",        papeis:["atendente","gerente"] },
   { quero:"Lançar o aluguel dos próximos 12 meses",       slug:"financeiro",        papeis:["gerente","contador"] },
   { quero:"Lançar uma compra parcelada (máquina em 20x)", slug:"financeiro",        papeis:["gerente","contador"] },
   { quero:"Pagar uma conta lançada",                      slug:"financeiro",        papeis:["gerente","contador"] },
