@@ -25,3 +25,7 @@ revoke execute on function public.novo_usuario() from public, anon, authenticate
 
 -- contas que nunca receberam função (cadastros feitos por conta própria antes do fechamento)
 select count(*) as sem_funcao from public.perfis where papel is null;
+
+-- o servidor (função avisos) prepara o pré-cadastro e marca a troca obrigatória de senha
+grant select, insert, update, delete on public.pre_cadastro to service_role;
+grant update (precisa_trocar) on public.perfis to service_role;
