@@ -280,6 +280,14 @@ Os campos com **\\*** são obrigatórios: unidade, WhatsApp, nome e pelo menos u
 
 O sistema calcula sozinho: pega o serviço de maior prazo do par e conta os **dias úteis** pelo calendário da loja (domingos, feriados e dias em que a loja fecha não contam). Quando a OS tem vários pares, a previsão da OS é a do par que fica pronto por último.
 
+## Lista de serviço (folha da bancada)
+
+Em **Fluxo**, toque na aba **Lista de serviço**. Ela mostra todos os pares que ainda não ficaram prontos, separados por tipo de serviço (Lavagem, Consertos, Pintura, Renovação, Tingimento), do mais urgente para o menos. Cada linha tem a OS, o lacre, o par, o serviço e a entrega; atrasados em vermelho, os de hoje em laranja. Par com serviço misturado aparece em cada grupo, com o aviso "também: …".
+
+- **Na tela:** use as abas e a busca por OS ou lacre. O quadradinho marca aquele serviço como feito (fica registrado na OS). Quando todos os serviços do par estiverem feitos, aparece **marcar pronto**.
+- **No papel:** **Imprimir todas as folhas (A4)** gera uma folha por tipo de serviço, para deixar uma em cada bancada. O botão **Imprimir** de cada grupo gera só aquela folha.
+- Use o seletor de unidade no topo para a lista de uma loja só.
+
 ## Editar uma OS já lançada
 
 Telefone errado, cor trocada ou o cliente pediu mais um serviço depois? Abra a OS e clique em **Editar OS** (só enquanto ela está aberta).
@@ -287,6 +295,8 @@ Telefone errado, cor trocada ou o cliente pediu mais um serviço depois? Abra a 
 1. Corrija o nome, o **WhatsApp**, a observação ou os dados de cada par (item, cor, número, marca, lacre).
 2. Para incluir um serviço, use **+ incluir serviço…** no par. O novo total aparece embaixo.
 3. Escreva o **motivo** e clique em **Salvar alterações**. Fica registrado em "Alterações nesta OS", com data, quem fez e o motivo.
+
+**Lacre de plástico numerado:** se o lacre colocado no par tem outro número, corrija no campo **Lacre**. Se o número já estiver em outro par em aberto (lotes diferentes podem repetir), o sistema mostra em qual OS ele está e pergunta se quer usar assim mesmo.
 
 Atendente e gerente podem corrigir dados e **incluir** serviços. **Tirar** serviço ou **mudar preço** só o administrador, porque baixa o valor da OS. A previsão não muda sozinha: se o serviço novo pede mais tempo, use **Mudar previsão**.
 
@@ -1455,6 +1465,7 @@ O banco cria os alertas sozinho quando algo foge do normal. Cada alerta vai na h
 /* Frases que as pessoas digitam na ajuda, apontando para o artigo que resolve.
    As primeiras de cada função aparecem em "Mais procurados". */
 window.AJ_TAREFAS = [
+  { quero:"Imprimir a lista de serviço da bancada",     slug:"abrir-os",        papeis:["atendente","gerente","central"] },
   { quero:"Corrigir telefone ou incluir serviço numa OS", slug:"abrir-os",        papeis:["atendente","gerente"] },
   { quero:"Cancelar uma OS (cliente desistiu)",          slug:"abrir-os",        papeis:["atendente","gerente"] },
   { quero:"Mudar a data de entrega de uma OS",             slug:"abrir-os",        papeis:["atendente","gerente"] },

@@ -973,6 +973,7 @@ function vNova(){
     ${n.temDesc?`<div class="grid" style="margin-top:10px"><label>Valor do desconto (R$)${REQ}<input data-nf="desconto" inputmode="decimal" value="${esc(n.desconto)}" placeholder="0,00"></label><label><span>Motivo do desconto${REQ}</span><input data-nf="motivo" value="${esc(n.motivo)}"></label></div>`:''}
    </div><aside class="pg-res" id="totNova">${htmlTotNova()}</aside></div>
    ${n.erro?`<p class="err">${esc(n.erro)}</p>`:''}
+   ${n.avisoLacre?`<div class="warn" style="margin-top:8px">${esc(n.avisoLacre)}<div class="row" style="margin-top:8px"><button class="btn y" data-act="lacreConf">Usar assim mesmo e salvar</button><button class="btn" data-act="lacreNao">Corrigir o lacre</button></div></div>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="limparNova">Limpar formulário</button></div></div>
   <div class="barNova" id="barNova">${htmlBarNova()}</div>`}
 function pagModo(){const n=S.nf;if(!n)return 'retirada';if(!n.pagModo)n.pagModo=parseBRL(n.pagar)>0?'parcial':'retirada';return n.pagModo}
@@ -994,7 +995,7 @@ function htmlItemNova(it,i){
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
    <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" autocomplete="off" autocapitalize="words" placeholder="toque para escolher" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
-   ${S.cfg?.lacreManual?`<label><span>Lacre nº${REQ}</span>${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Não pode repetir o de outro par em aberto.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
+   ${S.cfg?.lacreManual?`<label><span>Lacre nº${REQ}</span>${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Se o número já estiver em outro par em aberto, o sistema avisa e pede confirmação.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
   </div>
   <p class="note" style="margin:8px 0 0">Serviços deste par<span class="req">*</span>: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${prazoCurto(s)}</button>`}).join('')}</details>`).join('')}</div>
   ${it.servicos.filter(s=>s.manual).map(s=>`<label style="margin-top:6px">Valor de "${esc(s.nome)}" (sem preço na tabela)<input data-man="${esc(s.sid)}" data-i="${i}" inputmode="decimal" value="${esc(s.valorTxt||'')}" placeholder="0,00"></label>`).join('')}
@@ -1038,10 +1039,14 @@ async function comprimir(file){
   const img=await createImageBitmap(file);const k=Math.min(1,1024/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return await new Promise(r=>c.toBlob(r,'image/jpeg',.7))}
+// lacres de fábrica podem repetir número entre lotes: avisa e deixa confirmar (por par)
+function lacresRepetidos(lacres,ignorarOs){const mapa={};Object.values(S.os).forEach(o=>{if(o.id===ignorarOs||o.status!=='aberta')return;o.itens.forEach(it=>{if(it.etapa==='entregue'||!it.lacre)return;const k=it.lacre.trim().toUpperCase();(mapa[k]=mapa[k]||[]).push(o.numFmt)})});
+  return lacres.filter(Boolean).filter(x=>mapa[x]).map(x=>({lacre:x,os:[...new Set(mapa[x])]}))}
+const avisoLacres=rep=>`${rep.map(r=>`O lacre ${r.lacre} já está em um par em aberto (OS ${r.os.join(', ')}).`).join(' ')} Lacres de lotes diferentes podem vir com o mesmo número. Confira o par: se o número está certo, use assim mesmo.`;
 async function salvarNova(){
   const n=S.nf;n.erro='';if(!n.temDesc){n.desconto='';n.motivo=''}const t=totaisNova();const pg=pagoNova();if(pagModo()==='parcial'&&pg<=0){n.erro='Informe o valor pago agora ou escolha "Paga na retirada".';refreshNova();return}
   const err=[];if(!n.unidade)err.push('Escolha a unidade.');if(n.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(n.tel).length<10)err.push('Informe o WhatsApp com DDD.');{const c=digits(n.cpf);if(c&&!(c.length===11?cpfOk(c):c.length===14))err.push('CPF ou CNPJ inválido. Confira os números ou deixe em branco.');if((n.email||'').trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.email.trim()))err.push('E-mail inválido. Confira ou deixe em branco.')}
-  if(S.cfg?.lacreManual){const ls=n.itens.map(it=>(it.lacre||'').trim().toUpperCase());if(ls.some(x=>!x))err.push('Informe o nº do lacre de cada par.');else{if(new Set(ls).size<ls.length)err.push('Há dois pares com o mesmo nº de lacre.');const usados=new Set();Object.values(S.os).forEach(o=>{if(o.status==='aberta')o.itens.forEach(it=>{if(it.etapa!=='entregue')usados.add((it.lacre||'').toUpperCase())})});const rep=ls.filter(x=>usados.has(x));if(rep.length)err.push(`Lacre já usado em outro par em aberto: ${rep.join(', ')}.`)}}
+  if(S.cfg?.lacreManual){const ls=n.itens.map(it=>(it.lacre||'').trim().toUpperCase());if(ls.some(x=>!x))err.push('Informe o nº do lacre de cada par.');else{if(new Set(ls).size<ls.length)err.push('Há dois pares com o mesmo nº de lacre.');}}
   if(!n.itens.length||n.itens.some(it=>!it.servicos.length))err.push('Cada par precisa de pelo menos um serviço.');
   if(n.itens.some(it=>it.servicos.some(s=>s.manual&&!parseBRL(s.valorTxt))))err.push('Preencha o valor dos serviços sem preço na tabela.');
   if(t.d>0&&n.motivo.trim().length<3)err.push('Informe o motivo do desconto.');if(t.d>t.sub)err.push('Desconto maior que o subtotal.');
@@ -1050,6 +1055,7 @@ async function salvarNova(){
   if(pg>0&&fechado(n.unidade,baseNova().slice(0,7)))err.push('O mês está fechado no financeiro desta unidade.');
   let talao=null;if(n.usaTalao){const nt=parseInt(digits(n.numTalao||''));if(!nt||nt>99999)err.push('Informe o número do talão de papel.');else{const u0=S.unid[n.unidade];const nf=`${siglaDe(u0)?siglaDe(u0)+'-':''}P${String(nt).padStart(4,'0')}`;if(S.os[`${n.unidade}-p${nt}`]||Object.values(S.os).some(o=>o.numFmt===nf))err.push(`Já existe a OS ${nf}. Confira o número do talão.`);else talao={num:nt,numFmt:nf,id:`${n.unidade}-p${nt}`}}}
   if(err.length){n.erro=err.join(' ');refreshNova();return}
+  n.avisoLacre='';if(S.cfg?.lacreManual){const rep=lacresRepetidos(n.itens.map(it=>(it.lacre||'').trim().toUpperCase()));const sig=rep.map(r=>r.lacre).join('|');if(rep.length&&n.lacreConf!==sig){n.avisoLacre=avisoLacres(rep);n.lacreSig=sig;refreshNova();return}}
   S.salvando=true;refreshNova();
   try{
     const u=S.unid[n.unidade];const num=talao?talao.num:await proximoNumero(n.unidade);const numFmt=talao?talao.numFmt:`${siglaDe(u)?siglaDe(u)+'-':''}${String(num).padStart(4,'0')}`;const id=talao?talao.id:`${n.unidade}-${num}`;
@@ -1142,7 +1148,7 @@ function htmlOsEd(o){const e=S.osEd;const dono=papel()==='dono';const t=edTotais
   ${e.itens.map((it,i)=>`<div class="item" style="margin-top:12px"><h3 style="margin:0 0 6px">Par ${i+1}</h3><div class="grid">
     <label>Item<select data-oei="tipo" data-i="${i}">${(TIPOS.includes(it.tipo)?TIPOS:[it.tipo,...TIPOS]).map(x=>`<option${it.tipo===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
     <label>Cor<input data-oei="cor" data-i="${i}" value="${esc(it.cor)}"></label><label>Número<input data-oei="tam" data-i="${i}" value="${esc(it.tam)}"></label>
-    <label>Marca<input data-oei="marca" data-i="${i}" value="${esc(it.marca)}"></label><label>Lacre<input data-oei="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters"></label><label>Observação do par<input data-oei="obs" data-i="${i}" value="${esc(it.obs)}"></label></div>
+    <label>Marca<input data-oei="marca" data-i="${i}" value="${esc(it.marca)}"></label><label>Lacre${Q('Número do lacre preso no par. Se o lacre de plástico veio com outro número, corrija aqui.')}<input data-oei="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters"></label><label>Observação do par<input data-oei="obs" data-i="${i}" value="${esc(it.obs)}"></label></div>
     <table style="margin-top:8px"><tbody>${it.servicos.map((sv,k)=>`<tr><td>${esc(sv.nome)}<div class="sub">${esc(sv.cat)}</div></td><td class="num">${dono?`<input data-oep="${k}" data-i="${i}" inputmode="decimal" value="${esc(fmtIn(sv.preco||0))}" style="max-width:100px">`:brl(sv.preco)}</td><td class="num">${dono?`<button type="button" class="btn s r" data-act="oeRm" data-i="${i}" data-k="${k}">Tirar</button>`:''}</td></tr>`).join('')}
     ${it.novos.map((sv,k)=>`<tr><td>${esc(sv.nome)} <span class="chip">novo</span><div class="sub">${esc(sv.cat)}</div></td><td class="num">${sv.manual?`<input data-oem="${k}" data-i="${i}" inputmode="decimal" value="${esc(sv.valorTxt||'')}" placeholder="0,00" style="max-width:100px">`:brl(sv.preco)}</td><td class="num"><button type="button" class="btn s" data-act="oeRmNovo" data-i="${i}" data-k="${k}">Tirar</button></td></tr>`).join('')}</tbody></table>
     <label style="margin-top:6px;max-width:420px"><select data-oeadd="${i}">${opts()}</select></label></div>`).join('')}
@@ -1152,6 +1158,7 @@ function htmlOsEd(o){const e=S.osEd;const dono=papel()==='dono';const t=edTotais
   <label style="margin-top:10px">Motivo da alteração${REQ}<input data-oe="motivo" value="${esc(e.motivo)}" placeholder="Ex.: cliente pediu costura também; telefone estava errado"></label>
   <p class="note" style="margin:6px 0 0">A previsão de entrega não muda sozinha. Se o serviço novo pedir mais tempo, use "Mudar previsão" no par.</p>
   ${e.erro?`<p class="err">${esc(e.erro)}</p>`:''}
+  ${e.avisoLacre?`<div class="warn" style="margin-top:8px">${esc(e.avisoLacre)}<div class="row" style="margin-top:8px"><button class="btn y" data-act="oeLacreConf">Usar assim mesmo e salvar</button><button class="btn" data-act="oeLacreNao">Corrigir o lacre</button></div></div>`:''}
   <div class="row" style="margin-top:10px"><button class="btn p" data-act="oeSalvar">Salvar alterações</button><button class="btn" data-act="oeSair">Desistir</button></div></div>`}
 async function salvarEdOS(){const o=S.os[S.modal.id];const e=S.osEd;if(!o||!e)return;const dono=papel()==='dono';e.erro='';const err=[];
   if(e.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(e.tel).length<10)err.push('Informe o WhatsApp com DDD.');
@@ -1168,9 +1175,14 @@ async function salvarEdOS(){const o=S.os[S.modal.id];const e=S.osEd;if(!o||!e)re
     x.servicos.forEach(y=>{const a=it.servicos.find(sv=>sv.sid===y.sid&&sv.nome===y.nome);if(a&&a.preco!==y.preco)mud.push(`par ${i+1}: ${y.nome} ${brl(a.preco)} → ${brl(y.preco)}`)});
     const add=x.novos.map(sv=>({sid:sv.sid,nome:sv.nome,cat:sv.cat,preco:sv.manual?parseBRL(sv.valorTxt):sv.preco,sla:sv.sla||0,...(sv.ciclo?{ciclo:sv.ciclo}:{})}));add.forEach(sv=>mud.push(`par ${i+1}: incluiu ${sv.nome} (${brl(sv.preco)})`));
     novo.servicos=[...x.servicos.map(y=>{const {...z}=y;return z}),...add];return novo});
+  {const meus=itens.map(it=>(it.lacre||'').trim().toUpperCase());if(meus.some(x=>!x))err.push('Informe o lacre de cada par.');
+   else if(new Set(meus).size<meus.length)err.push('Há dois pares desta OS com o mesmo lacre.');
+}
   if(!mud.length)err.push('Nada foi alterado.');if(e.motivo.trim().length<3)err.push('Informe o motivo da alteração.');
   if(!dono&&e.itens.some(x=>{const it=o.itens.find(y=>y.id===x.id);return it.servicos.some(sv=>!x.servicos.some(y=>y.sid===sv.sid&&y.nome===sv.nome&&y.preco===sv.preco))}))err.push('Só um administrador pode tirar serviços ou mudar preços.');
-  if(err.length){e.erro=err.join(' ');renderModal();return}
+  if(err.length){e.erro=err.join(' ');e.avisoLacre='';renderModal();return}
+  {const novos=itens.map((it,k)=>(it.lacre||'').trim().toUpperCase()).filter((x,k)=>x!==(o.itens[k].lacre||'').trim().toUpperCase());const rep=lacresRepetidos(novos,o.id);const sig=rep.map(r=>r.lacre).join('|');
+   e.avisoLacre='';if(rep.length&&e.lacreConf!==sig){e.avisoLacre=avisoLacres(rep);e.lacreSig=sig;renderModal();return}}
   const patch={cliente:{...o.cliente,nome:e.nome.trim(),tel},obs:e.obs.trim(),itens,subtotal:t.sub,total:t.total,edHist:[...(o.edHist||[]),{em:new Date().toISOString(),por:S.uid,motivo:e.motivo.trim(),mud}]};
   if(await w('os/'+o.id,patch,'update')){S.osEd=null;if(tel!==o.cliente?.tel)salvarCliente({...o,cliente:patch.cliente});toast('OS alterada.');renderModal()}}
 function htmlEdHist(o){const h=o.edHist||[];if(!h.length)return '';return `<details class="env-hist"><summary>Alterações nesta OS (${h.length})</summary>${h.slice().reverse().map(x=>`<div><b>${brdt(x.em).replace(' ',' às ')}</b> · ${esc(nomeUsu(x.por))}: ${esc(x.mud.join('; '))}<div class="sub">Motivo: ${esc(x.motivo)}</div></div>`).join('')}</details>`}
@@ -1319,9 +1331,58 @@ function grupoBox(lista,etapa){
 function vProducao(){
   const xs=itensProd();const central=xs.filter(x=>!x.u?.local);const locais=xs.filter(x=>x.u?.local&&['recebido','servico'].includes(x.it.etapa));const p=papel();
   const cli=p==='central'?[]:xs.filter(x=>prontoCliente(x.it,x.u)).map(x=>({...x,d:(()=>{const r=readyDate(x.it,x.u);return r?Math.max(0,diasEntre(r,hoje())):0})()})).sort((a,b)=>b.d-a.d);
-  return `<h1>${p==='central'?'Produção e logística':'Fluxo dos pares'}</h1><p class="pg-sub" style="margin:4px 0 14px">${p==='central'?'Do recebimento na central até a devolução ao box.':'Do box à central e de volta ao box, até o cliente retirar.'} Clique no lacre para abrir a OS. Use o seletor de unidade no topo para ver uma loja só.</p>
+  if(S.prodModo==='lista')return vListaServ();
+  return `${abasProd()}<h1>${p==='central'?'Produção e logística':'Fluxo dos pares'}</h1><p class="pg-sub" style="margin:4px 0 14px">${p==='central'?'Do recebimento na central até a devolução ao box.':'Do box à central e de volta ao box, até o cliente retirar.'} Clique no lacre para abrir a OS. Use o seletor de unidade no topo para ver uma loja só.</p>
   <div class="cols cols-prod${p==='central'?'':' c5'}">${COLS_PROD.map(([e,n,t])=>{const l=central.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}${Q(t)}</span><span class="chip">${l.length}</span></h3>${l.length?(e==='servico'?l.map(cardProd).join(''):grupoBox(l,e)):'<p class="empty">Vazio</p>'}</div>`}).join('')}${p==='central'?'':colCliente(cli)}</div>
   ${locais.length?`<div class="card" style="margin-top:16px"><h2>Pares feitos no próprio box${Q('Pares em que a caixa "Enviar este par para a central" ficou desmarcada na abertura da OS. São executados no box, sem passar pela central.')}</h2><div class="cols">${[['recebido','Recebido'],['servico','Em serviço']].map(([e,n])=>{const l=locais.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}</span><span class="chip">${l.length}</span></h3>${l.map(cardProd).join('')||'<p class="empty">Vazio</p>'}</div>`}).join('')}</div></div>`:''}`}
+
+/* ---- Lista de serviço: pares que faltam fazer, agrupados por tipo de serviço (tela e A4) ---- */
+const abasProd=()=>`<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" role="tab" class="${S.prodModo!=='lista'?'on':''}" data-act="prodModo" data-m="fluxo">${papel()==='central'?'Produção':'Fluxo'}</button><button type="button" role="tab" class="${S.prodModo==='lista'?'on':''}" data-act="prodModo" data-m="lista">Lista de serviço</button></div>`;
+const ICO_GRP={Lavagem:'🫧',Consertos:'🧵',Pintura:'🎨','Renovação':'✨'};
+function gruposServ(){const ord=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0)).map(x=>x.cat);return [...new Set(ord)].filter(c=>c!=='Acessórios')}
+function listaServ(){const pend=['recebido','enviado','servico'];const q=semAc((S.listaQ||'').trim()).replace(/\s+/g,'');
+  const xs=itensProd().filter(x=>pend.includes(x.it.etapa)&&!(x.u&&!x.u.local&&x.it.etapa==='pronto'));
+  const grupos=gruposServ();const out={};grupos.forEach(g=>out[g]=[]);
+  xs.forEach(x=>{const cats=[...new Set(x.it.servicos.map(sv=>sv.cat))].filter(c=>c!=='Acessórios');
+    if(q&&!semAc((x.o.numFmt+' '+(x.it.lacre||'')).replace(/\s+/g,'')).includes(q))return;
+    cats.forEach(c=>{(out[c]=out[c]||[]).push({...x,cat:c,outros:cats.filter(k=>k!==c),feito:(x.it.feitos||[]).includes(c),svs:x.it.servicos.filter(sv=>sv.cat===c)})})});
+  Object.values(out).forEach(l=>l.sort((a,b)=>a.feito-b.feito||(a.it.prev<b.it.prev?-1:a.it.prev>b.it.prev?1:0)));
+  return Object.fromEntries(Object.entries(out).filter(([,l])=>l.length))}
+const dtLista=prev=>prev<hoje()?{t:`${br(prev).slice(0,5)} · atrasado`,c:'late'}:prev===hoje()?{t:'hoje',c:'hoje-c'}:{t:br(prev).slice(0,5),c:''};
+function vListaServ(){const L=listaServ();const gs=Object.keys(L);const sel=gs.includes(S.listaGrp)?S.listaGrp:'todos';const un=filtroUnid();
+  const pares=new Set(Object.values(L).flat().map(x=>x.o.id+'#'+x.i)).size;
+  const card=x=>{const d=dtLista(x.it.prev);const todos=[...new Set(x.it.servicos.map(sv=>sv.cat))].filter(c=>c!=='Acessórios');const ok=todos.every(c=>c===x.cat?x.feito:(x.it.feitos||[]).includes(c));
+    return `<div class="ls-card${x.feito?' feito':''}"><button type="button" class="ls-chk${x.feito?' ok':''}" data-act="lsFeito" data-os="${esc(x.o.id)}" data-i="${x.i}" data-c="${esc(x.cat)}" aria-label="${x.feito?'Desmarcar':'Marcar feito'}" aria-pressed="${x.feito}"></button><div style="flex:1;min-width:0">
+    <div class="ls-l1"><span><b class="click lnk" data-os="${esc(x.o.id)}">${esc(x.o.numFmt)}</b> <span class="ls-lac">${esc(x.it.lacre||'')}</span></span><span class="ls-dt ${d.c}">${d.t}</span></div>
+    <div class="ls-par">${esc(descItem(x.it))}${papel()==='central'?'':` · ${esc(x.o.cliente?.nome||'')}`}</div>
+    <div class="ls-svc">${esc(x.svs.map(sv=>sv.nome).join(' + '))}${x.feito?' · <span class="ok">feito ✓</span>':''}</div>
+    ${x.outros.length||x.it.obs||filtroUnid()==='todas'?`<div class="ls-tb">${x.outros.length?`<span>também: ${esc(x.outros.map(c=>c.toLowerCase()).join(', '))}</span>`:''}${filtroUnid()==='todas'?`<span>${esc(S.unid[x.o.unidade]?.nome||'')}</span>`:''}${x.it.obs?`obs.: ${esc(x.it.obs)}`:''}</div>`:''}
+    ${ok&&podeMover(x.it.etapa,'pronto',x.u)?`<button type="button" class="btn s y" style="margin-top:6px" data-act="lsPronto" data-os="${esc(x.o.id)}" data-i="${x.i}">Todos os serviços feitos: marcar pronto</button>`:''}</div></div>`};
+  const bloco=g=>`<div class="ls-grp"><h2>${ICO_GRP[g]||'•'} ${esc(g)} · ${L[g].length} ${L[g].length===1?'par':'pares'}</h2>${S.dl?`<button class="btn s y" data-act="lsPdf" data-g="${esc(g)}">Imprimir</button>`:''}</div>${L[g].map(card).join('')}`;
+  return `${abasProd()}<h1>Lista de serviço</h1><p class="pg-sub" style="margin:4px 0 12px">${esc(un&&un!=='todas'?S.unid[un]?.nome||'':'Todas as lojas')} · ${pares} ${pares===1?'par':'pares'} a fazer. Do mais urgente para o menos.</p>
+  <input id="lsQ" class="ls-busca" type="search" placeholder="Buscar por OS ou lacre" value="${esc(S.listaQ||'')}" autocomplete="off">
+  <div class="ls-tabs" role="tablist"><button type="button" class="ls-tab${sel==='todos'?' on':''}" data-act="lsGrp" data-g="todos">Todos <i>${pares}</i></button>${gs.map(g=>`<button type="button" class="ls-tab${sel===g?' on':''}" data-act="lsGrp" data-g="${esc(g)}">${esc(g)} <i>${L[g].length}</i></button>`).join('')}</div>
+  ${gs.length?(sel==='todos'?gs.map(bloco).join(''):bloco(sel)):`<p class="empty">${S.listaQ?'Nada encontrado com essa busca.':'Nenhum par esperando serviço. 🎉'}</p>`}
+  ${gs.length&&S.dl?`<div class="ls-bar"><button class="btn p" data-act="lsPdf" data-g="todos">Imprimir todas as folhas (A4)</button>${sel!=='todos'?`<button class="btn y" data-act="lsPdf" data-g="${esc(sel)}">Só ${esc(sel)}</button>`:''}</div>`:''}`}
+async function lsFeito(oid,i,cat){const o=S.os[oid];if(!o)return;const itens=clone(o.itens);const it=itens[i];const f=new Set(it.feitos||[]);if(f.has(cat))f.delete(cat);else f.add(cat);it.feitos=[...f];
+  it.hist=[...(it.hist||[]),{e:f.has(cat)?'feito':'desfeito',cat,em:new Date().toISOString(),por:S.uid}];await w('os/'+oid,{itens},'update')}
+async function pdfLista(g){const L=listaServ();const gs=g==='todos'?Object.keys(L):[g].filter(k=>L[k]);if(!gs.length)return;const un=filtroUnid();const loja=un&&un!=='todas'?S.unid[un]?.nome||'':'Todas as lojas';
+  const J=await carregarPDF();const d=new J({unit:'mm',format:'a4'});const agora=brdt(new Date().toISOString());
+  gs.forEach((k,n)=>{if(n)d.addPage();const l=L[k].filter(x=>!x.feito);
+    d.setFillColor(19,33,63);d.rect(0,0,210,20,'F');d.setTextColor(247,197,49);d.setFont('helvetica','bold');d.setFontSize(15);d.text(('Lista de serviço · '+k).toUpperCase(),10,13);d.setTextColor(255);d.setFontSize(9);d.setFont('helvetica','normal');d.text(`${loja} · ${agora}`,200,13,{align:'right'});
+    d.setTextColor(19,33,63);d.setFontSize(9.5);d.text(`${l.length} ${l.length===1?'par':'pares'} · ordem: entrega mais próxima primeiro`,10,28);d.text(`Folha ${n+1} de ${gs.length}`,200,28,{align:'right'});
+    let y=38;const cab=()=>{d.setFont('helvetica','bold');d.setFontSize(9);[[10,'FEITO'],[25,'OS / LACRE'],[62,'PAR'],[122,'SERVIÇO'],[200,'ENTREGA']].forEach(([x,t],j)=>d.text(t,x,y,j===4?{align:'right'}:undefined));d.setDrawColor(19,33,63);d.setLineWidth(.5);d.line(8,y+2,202,y+2);d.setLineWidth(.2);y+=8};cab();
+    l.forEach(x=>{const svc=d.splitTextToSize(x.svs.map(sv=>sv.nome).join(' + '),58);const extra=[x.outros.length?'também: '+x.outros.map(c=>c.toLowerCase()).join(', '):'',x.it.obs?'obs.: '+x.it.obs:''].filter(Boolean).join(' · ');const ex=extra?d.splitTextToSize(extra,58):[];
+      d.setFontSize(9.5);const par=d.splitTextToSize(descItem(x.it),56).slice(0,2);const sub=[papel()!=='central'?x.o.cliente?.nome||'':'',un==='todas'?S.unid[x.o.unidade]?.nome||'':''].filter(Boolean);
+      const h=Math.max(12,4.5*Math.max(svc.length+ex.length,par.length+sub.length,2)+4);if(y+h>285){d.addPage();y=20;cab()}
+      d.setDrawColor(19,33,63);d.rect(12,y-3.5,4.5,4.5);d.setFont('helvetica','bold');d.setFontSize(10.5);d.text(x.o.numFmt,25,y);d.setFontSize(9.5);d.setFillColor(255,244,204);const lw=d.getTextWidth(x.it.lacre||'')+3;d.rect(24.5,y+1.3,lw,4.6,'F');d.text(x.it.lacre||'',26,y+4.8);
+      d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(par,62,y);d.setFontSize(8.5);d.setTextColor(100);sub.forEach((t,k)=>d.text(d.splitTextToSize(t,56)[0]||'',62,y+4.5*(par.length+k)));d.setTextColor(19,33,63);
+      d.setFontSize(9.5);d.text(svc,122,y);if(ex.length){d.setFontSize(8.5);d.setTextColor(100);d.text(ex,122,y+4.5*svc.length);d.setTextColor(19,33,63)}
+      const dt=dtLista(x.it.prev);d.setFontSize(9.5);if(dt.c==='late'){d.setTextColor(198,40,40);d.setFont('helvetica','bold')}else if(dt.c){d.setTextColor(178,106,0);d.setFont('helvetica','bold')}d.text(br(x.it.prev).slice(0,5),200,y,{align:'right'});if(dt.c)d.text(dt.c==='late'?'atrasado':'hoje',200,y+4.5,{align:'right'});d.setTextColor(19,33,63);d.setFont('helvetica','normal');
+      y+=h;d.setDrawColor(214,219,230);d.line(8,y-4.5,202,y-4.5)});
+    if(!l.length){d.setFontSize(10);d.text('Nenhum par pendente neste tipo de serviço.',10,y)}
+    y=Math.min(y+8,285);d.setDrawColor(19,33,63);d.setFontSize(9);d.text('Conferido por: ______________________________',10,y)});
+  await baixar(`Lista de servico ${g==='todos'?'':g+' '}${loja} ${hoje()}.pdf`,d.output('blob'))}
 function colCliente(l){const showU=filtroUnid()==='todas';
   const card=x=>{const avE=envPronto(x.o,x.it,x.u),av=!!avE;return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px">${nichoTag(x.o)}<b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b></span><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
    <div>${esc(descItem(x.it))} · ${esc(x.o.cliente?.nome)}</div>
@@ -1977,9 +2038,18 @@ document.addEventListener('click',async e=>{
      s.nome=g('nome').value.trim()||s.nome;s.cat=g('cat').value||s.cat;{const pm=g('pmodo').value;const nv=parseInt(g('sla').value)||0;if(pm===''){s.sla=nv;delete s.ciclo}else{s.ciclo={dia:+pm,dias:nv||8};s.sla=Math.max(1,Math.ceil((nv||8)*6/7))}}s.ativo=g('ativo').checked;{const cm=parseBRL(g('custoMat').value||'0');if(cm>0)s.custoMat=cm;else delete s.custoMat}const pv=g('preco').value.trim();
      if(pv){const desde=g('desde').value||hoje();s.hist=(s.hist||[]).filter(h=>h.desde!==desde).concat([{desde,preco:parseBRL(pv)}]).sort((x,y)=>x.desde<y.desde?-1:1)}
      delete s.id;if(await w('servicos/'+id,s))toast('Serviço salvo.');break}
+   case'prodModo':S.prodModo=a.dataset.m;renderAll();break;
+   case'lsGrp':S.listaGrp=a.dataset.g;renderAll();break;
+   case'lsFeito':lsFeito(a.dataset.os,+a.dataset.i,a.dataset.c);break;
+   case'lsPronto':{const o=S.os[a.dataset.os];if(o)await moverItem(o.id,+a.dataset.i,'pronto');toast('Par marcado como pronto.');break}
+   case'lsPdf':pdfLista(a.dataset.g);break;
    case'oeAbrir':{const o=S.os[S.modal.id];if(!podeEditarOS(o))break;iniciarEdOS(o);S.prevEd=null;renderModal();setTimeout(()=>document.querySelector('.os-ed')?.scrollIntoView({behavior:'smooth',block:'start'}),30);break}
    case'oeSair':S.osEd=null;renderModal();break;
    case'oeSalvar':salvarEdOS();break;
+   case'oeLacreConf':if(S.osEd){S.osEd.lacreConf=S.osEd.lacreSig;salvarEdOS()}break;
+   case'oeLacreNao':if(S.osEd){S.osEd.avisoLacre='';renderModal();setTimeout(()=>document.querySelector('[data-oei=lacre]')?.focus(),30)}break;
+   case'lacreConf':S.nf.lacreConf=S.nf.lacreSig;salvarNova();break;
+   case'lacreNao':S.nf.avisoLacre='';refreshNova();setTimeout(()=>document.querySelector('[data-it=lacre]')?.focus(),30);break;
    case'oeRm':{const e=S.osEd;if(!e||papel()!=='dono')break;e.itens[i].servicos.splice(+a.dataset.k,1);renderModal();break}
    case'oeRmNovo':{const e=S.osEd;if(!e)break;e.itens[i].novos.splice(+a.dataset.k,1);renderModal();break}
    case'ordServ':case'ordCat':{const l=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const cats=[...new Set(l.map(x=>x.cat))];const d=+a.dataset.d;
@@ -2119,6 +2189,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(t.id==='mfTexto'||t.id==='mfNome'||t.id==='mfDesc'){if(S.msgForm){S.msgForm[{mfTexto:'texto',mfNome:'nome',mfDesc:'desc'}[t.id]]=val}if(t.id==='mfTexto'){const pv=$('#mfPrev');if(pv)pv.innerHTML=previaMsg(val)}}
   else if(t.id==='cliQ'){S.cliQ=val;S.cliLim=60;clearTimeout(S.clq);S.clq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cliQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='cfgQ'){S.cfgQ=val;clearTimeout(S.cq);S.cq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cfgQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
+  else if(t.id==='lsQ'){S.listaQ=val;clearTimeout(S.lq);S.lq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#lsQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
 document.addEventListener('change',async e=>{const t=e.target;
