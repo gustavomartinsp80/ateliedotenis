@@ -1319,9 +1319,58 @@ function grupoBox(lista,etapa){
 function vProducao(){
   const xs=itensProd();const central=xs.filter(x=>!x.u?.local);const locais=xs.filter(x=>x.u?.local&&['recebido','servico'].includes(x.it.etapa));const p=papel();
   const cli=p==='central'?[]:xs.filter(x=>prontoCliente(x.it,x.u)).map(x=>({...x,d:(()=>{const r=readyDate(x.it,x.u);return r?Math.max(0,diasEntre(r,hoje())):0})()})).sort((a,b)=>b.d-a.d);
-  return `<h1>${p==='central'?'Produção e logística':'Fluxo dos pares'}</h1><p class="pg-sub" style="margin:4px 0 14px">${p==='central'?'Do recebimento na central até a devolução ao box.':'Do box à central e de volta ao box, até o cliente retirar.'} Clique no lacre para abrir a OS. Use o seletor de unidade no topo para ver uma loja só.</p>
+  if(S.prodModo==='lista')return vListaServ();
+  return `${abasProd()}<h1>${p==='central'?'Produção e logística':'Fluxo dos pares'}</h1><p class="pg-sub" style="margin:4px 0 14px">${p==='central'?'Do recebimento na central até a devolução ao box.':'Do box à central e de volta ao box, até o cliente retirar.'} Clique no lacre para abrir a OS. Use o seletor de unidade no topo para ver uma loja só.</p>
   <div class="cols cols-prod${p==='central'?'':' c5'}">${COLS_PROD.map(([e,n,t])=>{const l=central.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}${Q(t)}</span><span class="chip">${l.length}</span></h3>${l.length?(e==='servico'?l.map(cardProd).join(''):grupoBox(l,e)):'<p class="empty">Vazio</p>'}</div>`}).join('')}${p==='central'?'':colCliente(cli)}</div>
   ${locais.length?`<div class="card" style="margin-top:16px"><h2>Pares feitos no próprio box${Q('Pares em que a caixa "Enviar este par para a central" ficou desmarcada na abertura da OS. São executados no box, sem passar pela central.')}</h2><div class="cols">${[['recebido','Recebido'],['servico','Em serviço']].map(([e,n])=>{const l=locais.filter(x=>x.it.etapa===e);return `<div class="col"><h3><span>${n}</span><span class="chip">${l.length}</span></h3>${l.map(cardProd).join('')||'<p class="empty">Vazio</p>'}</div>`}).join('')}</div></div>`:''}`}
+
+/* ---- Lista de serviço: pares que faltam fazer, agrupados por tipo de serviço (tela e A4) ---- */
+const abasProd=()=>`<div class="seg" role="tablist" style="margin-bottom:12px"><button type="button" role="tab" class="${S.prodModo!=='lista'?'on':''}" data-act="prodModo" data-m="fluxo">${papel()==='central'?'Produção':'Fluxo'}</button><button type="button" role="tab" class="${S.prodModo==='lista'?'on':''}" data-act="prodModo" data-m="lista">Lista de serviço</button></div>`;
+const ICO_GRP={Lavagem:'🫧',Consertos:'🧵',Pintura:'🎨','Renovação':'✨'};
+function gruposServ(){const ord=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0)).map(x=>x.cat);return [...new Set(ord)].filter(c=>c!=='Acessórios')}
+function listaServ(){const pend=['recebido','enviado','servico'];const q=semAc((S.listaQ||'').trim()).replace(/\s+/g,'');
+  const xs=itensProd().filter(x=>pend.includes(x.it.etapa)&&!(x.u&&!x.u.local&&x.it.etapa==='pronto'));
+  const grupos=gruposServ();const out={};grupos.forEach(g=>out[g]=[]);
+  xs.forEach(x=>{const cats=[...new Set(x.it.servicos.map(sv=>sv.cat))].filter(c=>c!=='Acessórios');
+    if(q&&!semAc((x.o.numFmt+' '+(x.it.lacre||'')).replace(/\s+/g,'')).includes(q))return;
+    cats.forEach(c=>{(out[c]=out[c]||[]).push({...x,cat:c,outros:cats.filter(k=>k!==c),feito:(x.it.feitos||[]).includes(c),svs:x.it.servicos.filter(sv=>sv.cat===c)})})});
+  Object.values(out).forEach(l=>l.sort((a,b)=>a.feito-b.feito||(a.it.prev<b.it.prev?-1:a.it.prev>b.it.prev?1:0)));
+  return Object.fromEntries(Object.entries(out).filter(([,l])=>l.length))}
+const dtLista=prev=>prev<hoje()?{t:`${br(prev).slice(0,5)} · atrasado`,c:'late'}:prev===hoje()?{t:'hoje',c:'hoje-c'}:{t:br(prev).slice(0,5),c:''};
+function vListaServ(){const L=listaServ();const gs=Object.keys(L);const sel=gs.includes(S.listaGrp)?S.listaGrp:'todos';const un=filtroUnid();
+  const pares=new Set(Object.values(L).flat().map(x=>x.o.id+'#'+x.i)).size;
+  const card=x=>{const d=dtLista(x.it.prev);const todos=[...new Set(x.it.servicos.map(sv=>sv.cat))].filter(c=>c!=='Acessórios');const ok=todos.every(c=>c===x.cat?x.feito:(x.it.feitos||[]).includes(c));
+    return `<div class="ls-card${x.feito?' feito':''}"><button type="button" class="ls-chk${x.feito?' ok':''}" data-act="lsFeito" data-os="${esc(x.o.id)}" data-i="${x.i}" data-c="${esc(x.cat)}" aria-label="${x.feito?'Desmarcar':'Marcar feito'}" aria-pressed="${x.feito}"></button><div style="flex:1;min-width:0">
+    <div class="ls-l1"><span><b class="click lnk" data-os="${esc(x.o.id)}">${esc(x.o.numFmt)}</b> <span class="ls-lac">${esc(x.it.lacre||'')}</span></span><span class="ls-dt ${d.c}">${d.t}</span></div>
+    <div class="ls-par">${esc(descItem(x.it))}${papel()==='central'?'':` · ${esc(x.o.cliente?.nome||'')}`}</div>
+    <div class="ls-svc">${esc(x.svs.map(sv=>sv.nome).join(' + '))}${x.feito?' · <span class="ok">feito ✓</span>':''}</div>
+    ${x.outros.length||x.it.obs||filtroUnid()==='todas'?`<div class="ls-tb">${x.outros.length?`<span>também: ${esc(x.outros.map(c=>c.toLowerCase()).join(', '))}</span>`:''}${filtroUnid()==='todas'?`<span>${esc(S.unid[x.o.unidade]?.nome||'')}</span>`:''}${x.it.obs?`obs.: ${esc(x.it.obs)}`:''}</div>`:''}
+    ${ok&&podeMover(x.it.etapa,'pronto',x.u)?`<button type="button" class="btn s y" style="margin-top:6px" data-act="lsPronto" data-os="${esc(x.o.id)}" data-i="${x.i}">Todos os serviços feitos: marcar pronto</button>`:''}</div></div>`};
+  const bloco=g=>`<div class="ls-grp"><h2>${ICO_GRP[g]||'•'} ${esc(g)} · ${L[g].length} ${L[g].length===1?'par':'pares'}</h2>${S.dl?`<button class="btn s y" data-act="lsPdf" data-g="${esc(g)}">Imprimir</button>`:''}</div>${L[g].map(card).join('')}`;
+  return `${abasProd()}<h1>Lista de serviço</h1><p class="pg-sub" style="margin:4px 0 12px">${esc(un&&un!=='todas'?S.unid[un]?.nome||'':'Todas as lojas')} · ${pares} ${pares===1?'par':'pares'} a fazer. Do mais urgente para o menos.</p>
+  <input id="lsQ" class="ls-busca" type="search" placeholder="Buscar por OS ou lacre" value="${esc(S.listaQ||'')}" autocomplete="off">
+  <div class="ls-tabs" role="tablist"><button type="button" class="ls-tab${sel==='todos'?' on':''}" data-act="lsGrp" data-g="todos">Todos <i>${pares}</i></button>${gs.map(g=>`<button type="button" class="ls-tab${sel===g?' on':''}" data-act="lsGrp" data-g="${esc(g)}">${esc(g)} <i>${L[g].length}</i></button>`).join('')}</div>
+  ${gs.length?(sel==='todos'?gs.map(bloco).join(''):bloco(sel)):`<p class="empty">${S.listaQ?'Nada encontrado com essa busca.':'Nenhum par esperando serviço. 🎉'}</p>`}
+  ${gs.length&&S.dl?`<div class="ls-bar"><button class="btn p" data-act="lsPdf" data-g="todos">Imprimir todas as folhas (A4)</button>${sel!=='todos'?`<button class="btn y" data-act="lsPdf" data-g="${esc(sel)}">Só ${esc(sel)}</button>`:''}</div>`:''}`}
+async function lsFeito(oid,i,cat){const o=S.os[oid];if(!o)return;const itens=clone(o.itens);const it=itens[i];const f=new Set(it.feitos||[]);if(f.has(cat))f.delete(cat);else f.add(cat);it.feitos=[...f];
+  it.hist=[...(it.hist||[]),{e:f.has(cat)?'feito':'desfeito',cat,em:new Date().toISOString(),por:S.uid}];await w('os/'+oid,{itens},'update')}
+async function pdfLista(g){const L=listaServ();const gs=g==='todos'?Object.keys(L):[g].filter(k=>L[k]);if(!gs.length)return;const un=filtroUnid();const loja=un&&un!=='todas'?S.unid[un]?.nome||'':'Todas as lojas';
+  const J=await carregarPDF();const d=new J({unit:'mm',format:'a4'});const agora=brdt(new Date().toISOString());
+  gs.forEach((k,n)=>{if(n)d.addPage();const l=L[k].filter(x=>!x.feito);
+    d.setFillColor(19,33,63);d.rect(0,0,210,20,'F');d.setTextColor(247,197,49);d.setFont('helvetica','bold');d.setFontSize(15);d.text(('Lista de serviço · '+k).toUpperCase(),10,13);d.setTextColor(255);d.setFontSize(9);d.setFont('helvetica','normal');d.text(`${loja} · ${agora}`,200,13,{align:'right'});
+    d.setTextColor(19,33,63);d.setFontSize(9.5);d.text(`${l.length} ${l.length===1?'par':'pares'} · ordem: entrega mais próxima primeiro`,10,28);d.text(`Folha ${n+1} de ${gs.length}`,200,28,{align:'right'});
+    let y=38;const cab=()=>{d.setFont('helvetica','bold');d.setFontSize(9);[[10,'FEITO'],[25,'OS / LACRE'],[62,'PAR'],[122,'SERVIÇO'],[200,'ENTREGA']].forEach(([x,t],j)=>d.text(t,x,y,j===4?{align:'right'}:undefined));d.setDrawColor(19,33,63);d.setLineWidth(.5);d.line(8,y+2,202,y+2);d.setLineWidth(.2);y+=8};cab();
+    l.forEach(x=>{const svc=d.splitTextToSize(x.svs.map(sv=>sv.nome).join(' + '),58);const extra=[x.outros.length?'também: '+x.outros.map(c=>c.toLowerCase()).join(', '):'',x.it.obs?'obs.: '+x.it.obs:''].filter(Boolean).join(' · ');const ex=extra?d.splitTextToSize(extra,58):[];
+      d.setFontSize(9.5);const par=d.splitTextToSize(descItem(x.it),56).slice(0,2);const sub=[papel()!=='central'?x.o.cliente?.nome||'':'',un==='todas'?S.unid[x.o.unidade]?.nome||'':''].filter(Boolean);
+      const h=Math.max(12,4.5*Math.max(svc.length+ex.length,par.length+sub.length,2)+4);if(y+h>285){d.addPage();y=20;cab()}
+      d.setDrawColor(19,33,63);d.rect(12,y-3.5,4.5,4.5);d.setFont('helvetica','bold');d.setFontSize(10.5);d.text(x.o.numFmt,25,y);d.setFontSize(9.5);d.setFillColor(255,244,204);const lw=d.getTextWidth(x.it.lacre||'')+3;d.rect(24.5,y+1.3,lw,4.6,'F');d.text(x.it.lacre||'',26,y+4.8);
+      d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(par,62,y);d.setFontSize(8.5);d.setTextColor(100);sub.forEach((t,k)=>d.text(d.splitTextToSize(t,56)[0]||'',62,y+4.5*(par.length+k)));d.setTextColor(19,33,63);
+      d.setFontSize(9.5);d.text(svc,122,y);if(ex.length){d.setFontSize(8.5);d.setTextColor(100);d.text(ex,122,y+4.5*svc.length);d.setTextColor(19,33,63)}
+      const dt=dtLista(x.it.prev);d.setFontSize(9.5);if(dt.c==='late'){d.setTextColor(198,40,40);d.setFont('helvetica','bold')}else if(dt.c){d.setTextColor(178,106,0);d.setFont('helvetica','bold')}d.text(br(x.it.prev).slice(0,5),200,y,{align:'right'});if(dt.c)d.text(dt.c==='late'?'atrasado':'hoje',200,y+4.5,{align:'right'});d.setTextColor(19,33,63);d.setFont('helvetica','normal');
+      y+=h;d.setDrawColor(214,219,230);d.line(8,y-4.5,202,y-4.5)});
+    if(!l.length){d.setFontSize(10);d.text('Nenhum par pendente neste tipo de serviço.',10,y)}
+    y=Math.min(y+8,285);d.setDrawColor(19,33,63);d.setFontSize(9);d.text('Conferido por: ______________________________',10,y)});
+  await baixar(`Lista de servico ${g==='todos'?'':g+' '}${loja} ${hoje()}.pdf`,d.output('blob'))}
 function colCliente(l){const showU=filtroUnid()==='todas';
   const card=x=>{const avE=envPronto(x.o,x.it,x.u),av=!!avE;return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px">${nichoTag(x.o)}<b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b></span><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
    <div>${esc(descItem(x.it))} · ${esc(x.o.cliente?.nome)}</div>
@@ -1977,6 +2026,11 @@ document.addEventListener('click',async e=>{
      s.nome=g('nome').value.trim()||s.nome;s.cat=g('cat').value||s.cat;{const pm=g('pmodo').value;const nv=parseInt(g('sla').value)||0;if(pm===''){s.sla=nv;delete s.ciclo}else{s.ciclo={dia:+pm,dias:nv||8};s.sla=Math.max(1,Math.ceil((nv||8)*6/7))}}s.ativo=g('ativo').checked;{const cm=parseBRL(g('custoMat').value||'0');if(cm>0)s.custoMat=cm;else delete s.custoMat}const pv=g('preco').value.trim();
      if(pv){const desde=g('desde').value||hoje();s.hist=(s.hist||[]).filter(h=>h.desde!==desde).concat([{desde,preco:parseBRL(pv)}]).sort((x,y)=>x.desde<y.desde?-1:1)}
      delete s.id;if(await w('servicos/'+id,s))toast('Serviço salvo.');break}
+   case'prodModo':S.prodModo=a.dataset.m;renderAll();break;
+   case'lsGrp':S.listaGrp=a.dataset.g;renderAll();break;
+   case'lsFeito':lsFeito(a.dataset.os,+a.dataset.i,a.dataset.c);break;
+   case'lsPronto':{const o=S.os[a.dataset.os];if(o)await moverItem(o.id,+a.dataset.i,'pronto');toast('Par marcado como pronto.');break}
+   case'lsPdf':pdfLista(a.dataset.g);break;
    case'oeAbrir':{const o=S.os[S.modal.id];if(!podeEditarOS(o))break;iniciarEdOS(o);S.prevEd=null;renderModal();setTimeout(()=>document.querySelector('.os-ed')?.scrollIntoView({behavior:'smooth',block:'start'}),30);break}
    case'oeSair':S.osEd=null;renderModal();break;
    case'oeSalvar':salvarEdOS();break;
@@ -2119,6 +2173,7 @@ document.addEventListener('input',e=>{const t=e.target;const d=t.dataset;const v
   else if(t.id==='mfTexto'||t.id==='mfNome'||t.id==='mfDesc'){if(S.msgForm){S.msgForm[{mfTexto:'texto',mfNome:'nome',mfDesc:'desc'}[t.id]]=val}if(t.id==='mfTexto'){const pv=$('#mfPrev');if(pv)pv.innerHTML=previaMsg(val)}}
   else if(t.id==='cliQ'){S.cliQ=val;S.cliLim=60;clearTimeout(S.clq);S.clq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cliQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='cfgQ'){S.cfgQ=val;clearTimeout(S.cq);S.cq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#cfgQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
+  else if(t.id==='lsQ'){S.listaQ=val;clearTimeout(S.lq);S.lq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#lsQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='ordQ'){S.ordQ=val;clearTimeout(S.oq);S.oq=setTimeout(()=>{const pos=t.selectionStart;renderAll();const n2=$('#ordQ');if(n2){n2.focus();n2.setSelectionRange(pos,pos)}},250)}
   else if(t.id==='usuBusca'){buscarUsu(val)}});
 document.addEventListener('change',async e=>{const t=e.target;

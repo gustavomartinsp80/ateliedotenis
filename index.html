@@ -103,7 +103,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612221545"></script>
+<script src="tabela.js?v=202612221620"></script>
 </head>
 <body class="carregando">
 <style>
@@ -537,6 +537,21 @@ label:not(.btn):has(>input[type=file]){font-size:11.5px;font-weight:800;letter-s
 main .kgrid .kpi b{font-size:clamp(22px,2.1vw,32px);white-space:nowrap}
 @media(max-width:700px){main .kgrid .kpi b{font-size:clamp(16px,4.4vw,24px)}.cc-x span:nth-child(even):not(.hl){visibility:hidden}.hm{overflow-x:auto}.hm-c{height:24px;font-size:0}.cc-y{min-width:36px}}
 .req{color:var(--red);margin-left:2px;font-weight:800}
+.ls-busca{width:100%;margin:0 0 10px}
+.ls-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;padding-bottom:4px}
+.ls-tab{flex:none;white-space:nowrap;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 14px Roboto,sans-serif;cursor:pointer}
+.ls-tab.on{background:var(--n);color:#fff;border-color:var(--n)}.ls-tab i{font-style:normal;opacity:.7;margin-left:3px}
+.ls-grp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 8px}.ls-grp h2{font-size:17px;margin:0}
+.ls-card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ls-card.feito{opacity:.5}
+.ls-chk{width:26px;height:26px;flex:none;margin-top:2px;border:2px solid var(--mut);border-radius:7px;background:none;cursor:pointer;position:relative;padding:0}
+.ls-chk.ok{background:var(--grn);border-color:var(--grn)}.ls-chk.ok:after{content:'✓';color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:700}
+.ls-l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.ls-l1 b{font-size:16px}
+.ls-lac{background:#fff4cc;color:#13213f;border:1px solid #f0d36b;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.ls-dt{font-size:13px;white-space:nowrap}.ls-dt.late{color:var(--red);font-weight:700}.ls-dt.hoje-c{color:var(--org);font-weight:700}
+.ls-par{font-size:14px;margin-top:3px}.ls-svc{font-size:14px;font-weight:700;margin-top:2px}
+.ls-tb{font-size:12.5px;color:var(--mut);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}.ls-tb span{background:var(--fld);border-radius:6px;padding:1px 7px}
+.ls-bar{position:sticky;bottom:calc(var(--bnav,0px) + 8px);display:flex;gap:8px;margin-top:14px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(16,24,40,.1)}.ls-bar .btn{flex:1}
 .lnk{text-decoration:underline;text-decoration-color:var(--y);text-underline-offset:3px;cursor:pointer}
 .cli-t tbody tr{cursor:pointer}.cli-t tbody tr:hover{background:light-dark(#f6f7fa,#1b2747)}
 .tl{position:relative;margin-top:6px}.tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line)}
@@ -815,10 +830,10 @@ tr.al-nv td{background:light-dark(#fdecea,#3a1717)}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612221545"></script>
+<script src="config.js?v=202612221620"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612221545"></script>
+<script src="supa.js?v=202612221620"></script>
 
-<script src="app.js?v=202612221545"></script>
+<script src="app.js?v=202612221620"></script>
 </body>
 </html>
