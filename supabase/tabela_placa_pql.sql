@@ -20,7 +20,7 @@ with placa(pat, o) as (values
   ('renovação couro%', 20), ('renovação camurça%', 21),
   ('pintura (peça)', 30), ('pintura (entressola)', 31), ('pintura completa', 32),
   ('%blusas%', 40), ('%calças%', 41), ('%casacos%', 42), ('%cama, mesa%', 43),
-  ('%meia%', 50), ('%palmilha%', 51), ('%cadarço%', 52)),
+  ('par de meia', 50), ('3 pares de meia', 51), ('%palmilha%', 52), ('%cadarço%', 53)),
 alvo as (
   select d.path, coalesce((select min(p.o) from placa p where lower(d.data->>'nome') like p.pat), 100 + coalesce((d.data->>'ordem')::int, 0)) as o
   from public.docs d where d.col = 'servicos')
@@ -33,7 +33,7 @@ with placa(pat, preco) as (values
   ('renovação couro%', 2500), ('renovação camurça%', 2500),
   ('pintura (peça)', 3500), ('pintura (entressola)', 4500), ('pintura completa', 8500),
   ('%blusas%', 5500), ('%calças%', 6000), ('%casacos%', 7000), ('%cama, mesa%', 9000),
-  ('%meia%', 800), ('%palmilha%', 2000), ('%cadarço%', 1500)),
+  ('par de meia', 800), ('3 pares de meia', 2000), ('%palmilha%', 2000), ('%cadarço%', 1500)),
 alvo as (
   select d.path, (select p.preco from placa p where lower(d.data->>'nome') like p.pat order by length(p.pat) desc limit 1) as preco,
          (select (h->>'preco')::int from jsonb_array_elements(d.data->'hist') h where h->>'desde' <= '2026-12-22' order by h->>'desde' desc limit 1) as atual

@@ -34,13 +34,13 @@ begin
     if (select jsonb_agg(x->>'id' order by x->>'id') from jsonb_array_elements(new.data->'itens') x)
        is distinct from (select jsonb_agg(x->>'id' order by x->>'id') from jsonb_array_elements(old.data->'itens') x) then
       raise exception 'Só um administrador pode incluir ou tirar pares de uma OS já lançada.'; end if;
-    if exists (select 1 from jsonb_array_elements(old.data->'itens') o join jsonb_array_elements(new.data->'itens') n on n->>'id' = o->>'id'
-               where not ((n->'servicos') @> (o->'servicos')) or jsonb_array_length(n->'servicos') < jsonb_array_length(o->'servicos')) then
+    if exists (select 1 from jsonb_array_elements(old.data->'itens') oi join jsonb_array_elements(new.data->'itens') ni on ni->>'id' = oi->>'id'
+               where not ((ni->'servicos') @> (oi->'servicos')) or jsonb_array_length(ni->'servicos') < jsonb_array_length(oi->'servicos')) then
       raise exception 'Só um administrador pode tirar serviços ou mudar preços da OS.'; end if;
-    if exists (select 1 from jsonb_array_elements(new.data->'itens') n, jsonb_array_elements(n->'servicos') sv
+    if exists (select 1 from jsonb_array_elements(new.data->'itens') ni, jsonb_array_elements(ni->'servicos') sv
                where jsonb_typeof(sv->'preco') <> 'number' or (sv->>'preco')::numeric < 0) then
       raise exception 'Preço de serviço inválido.'; end if;
-    tot := (select coalesce(sum((sv->>'preco')::numeric),0) from jsonb_array_elements(new.data->'itens') n, jsonb_array_elements(n->'servicos') sv);
+    tot := (select coalesce(sum((sv->>'preco')::numeric),0) from jsonb_array_elements(new.data->'itens') ni, jsonb_array_elements(ni->'servicos') sv);
     if (new.data->>'subtotal')::numeric is distinct from tot
        or (new.data->>'total')::numeric is distinct from tot - coalesce((new.data->>'desconto')::numeric,0) then
       raise exception 'Os valores da OS não conferem com os serviços.'; end if;

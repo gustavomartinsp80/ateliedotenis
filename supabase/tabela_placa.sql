@@ -20,7 +20,7 @@ with placa(pat, o) as (values
   ('renovação couro%', 20), ('renovação camurça%', 21),
   ('pintura (peça)', 30), ('pintura (entressola)', 31), ('pintura completa', 32),
   ('%blusas%', 40), ('%calças%', 41), ('%casacos%', 42), ('%cama, mesa%', 43),
-  ('%meia%', 50), ('%palmilha%', 51), ('%cadarço%', 52)),
+  ('par de meia', 50), ('3 pares de meia', 51), ('%palmilha%', 52), ('%cadarço%', 53)),
 alvo as (
   select d.path, coalesce((select min(p.o) from placa p where lower(d.data->>'nome') like p.pat), 100 + coalesce((d.data->>'ordem')::int, 0)) as o
   from public.docs d where d.col = 'servicos')
