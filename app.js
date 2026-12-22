@@ -973,6 +973,7 @@ function vNova(){
     ${n.temDesc?`<div class="grid" style="margin-top:10px"><label>Valor do desconto (R$)${REQ}<input data-nf="desconto" inputmode="decimal" value="${esc(n.desconto)}" placeholder="0,00"></label><label><span>Motivo do desconto${REQ}</span><input data-nf="motivo" value="${esc(n.motivo)}"></label></div>`:''}
    </div><aside class="pg-res" id="totNova">${htmlTotNova()}</aside></div>
    ${n.erro?`<p class="err">${esc(n.erro)}</p>`:''}
+   ${n.avisoLacre?`<div class="warn" style="margin-top:8px">${esc(n.avisoLacre)}<div class="row" style="margin-top:8px"><button class="btn y" data-act="lacreConf">Usar assim mesmo e salvar</button><button class="btn" data-act="lacreNao">Corrigir o lacre</button></div></div>`:''}
    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="limparNova">Limpar formulário</button></div></div>
   <div class="barNova" id="barNova">${htmlBarNova()}</div>`}
 function pagModo(){const n=S.nf;if(!n)return 'retirada';if(!n.pagModo)n.pagModo=parseBRL(n.pagar)>0?'parcial':'retirada';return n.pagModo}
@@ -994,7 +995,7 @@ function htmlItemNova(it,i){
    <label>Cor<input data-it="cor" data-i="${i}" value="${esc(it.cor)}"></label>
    <label>Número<input data-it="tam" data-i="${i}" inputmode="numeric" value="${esc(it.tam)}"></label>
    <label>Marca<input data-it="marca" data-i="${i}" value="${esc(it.marca)}" autocomplete="off" autocapitalize="words" placeholder="toque para escolher" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
-   ${S.cfg?.lacreManual?`<label><span>Lacre nº${REQ}</span>${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Não pode repetir o de outro par em aberto.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
+   ${S.cfg?.lacreManual?`<label><span>Lacre nº${REQ}</span>${Q('A loja usa lacres pré-numerados: digite o número do lacre colocado neste par. Se o número já estiver em outro par em aberto, o sistema avisa e pede confirmação.')}<input data-it="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters" placeholder="nº do lacre físico"></label>`:''}
   </div>
   <p class="note" style="margin:8px 0 0">Serviços deste par<span class="req">*</span>: toque em quantos precisar (pode marcar vários).${it.servicos.length?` Marcados: <b>${it.servicos.map(s=>esc(s.nome)).join(' + ')}</b>`:''}</p><div style="margin-top:4px">${Object.entries(cats).map(([c,ss])=>`<details class="cat"${ss.some(s=>sel.has(s.id))||c==='Lavagem'?' open':''}><summary>${esc(c)}</summary>${ss.map(s=>{const pr=precoServ(s);return `<button type="button" class="svc${sel.has(s.id)?' on':''}" data-act="togSvc" data-i="${i}" data-sid="${esc(s.id)}">${esc(s.nome)} · ${pr==null?'a orçar':brl(pr)} · ${prazoCurto(s)}</button>`}).join('')}</details>`).join('')}</div>
   ${it.servicos.filter(s=>s.manual).map(s=>`<label style="margin-top:6px">Valor de "${esc(s.nome)}" (sem preço na tabela)<input data-man="${esc(s.sid)}" data-i="${i}" inputmode="decimal" value="${esc(s.valorTxt||'')}" placeholder="0,00"></label>`).join('')}
@@ -1038,10 +1039,14 @@ async function comprimir(file){
   const img=await createImageBitmap(file);const k=Math.min(1,1024/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return await new Promise(r=>c.toBlob(r,'image/jpeg',.7))}
+// lacres de fábrica podem repetir número entre lotes: avisa e deixa confirmar (por par)
+function lacresRepetidos(lacres,ignorarOs){const mapa={};Object.values(S.os).forEach(o=>{if(o.id===ignorarOs||o.status!=='aberta')return;o.itens.forEach(it=>{if(it.etapa==='entregue'||!it.lacre)return;const k=it.lacre.trim().toUpperCase();(mapa[k]=mapa[k]||[]).push(o.numFmt)})});
+  return lacres.filter(Boolean).filter(x=>mapa[x]).map(x=>({lacre:x,os:[...new Set(mapa[x])]}))}
+const avisoLacres=rep=>`${rep.map(r=>`O lacre ${r.lacre} já está em um par em aberto (OS ${r.os.join(', ')}).`).join(' ')} Lacres de lotes diferentes podem vir com o mesmo número. Confira o par: se o número está certo, use assim mesmo.`;
 async function salvarNova(){
   const n=S.nf;n.erro='';if(!n.temDesc){n.desconto='';n.motivo=''}const t=totaisNova();const pg=pagoNova();if(pagModo()==='parcial'&&pg<=0){n.erro='Informe o valor pago agora ou escolha "Paga na retirada".';refreshNova();return}
   const err=[];if(!n.unidade)err.push('Escolha a unidade.');if(n.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(n.tel).length<10)err.push('Informe o WhatsApp com DDD.');{const c=digits(n.cpf);if(c&&!(c.length===11?cpfOk(c):c.length===14))err.push('CPF ou CNPJ inválido. Confira os números ou deixe em branco.');if((n.email||'').trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.email.trim()))err.push('E-mail inválido. Confira ou deixe em branco.')}
-  if(S.cfg?.lacreManual){const ls=n.itens.map(it=>(it.lacre||'').trim().toUpperCase());if(ls.some(x=>!x))err.push('Informe o nº do lacre de cada par.');else{if(new Set(ls).size<ls.length)err.push('Há dois pares com o mesmo nº de lacre.');const usados=new Set();Object.values(S.os).forEach(o=>{if(o.status==='aberta')o.itens.forEach(it=>{if(it.etapa!=='entregue')usados.add((it.lacre||'').toUpperCase())})});const rep=ls.filter(x=>usados.has(x));if(rep.length)err.push(`Lacre já usado em outro par em aberto: ${rep.join(', ')}.`)}}
+  if(S.cfg?.lacreManual){const ls=n.itens.map(it=>(it.lacre||'').trim().toUpperCase());if(ls.some(x=>!x))err.push('Informe o nº do lacre de cada par.');else{if(new Set(ls).size<ls.length)err.push('Há dois pares com o mesmo nº de lacre.');}}
   if(!n.itens.length||n.itens.some(it=>!it.servicos.length))err.push('Cada par precisa de pelo menos um serviço.');
   if(n.itens.some(it=>it.servicos.some(s=>s.manual&&!parseBRL(s.valorTxt))))err.push('Preencha o valor dos serviços sem preço na tabela.');
   if(t.d>0&&n.motivo.trim().length<3)err.push('Informe o motivo do desconto.');if(t.d>t.sub)err.push('Desconto maior que o subtotal.');
@@ -1050,6 +1055,7 @@ async function salvarNova(){
   if(pg>0&&fechado(n.unidade,baseNova().slice(0,7)))err.push('O mês está fechado no financeiro desta unidade.');
   let talao=null;if(n.usaTalao){const nt=parseInt(digits(n.numTalao||''));if(!nt||nt>99999)err.push('Informe o número do talão de papel.');else{const u0=S.unid[n.unidade];const nf=`${siglaDe(u0)?siglaDe(u0)+'-':''}P${String(nt).padStart(4,'0')}`;if(S.os[`${n.unidade}-p${nt}`]||Object.values(S.os).some(o=>o.numFmt===nf))err.push(`Já existe a OS ${nf}. Confira o número do talão.`);else talao={num:nt,numFmt:nf,id:`${n.unidade}-p${nt}`}}}
   if(err.length){n.erro=err.join(' ');refreshNova();return}
+  n.avisoLacre='';if(S.cfg?.lacreManual){const rep=lacresRepetidos(n.itens.map(it=>(it.lacre||'').trim().toUpperCase()));const sig=rep.map(r=>r.lacre).join('|');if(rep.length&&n.lacreConf!==sig){n.avisoLacre=avisoLacres(rep);n.lacreSig=sig;refreshNova();return}}
   S.salvando=true;refreshNova();
   try{
     const u=S.unid[n.unidade];const num=talao?talao.num:await proximoNumero(n.unidade);const numFmt=talao?talao.numFmt:`${siglaDe(u)?siglaDe(u)+'-':''}${String(num).padStart(4,'0')}`;const id=talao?talao.id:`${n.unidade}-${num}`;
@@ -1152,6 +1158,7 @@ function htmlOsEd(o){const e=S.osEd;const dono=papel()==='dono';const t=edTotais
   <label style="margin-top:10px">Motivo da alteração${REQ}<input data-oe="motivo" value="${esc(e.motivo)}" placeholder="Ex.: cliente pediu costura também; telefone estava errado"></label>
   <p class="note" style="margin:6px 0 0">A previsão de entrega não muda sozinha. Se o serviço novo pedir mais tempo, use "Mudar previsão" no par.</p>
   ${e.erro?`<p class="err">${esc(e.erro)}</p>`:''}
+  ${e.avisoLacre?`<div class="warn" style="margin-top:8px">${esc(e.avisoLacre)}<div class="row" style="margin-top:8px"><button class="btn y" data-act="oeLacreConf">Usar assim mesmo e salvar</button><button class="btn" data-act="oeLacreNao">Corrigir o lacre</button></div></div>`:''}
   <div class="row" style="margin-top:10px"><button class="btn p" data-act="oeSalvar">Salvar alterações</button><button class="btn" data-act="oeSair">Desistir</button></div></div>`}
 async function salvarEdOS(){const o=S.os[S.modal.id];const e=S.osEd;if(!o||!e)return;const dono=papel()==='dono';e.erro='';const err=[];
   if(e.nome.trim().length<2)err.push('Informe o nome do cliente.');if(digits(e.tel).length<10)err.push('Informe o WhatsApp com DDD.');
@@ -1168,13 +1175,14 @@ async function salvarEdOS(){const o=S.os[S.modal.id];const e=S.osEd;if(!o||!e)re
     x.servicos.forEach(y=>{const a=it.servicos.find(sv=>sv.sid===y.sid&&sv.nome===y.nome);if(a&&a.preco!==y.preco)mud.push(`par ${i+1}: ${y.nome} ${brl(a.preco)} → ${brl(y.preco)}`)});
     const add=x.novos.map(sv=>({sid:sv.sid,nome:sv.nome,cat:sv.cat,preco:sv.manual?parseBRL(sv.valorTxt):sv.preco,sla:sv.sla||0,...(sv.ciclo?{ciclo:sv.ciclo}:{})}));add.forEach(sv=>mud.push(`par ${i+1}: incluiu ${sv.nome} (${brl(sv.preco)})`));
     novo.servicos=[...x.servicos.map(y=>{const {...z}=y;return z}),...add];return novo});
-  {const outros=new Set();Object.values(S.os).forEach(x=>{if(x.id!==o.id&&x.status==='aberta')x.itens.forEach(y=>{if(y.etapa!=='entregue'&&y.lacre)outros.add(y.lacre.trim().toUpperCase())})});
-   const meus=itens.map(it=>(it.lacre||'').trim().toUpperCase());if(meus.some(x=>!x))err.push('Informe o lacre de cada par.');
+  {const meus=itens.map(it=>(it.lacre||'').trim().toUpperCase());if(meus.some(x=>!x))err.push('Informe o lacre de cada par.');
    else if(new Set(meus).size<meus.length)err.push('Há dois pares desta OS com o mesmo lacre.');
-   else{const rep=meus.filter((x,k)=>x!==(o.itens[k].lacre||'').trim().toUpperCase()&&outros.has(x));if(rep.length)err.push(`O lacre ${rep.join(', ')} já está em outro par em aberto. Confira o número.`)}}
+}
   if(!mud.length)err.push('Nada foi alterado.');if(e.motivo.trim().length<3)err.push('Informe o motivo da alteração.');
   if(!dono&&e.itens.some(x=>{const it=o.itens.find(y=>y.id===x.id);return it.servicos.some(sv=>!x.servicos.some(y=>y.sid===sv.sid&&y.nome===sv.nome&&y.preco===sv.preco))}))err.push('Só um administrador pode tirar serviços ou mudar preços.');
-  if(err.length){e.erro=err.join(' ');renderModal();return}
+  if(err.length){e.erro=err.join(' ');e.avisoLacre='';renderModal();return}
+  {const novos=itens.map((it,k)=>(it.lacre||'').trim().toUpperCase()).filter((x,k)=>x!==(o.itens[k].lacre||'').trim().toUpperCase());const rep=lacresRepetidos(novos,o.id);const sig=rep.map(r=>r.lacre).join('|');
+   e.avisoLacre='';if(rep.length&&e.lacreConf!==sig){e.avisoLacre=avisoLacres(rep);e.lacreSig=sig;renderModal();return}}
   const patch={cliente:{...o.cliente,nome:e.nome.trim(),tel},obs:e.obs.trim(),itens,subtotal:t.sub,total:t.total,edHist:[...(o.edHist||[]),{em:new Date().toISOString(),por:S.uid,motivo:e.motivo.trim(),mud}]};
   if(await w('os/'+o.id,patch,'update')){S.osEd=null;if(tel!==o.cliente?.tel)salvarCliente({...o,cliente:patch.cliente});toast('OS alterada.');renderModal()}}
 function htmlEdHist(o){const h=o.edHist||[];if(!h.length)return '';return `<details class="env-hist"><summary>Alterações nesta OS (${h.length})</summary>${h.slice().reverse().map(x=>`<div><b>${brdt(x.em).replace(' ',' às ')}</b> · ${esc(nomeUsu(x.por))}: ${esc(x.mud.join('; '))}<div class="sub">Motivo: ${esc(x.motivo)}</div></div>`).join('')}</details>`}
@@ -2038,6 +2046,10 @@ document.addEventListener('click',async e=>{
    case'oeAbrir':{const o=S.os[S.modal.id];if(!podeEditarOS(o))break;iniciarEdOS(o);S.prevEd=null;renderModal();setTimeout(()=>document.querySelector('.os-ed')?.scrollIntoView({behavior:'smooth',block:'start'}),30);break}
    case'oeSair':S.osEd=null;renderModal();break;
    case'oeSalvar':salvarEdOS();break;
+   case'oeLacreConf':if(S.osEd){S.osEd.lacreConf=S.osEd.lacreSig;salvarEdOS()}break;
+   case'oeLacreNao':if(S.osEd){S.osEd.avisoLacre='';renderModal();setTimeout(()=>document.querySelector('[data-oei=lacre]')?.focus(),30)}break;
+   case'lacreConf':S.nf.lacreConf=S.nf.lacreSig;salvarNova();break;
+   case'lacreNao':S.nf.avisoLacre='';refreshNova();setTimeout(()=>document.querySelector('[data-it=lacre]')?.focus(),30);break;
    case'oeRm':{const e=S.osEd;if(!e||papel()!=='dono')break;e.itens[i].servicos.splice(+a.dataset.k,1);renderModal();break}
    case'oeRmNovo':{const e=S.osEd;if(!e)break;e.itens[i].novos.splice(+a.dataset.k,1);renderModal();break}
    case'ordServ':case'ordCat':{const l=Object.values(S.serv).sort((a,b)=>(a.ordem||0)-(b.ordem||0));const cats=[...new Set(l.map(x=>x.cat))];const d=+a.dataset.d;

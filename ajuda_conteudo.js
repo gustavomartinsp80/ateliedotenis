@@ -296,6 +296,8 @@ Telefone errado, cor trocada ou o cliente pediu mais um serviço depois? Abra a 
 2. Para incluir um serviço, use **+ incluir serviço…** no par. O novo total aparece embaixo.
 3. Escreva o **motivo** e clique em **Salvar alterações**. Fica registrado em "Alterações nesta OS", com data, quem fez e o motivo.
 
+**Lacre de plástico numerado:** se o lacre colocado no par tem outro número, corrija no campo **Lacre**. Se o número já estiver em outro par em aberto (lotes diferentes podem repetir), o sistema mostra em qual OS ele está e pergunta se quer usar assim mesmo.
+
 Atendente e gerente podem corrigir dados e **incluir** serviços. **Tirar** serviço ou **mudar preço** só o administrador, porque baixa o valor da OS. A previsão não muda sozinha: se o serviço novo pede mais tempo, use **Mudar previsão**.
 
 ## Cliente desistiu: cancelar a OS
