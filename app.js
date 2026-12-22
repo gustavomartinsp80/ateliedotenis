@@ -1142,7 +1142,7 @@ function htmlOsEd(o){const e=S.osEd;const dono=papel()==='dono';const t=edTotais
   ${e.itens.map((it,i)=>`<div class="item" style="margin-top:12px"><h3 style="margin:0 0 6px">Par ${i+1}</h3><div class="grid">
     <label>Item<select data-oei="tipo" data-i="${i}">${(TIPOS.includes(it.tipo)?TIPOS:[it.tipo,...TIPOS]).map(x=>`<option${it.tipo===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
     <label>Cor<input data-oei="cor" data-i="${i}" value="${esc(it.cor)}"></label><label>Número<input data-oei="tam" data-i="${i}" value="${esc(it.tam)}"></label>
-    <label>Marca<input data-oei="marca" data-i="${i}" value="${esc(it.marca)}"></label><label>Lacre<input data-oei="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters"></label><label>Observação do par<input data-oei="obs" data-i="${i}" value="${esc(it.obs)}"></label></div>
+    <label>Marca<input data-oei="marca" data-i="${i}" value="${esc(it.marca)}"></label><label>Lacre${Q('Número do lacre preso no par. Se o lacre de plástico veio com outro número, corrija aqui.')}<input data-oei="lacre" data-i="${i}" value="${esc(it.lacre)}" autocapitalize="characters"></label><label>Observação do par<input data-oei="obs" data-i="${i}" value="${esc(it.obs)}"></label></div>
     <table style="margin-top:8px"><tbody>${it.servicos.map((sv,k)=>`<tr><td>${esc(sv.nome)}<div class="sub">${esc(sv.cat)}</div></td><td class="num">${dono?`<input data-oep="${k}" data-i="${i}" inputmode="decimal" value="${esc(fmtIn(sv.preco||0))}" style="max-width:100px">`:brl(sv.preco)}</td><td class="num">${dono?`<button type="button" class="btn s r" data-act="oeRm" data-i="${i}" data-k="${k}">Tirar</button>`:''}</td></tr>`).join('')}
     ${it.novos.map((sv,k)=>`<tr><td>${esc(sv.nome)} <span class="chip">novo</span><div class="sub">${esc(sv.cat)}</div></td><td class="num">${sv.manual?`<input data-oem="${k}" data-i="${i}" inputmode="decimal" value="${esc(sv.valorTxt||'')}" placeholder="0,00" style="max-width:100px">`:brl(sv.preco)}</td><td class="num"><button type="button" class="btn s" data-act="oeRmNovo" data-i="${i}" data-k="${k}">Tirar</button></td></tr>`).join('')}</tbody></table>
     <label style="margin-top:6px;max-width:420px"><select data-oeadd="${i}">${opts()}</select></label></div>`).join('')}
@@ -1168,6 +1168,10 @@ async function salvarEdOS(){const o=S.os[S.modal.id];const e=S.osEd;if(!o||!e)re
     x.servicos.forEach(y=>{const a=it.servicos.find(sv=>sv.sid===y.sid&&sv.nome===y.nome);if(a&&a.preco!==y.preco)mud.push(`par ${i+1}: ${y.nome} ${brl(a.preco)} → ${brl(y.preco)}`)});
     const add=x.novos.map(sv=>({sid:sv.sid,nome:sv.nome,cat:sv.cat,preco:sv.manual?parseBRL(sv.valorTxt):sv.preco,sla:sv.sla||0,...(sv.ciclo?{ciclo:sv.ciclo}:{})}));add.forEach(sv=>mud.push(`par ${i+1}: incluiu ${sv.nome} (${brl(sv.preco)})`));
     novo.servicos=[...x.servicos.map(y=>{const {...z}=y;return z}),...add];return novo});
+  {const outros=new Set();Object.values(S.os).forEach(x=>{if(x.id!==o.id&&x.status==='aberta')x.itens.forEach(y=>{if(y.etapa!=='entregue'&&y.lacre)outros.add(y.lacre.trim().toUpperCase())})});
+   const meus=itens.map(it=>(it.lacre||'').trim().toUpperCase());if(meus.some(x=>!x))err.push('Informe o lacre de cada par.');
+   else if(new Set(meus).size<meus.length)err.push('Há dois pares desta OS com o mesmo lacre.');
+   else{const rep=meus.filter((x,k)=>x!==(o.itens[k].lacre||'').trim().toUpperCase()&&outros.has(x));if(rep.length)err.push(`O lacre ${rep.join(', ')} já está em outro par em aberto. Confira o número.`)}}
   if(!mud.length)err.push('Nada foi alterado.');if(e.motivo.trim().length<3)err.push('Informe o motivo da alteração.');
   if(!dono&&e.itens.some(x=>{const it=o.itens.find(y=>y.id===x.id);return it.servicos.some(sv=>!x.servicos.some(y=>y.sid===sv.sid&&y.nome===sv.nome&&y.preco===sv.preco))}))err.push('Só um administrador pode tirar serviços ou mudar preços.');
   if(err.length){e.erro=err.join(' ');renderModal();return}
