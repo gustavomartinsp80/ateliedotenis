@@ -538,7 +538,7 @@ function readyDate(it,u){const alvo=u?.local?'pronto':'devolvido';const h=(it.hi
 function diasEntre(a,b){return Math.round((fromYmd(b)-fromYmd(a))/864e5)}
 function acaoRapida(x){const fl=fluxo(x.u);const nx=fl[fl.indexOf(x.it.etapa)+1];let h='';
   if(nx&&nx!=='entregue'&&podeMover(x.it.etapa,nx,x.u))h+=`<button class="btn s p" data-act="moverK" data-os="${esc(x.o.id)}" data-i="${x.i}" data-to="${nx}">${esc(rotuloAcao(x.it.etapa,nx,x.u))}</button>`;
-  if(prontoCliente(x.it,x.u))h+=`<a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${envPronto(x.o,x.it,x.u)?'Avisar de novo':'Avisar cliente'}</a>${carimbo(envPronto(x.o,x.it,x.u),'Avisado',1)}`;
+  if(prontoCliente(x.it,x.u))h+=`<a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(tplPronto(),x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${envPronto(x.o,x.it,x.u)?'Avisar de novo':'Avisar cliente'}</a>${carimbo(envPronto(x.o,x.it,x.u),'Avisado',1)}`;
   return h}
 function rotuloAcao(de,para,u){if(de==='recebido'&&para==='enviado')return'Enviar à central';if(de==='enviado'&&para==='servico')return'Recebido, iniciar';if(para==='pronto')return u?.local?'Pronto p/ retirada':'Concluir';if(para==='devolvido')return'Chegou no box';if(para==='servico')return'Iniciar serviço';return etapaNome(para,u)}
 // o que fazer em cada lista do Painel
@@ -597,7 +597,7 @@ function vPainel(){
    ${lista.length?`<table class="stack kc"><thead><tr><th>OS</th><th>Cliente</th><th>Item e serviços</th><th>Etapa</th><th>Entrega</th>${showU?'<th>Unidade</th>':''}<th>Ação</th></tr></thead><tbody>${lista.map(x=>{const c=classe(x);
     return `<tr class="click" data-os="${esc(x.o.id)}"><td class="k-os"><b>${esc(x.o.numFmt)}</b><div class="sub">${esc(x.it.lacre)}</div></td><td class="k-cli">${esc(x.o.cliente?.nome)}</td><td class="k-item">${esc(descItem(x.it))}<div class="sub">${esc((x.it.servicos||[]).map(s=>s.nome).join(' + '))}</div></td><td class="k-et">${chip(x.it.etapa,x.u)}</td><td class="k-pz ${c==='atrasado'?'late':c==='hoje'?'today':''}">${brCurto(x.it.prev)}${c==='atrasado'?`<div class="sub late">${diasEntre(x.it.prev,h)}d de atraso</div>`:''}</td>${showU?`<td class="k-un">${esc(x.u?.nome)}</td>`:''}<td class="k-ac"><div class="row">${acaoRapida(x)}</div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nada nesta lista. Bom sinal.</p>'}</div>
   <div class="card pn-par"><h3>Prontos parados${Q('Pares prontos há 3 dias ou mais sem o cliente buscar. Vale lembrar o cliente pelo WhatsApp.')}${parados.length?` <span class="chip c-cancelada" style="margin-left:4px">${parados.length}</span>`:''}</h3>
-    ${parados.length?`<div class="par-lista">${parados.slice(0,8).map(x=>`<div class="par-it"><span class="click" data-os="${esc(x.o.id)}"><span>${nichoTag(x.o,true)} <b>${esc(x.o.numFmt)}</b> · ${esc(x.o.cliente?.nome)}</span><span class="sub">${x.d} dias parado${showU?' · '+esc(x.u?.nome):''}</span></span><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">Avisar</a></div>`).join('')}</div>${parados.length>8?`<p class="note">e mais ${parados.length-8}</p>`:''}`:'<p class="vazio-ok">Nenhum par pronto esperando há 3 dias ou mais.</p>'}</div></div>`}
+    ${parados.length?`<div class="par-lista">${parados.slice(0,8).map(x=>`<div class="par-it"><span class="click" data-os="${esc(x.o.id)}"><span>${nichoTag(x.o,true)} <b>${esc(x.o.numFmt)}</b> · ${esc(x.o.cliente?.nome)}</span><span class="sub">${x.d} dias parado${showU?' · '+esc(x.u?.nome):''}</span></span><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(tplPronto(),x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">Avisar</a></div>`).join('')}</div>${parados.length>8?`<p class="note">e mais ${parados.length-8}</p>`:''}`:'<p class="vazio-ok">Nenhum par pronto esperando há 3 dias ou mais.</p>'}</div></div>`}
 
 /* ============ RELATÓRIOS ============ */
 function periodo(){const p=S.relP||'30';const h=hoje();if(p==='custom'){let a=S.relIni||ymd(new Date(new Date().setDate(1))),b=S.relFim||h;if(a>b)[a,b]=[b,a];return [a,b]}if(p==='mes'){const ym=S.relMes||mesAtual();const ini=ym+'-01';const d=fromYmd(ini);d.setMonth(d.getMonth()+1);d.setDate(0);const fim=ymd(d)<h?ymd(d):h;return [ini,ym===mesAtual()?h:ymd(d)]}
@@ -1089,7 +1089,7 @@ function htmlOS(o){
   if(!o)return '<p>OS não encontrada.</p>';
   const u=S.unid[o.unidade]||{};const p=papel();const pago=somaPag(o);const sd=saldo(o);const ro=p==='contador';
   const prontos=o.itens.filter(it=>prontoCliente(it,uv(it,u)));
-  const prevMudada=o.status==='aberta'?o.itens.flatMap(it=>it.prevHist||[]).sort((a,b)=>a.em<b.em?-1:1).pop():null;const envPr=(()=>{const rs=o.itens.map(it=>prontoCliente(it,uv(it,u))?readyIso(it,uv(it,u)):null).filter(Boolean).sort();return rs.length?ultEnvio(o,'pronto',rs[0]):null})();const msgEnt=montarMsg(S.cfg?.msgEntrada||MSG_ENTRADA,o),msgPr=montarMsg(S.cfg?.msgPronto||MSG_PRONTO,o);
+  const prevMudada=o.status==='aberta'?o.itens.flatMap(it=>it.prevHist||[]).sort((a,b)=>a.em<b.em?-1:1).pop():null;const envPr=(()=>{const rs=o.itens.map(it=>prontoCliente(it,uv(it,u))?readyIso(it,uv(it,u)):null).filter(Boolean).sort();return rs.length?ultEnvio(o,'pronto',rs[0]):null})();const msgEnt=montarMsg(tplEntrada(),o),msgPr=montarMsg(tplPronto(),o);
   const pf=S.payForm;if(pf.valor===undefined)pf.valor=fmtIn(sd);if(!pf.forma)pf.forma='pix';
   return `${S.modal.nova?`<p class="warn" style="margin-top:34px">OS salva. Envie para o cliente pelo WhatsApp e, se quiser, baixe o PDF e as etiquetas.</p>`:''}
   <div class="os-cab" style="margin-top:${S.modal.nova?'10':'38'}px"><div class="os-cab-l">
@@ -1206,13 +1206,21 @@ async function receber(id){
   const ok=await w('os/'+id,{pagamentos:[...(o.pagamentos||[]),pg]},'update');if(ok){S.payForm={};S.entregaWarn=false;toast('Pagamento registrado.')}return ok}
 
 /* ============ mensagens / WhatsApp ============ */
-const MSG_ENTRADA='Olá, {cliente}! Recebemos seus itens no Ateliê do Tênis {unidade}.\n\nOS nº {os} · entrada {entrada}\n{itens}\n\nTotal: {total}\nPago: {pago}\nA pagar na retirada: {restante}\nPrevisão de entrega: {previsao}\n\n{endereco}';
+const MSG_ENTRADA_V1='Olá, {cliente}! Recebemos seus itens no Ateliê do Tênis {unidade}.\n\nOS nº {os} · entrada {entrada}\n{itens}\n\nTotal: {total}\nPago: {pago}\nA pagar na retirada: {restante}\nPrevisão de entrega: {previsao}\n\n{endereco}';
+const MSG_ENTRADA='Olá, {cliente}! 👟\nRecebemos seus itens no *Ateliê do Tênis {unidade}*.\n\n*OS {os}*\nEntrada: {entrada}\nPrevisão de entrega: *{previsao}*\n\n*Itens*\n{itensDet}\n\n{pagamento}\n\n{endereco}';
 const MSG_PRAZO='Olá, {cliente}! A previsão de entrega da sua OS nº {os} no Ateliê do Tênis {unidade} mudou para {previsao}. Qualquer dúvida, é só responder por aqui.';
-const MSG_PRONTO='Olá, {cliente}! Sua OS nº {os} está pronta para retirada no Ateliê do Tênis {unidade}. {saldo}\n\n{endereco}';
+const MSG_PRONTO_V1='Olá, {cliente}! Sua OS nº {os} está pronta para retirada no Ateliê do Tênis {unidade}. {saldo}\n\n{endereco}';
+const MSG_PRONTO='Olá, {cliente}! 👟\nSua *OS {os}* está pronta para retirada no *Ateliê do Tênis {unidade}*.\n\n{saldo}\n\n{endereco}';
+// modelo salvo igual ao padrão antigo passa a usar o padrão novo; texto personalizado continua valendo
+const tplEntrada=()=>{const t=S.cfg?.msgEntrada;return t&&t!==MSG_ENTRADA_V1?t:MSG_ENTRADA};
+const tplPronto=()=>{const t=S.cfg?.msgPronto;return t&&t!==MSG_PRONTO_V1?t:MSG_PRONTO};
+const nomeProprio=n=>(n||'').toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
 function varsMsg(o){const u=S.unid[o.unidade]||{};const pago=somaPag(o);const sd=saldo(o);
-  return {cliente:(o.cliente?.nome||'').split(' ')[0],nome:o.cliente?.nome||'',os:o.numFmt,entrada:br(o.entradaYmd),previsao:br(o.prev),total:brl(o.total),pago:brl(pago),restante:brl(sd),unidade:u.nome||'',
+  return {cliente:nomeProprio((o.cliente?.nome||'').trim().split(/\s+/)[0]),nome:o.cliente?.nome||'',os:o.numFmt,entrada:br(o.entradaYmd),previsao:br(o.prev),total:brl(o.total),pago:brl(pago),restante:brl(sd),unidade:u.nome||'',
     itens:o.itens.map((it,i)=>`${i+1}. ${descItem(it)}: ${it.servicos.map(s=>s.nome).join(' + ')}`).join('\n'),endereco:[u.endereco,u.telefone?('WhatsApp '+fone(u.telefone)):''].filter(Boolean).join(' · '),
-    saldo:sd>0?`Valor a pagar na retirada: ${brl(sd)}.`:'Pagamento já quitado.'}}
+    saldo:sd>0?`Valor a pagar na retirada: *${brl(sd)}*`:'Pagamento já quitado ✓',
+    itensDet:o.itens.map((it,i)=>{const d=[it.tipo,(it.cor||'').toLowerCase(),it.marca,it.tam?('nº '+it.tam):''].filter(Boolean).join(' ');return `${i+1}. ${d}\n${it.servicos.map(s=>`    • ${s.nome} · ${brl(s.preco)}`).join('\n')}`}).join('\n'),
+    pagamento:sd<=0?`*Total:* ${brl(o.total)} · pago ✓`:pago>0?`*Total:* ${brl(o.total)}\n*Pago:* ${brl(pago)}\n*A pagar na retirada:* ${brl(sd)}`:`*Total:* ${brl(o.total)} · a pagar na retirada`}}
 function montarMsg(tpl,o){const v=varsMsg(o);return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
 function waLink(tel,text){let d=digits(tel);if(d.startsWith('00'))d=d.slice(2);else if(d.length<=11)d='55'+d;const mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   return mob?`https://wa.me/${d}?text=${encodeURIComponent(text)}`:`https://web.whatsapp.com/send?phone=${d}&text=${encodeURIComponent(text)}`}
@@ -1318,7 +1326,7 @@ function colCliente(l){const showU=filtroUnid()==='todas';
   const card=x=>{const avE=envPronto(x.o,x.it,x.u),av=!!avE;return `<div class="kard${x.d>=3?' parado':''}"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px">${nichoTag(x.o)}<b class="click" data-os="${esc(x.o.id)}" style="cursor:pointer;text-decoration:underline">${esc(x.it.lacre)}</b></span><span class="sub ${x.d>=3?'late':''}" style="white-space:nowrap">${x.d===0?'hoje':x.d===1?'1 dia':`${x.d} dias`}</span></div>
    <div>${esc(descItem(x.it))} · ${esc(x.o.cliente?.nome)}</div>
    ${av?`<div class="env-ok env-bl">✓ Avisado em ${brdt(avE.em).replace(' ',' às ')}${quemEnv(avE)}</div>`:''}<div class="sub">${av?'':'<span class="late">Não avisado</span> · '}${saldo(x.o)>0?`a receber ${brl(saldo(x.o))}`:'já pago'}</div>
-   <div class="row" style="margin-top:6px;gap:6px"><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(S.cfg?.msgPronto||MSG_PRONTO,x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${av?'Avisar de novo':'Avisar'}</a><button type="button" class="btn s p" data-act="verOS" data-os="${esc(x.o.id)}">Entregar</button></div></div>`};
+   <div class="row" style="margin-top:6px;gap:6px"><a class="btn s wa" href="${esc(waLink(x.o.cliente?.tel,montarMsg(tplPronto(),x.o)))}" target="_blank" rel="noopener" data-envos="${esc(x.o.id)}">${av?'Avisar de novo':'Avisar'}</a><button type="button" class="btn s p" data-act="verOS" data-os="${esc(x.o.id)}">Entregar</button></div></div>`};
   let corpo='';
   if(!l.length)corpo='<p class="empty">Vazio</p>';
   else if(showU){const por={};l.forEach(x=>{(por[x.o.unidade]=por[x.o.unidade]||[]).push(x)});corpo=Object.entries(por).sort((a,b)=>(S.unid[a[0]]?.ordem||0)-(S.unid[b[0]]?.ordem||0)).map(([un,g])=>{const u=S.unid[un];return `<div class="grp"><div class="row" style="justify-content:space-between"><b><span class="etqchip" style="${estChip(u?.cor)}">${esc(siglaDe(u))}</span>No: ${esc(u?.nome||un)}</b><span class="chip">${g.length} par(es)</span></div><button type="button" class="btn s" style="margin:6px 0 4px" data-act="confNicho" data-un="${esc(un)}">Conferência por nicho</button>${g.map(card).join('')}</div>`}).join('')}
@@ -1758,9 +1766,9 @@ function cfgPag(){const l=taxas();return `<div class="card"><p class="note">Perc
 /* ============ Modelos de mensagem do WhatsApp ============ */
 document.addEventListener('dragstart',e=>{const c=e.target.closest?.('.var-chip');if(c){e.dataTransfer.setData('text/plain',c.dataset.v);e.dataTransfer.effectAllowed='copy'}});
 document.addEventListener('drop',e=>{if(e.target.id==='mfTexto')setTimeout(()=>e.target.dispatchEvent(new Event('input',{bubbles:true})),0)});
-const VARS_MSG=[['cliente','Primeiro nome do cliente'],['nome','Nome completo'],['os','Número da OS'],['entrada','Data de entrada'],['previsao','Previsão de entrega'],['itens','Pares e serviços, um por linha'],['total','Total da OS'],['pago','Valor já pago'],['restante','Valor a pagar'],['saldo','Frase pronta do saldo'],['unidade','Nome da loja'],['endereco','Endereço e WhatsApp da loja']];
+const VARS_MSG=[['cliente','Primeiro nome do cliente'],['nome','Nome completo'],['os','Número da OS'],['entrada','Data de entrada'],['previsao','Previsão de entrega'],['itens','Pares e serviços, um por linha'],['itensDet','Pares com serviços e valores, em lista'],['pagamento','Bloco de pagamento: total, pago e a pagar'],['total','Total da OS'],['pago','Valor já pago'],['restante','Valor a pagar'],['saldo','Frase pronta do saldo'],['unidade','Nome da loja'],['endereco','Endereço e WhatsApp da loja']];
 const MSG_FIXOS=[{id:'entrada',nome:'Abertura da OS',desc:'Botão "WhatsApp: enviar OS" na janela da OS.',fixo:true},{id:'pronto',nome:'Pronto para retirada',desc:'Botão "Avisar que está pronto" (OS e Fluxo dos pares).',fixo:true}];
-function modelosMsg(){const c=S.cfg||{};return [...MSG_FIXOS.map(m=>({...m,texto:m.id==='entrada'?(c.msgEntrada||MSG_ENTRADA):(c.msgPronto||MSG_PRONTO),ativo:true})),...(c.modelos||[])]}
+function modelosMsg(){const c=S.cfg||{};return [...MSG_FIXOS.map(m=>({...m,texto:m.id==='entrada'?tplEntrada():tplPronto(),ativo:true})),...(c.modelos||[])]}
 function osExemplo(){const real=Object.values(S.os).filter(o=>o.status!=='cancelada').sort((a,b)=>a.entrada<b.entrada?1:-1)[0];if(real)return real;
   const un=boxesAtivos()[0]?.id||Object.keys(S.unid)[0]||'';const p=fromYmd(hoje());p.setDate(p.getDate()+3);
   return {numFmt:(siglaDe(S.unid[un])||'CTU')+'-0012',unidade:un,cliente:{nome:'Maria Souza',tel:'85999990000'},entradaYmd:hoje(),prev:ymd(p),total:9000,pagamentos:[{valor:4500}],
@@ -1890,7 +1898,7 @@ document.addEventListener('click',async e=>{
    case'entregar':entregar(S.modal.id,!!a.dataset.force);break;
    case'pdfOS':pdfOS(S.os[S.modal.id]).catch(()=>toast('Não foi possível gerar o PDF.'));break;
    case'pdfEtq':pdfEtq(S.os[S.modal.id],a.dataset.m).catch(()=>toast('Não foi possível gerar as etiquetas.'));break;
-   case'copiarMsg':{const o=S.os[S.modal.id];try{await navigator.clipboard.writeText(montarMsg(S.cfg?.msgEntrada||MSG_ENTRADA,o));toast('Texto copiado.')}catch(_){toast('Não foi possível copiar.')}break}
+   case'copiarMsg':{const o=S.os[S.modal.id];try{await navigator.clipboard.writeText(montarMsg(tplEntrada(),o));toast('Texto copiado.')}catch(_){toast('Não foi possível copiar.')}break}
    case'pedirNF':{const o=S.os[S.modal.id];w('os/'+o.id,{nf:{...(o.nf||{}),precisa:true,status:'pendente'}},'update');break}
    case'cancelar':S.cancelando=true;S.devolver=null;renderModal();break;
    case'cancelarNao':S.cancelando=false;renderModal();break;
