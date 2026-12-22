@@ -280,6 +280,24 @@ Os campos com **\\*** são obrigatórios: unidade, WhatsApp, nome e pelo menos u
 
 O sistema calcula sozinho: pega o serviço de maior prazo do par e conta os **dias úteis** pelo calendário da loja (domingos, feriados e dias em que a loja fecha não contam). Quando a OS tem vários pares, a previsão da OS é a do par que fica pronto por último.
 
+## Editar uma OS já lançada
+
+Telefone errado, cor trocada ou o cliente pediu mais um serviço depois? Abra a OS e clique em **Editar OS** (só enquanto ela está aberta).
+
+1. Corrija o nome, o **WhatsApp**, a observação ou os dados de cada par (item, cor, número, marca, lacre).
+2. Para incluir um serviço, use **+ incluir serviço…** no par. O novo total aparece embaixo.
+3. Escreva o **motivo** e clique em **Salvar alterações**. Fica registrado em "Alterações nesta OS", com data, quem fez e o motivo.
+
+Atendente e gerente podem corrigir dados e **incluir** serviços. **Tirar** serviço ou **mudar preço** só o administrador, porque baixa o valor da OS. A previsão não muda sozinha: se o serviço novo pede mais tempo, use **Mudar previsão**.
+
+## Cliente desistiu: cancelar a OS
+
+Abra a OS e clique em **Solicitar cancelamento** (o administrador vê **Cancelar OS**). Escreva o motivo. Se o cliente já tinha pago, marque **Devolver** e escolha como o dinheiro voltou: a devolução sai do caixa do dia. O cancelamento só vale depois que um administrador aprovar.
+
+## Número do talão de papel
+
+Quando o cliente fizer questão do número do papel, marque **Usar o número do talão de papel** na Nova OS e digite o número. A OS fica com P na frente (ex.: CTU-P0312). O sistema não deixa repetir.
+
 ## Mudar a previsão depois
 
 Se a semana tem feriado, falta material ou o cliente pediu outra data, a previsão pode ser mudada na própria OS:
@@ -799,6 +817,8 @@ Produtos vendidos na hora não precisam de OS.
 :::
 
 Produto que não está na lista? Escolha **Outro** e digite a descrição e o valor.
+
+**Venda errada ou cliente devolveu?** No **Movimento do dia**, clique em **Estornar** na linha da venda e escreva o motivo. A venda fica marcada como *estornada* e o valor sai do caixa. Atendente e gerente estornam só no mesmo dia; depois disso, só o administrador.
 `
 },
 {
@@ -1435,6 +1455,8 @@ O banco cria os alertas sozinho quando algo foge do normal. Cada alerta vai na h
 /* Frases que as pessoas digitam na ajuda, apontando para o artigo que resolve.
    As primeiras de cada função aparecem em "Mais procurados". */
 window.AJ_TAREFAS = [
+  { quero:"Corrigir telefone ou incluir serviço numa OS", slug:"abrir-os",        papeis:["atendente","gerente"] },
+  { quero:"Cancelar uma OS (cliente desistiu)",          slug:"abrir-os",        papeis:["atendente","gerente"] },
   { quero:"Mudar a data de entrega de uma OS",             slug:"abrir-os",        papeis:["atendente","gerente"] },
   { quero:"Lançar o aluguel dos próximos 12 meses",       slug:"financeiro",        papeis:["gerente","contador"] },
   { quero:"Lançar uma compra parcelada (máquina em 20x)", slug:"financeiro",        papeis:["gerente","contador"] },
