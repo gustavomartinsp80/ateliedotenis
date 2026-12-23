@@ -1075,7 +1075,7 @@ async function salvarNova(){
   }catch(e){console.error(e);S.salvando=false;n.erro='Não consegui gerar o número da OS agora. Tente salvar de novo.';refreshNova()}}
 
 /* ============ DETALHE DA OS (modal) ============ */
-function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;S.recusando=false;S.prevEd=null;S.osEd=null;S.devolver=null;renderModal();nomesOS(id)}
+function abrirOS(id,nova=false){S.modal={t:'os',id,nova};S.payForm={};S.entregaWarn=false;S.cancelando=false;S.recusando=false;S.prevEd=null;S.osEd=null;S.devolver=null;renderModal();nomesOS(id);if(nova&&S.cfg?.etqAuto&&S.os[id])pdfEtq(S.os[id],'',true).catch(()=>toast('Não foi possível imprimir as etiquetas.'))}
 async function nomesOS(id){const o=S.os[id];if(!o||!S.user)return;const ids=[...new Set([o.criadoPor,...o.itens.flatMap(it=>(it.hist||[]).map(x=>x.por)),...(o.pagamentos||[]).map(p=>p.por),...(o.envios||[]).map(e=>e.por),...o.itens.flatMap(it=>(it.prevHist||[]).map(x=>x.por)),o.cancelPedido?.por,o.cancelPedido?.decididoPor,o.retroativa?.por,o.cancel?.por].filter(Boolean))].filter(x=>!(x in S.pn));if(!ids.length)return;
   const ps=await S.user.profiles(ids);ids.forEach(x=>S.pn[x]=(ps[x]?.name||'').split(' ')[0]);if(S.modal?.id===id)schedule()}
 function fecharModal(){if(S.modal?.forcar)return;S.modal=null;renderModal()}
@@ -1097,7 +1097,7 @@ function htmlOS(o){
   const prontos=o.itens.filter(it=>prontoCliente(it,uv(it,u)));
   const prevMudada=o.status==='aberta'?o.itens.flatMap(it=>it.prevHist||[]).sort((a,b)=>a.em<b.em?-1:1).pop():null;const envPr=(()=>{const rs=o.itens.map(it=>prontoCliente(it,uv(it,u))?readyIso(it,uv(it,u)):null).filter(Boolean).sort();return rs.length?ultEnvio(o,'pronto',rs[0]):null})();const msgEnt=montarMsg(tplEntrada(),o),msgPr=montarMsg(tplPronto(),o);
   const pf=S.payForm;if(pf.valor===undefined)pf.valor=fmtIn(sd);if(!pf.forma)pf.forma='pix';
-  return `${S.modal.nova?`<p class="warn" style="margin-top:34px">OS salva. Envie para o cliente pelo WhatsApp e, se quiser, baixe o PDF e as etiquetas.</p>`:''}
+  return `${S.modal.nova?`<p class="warn" style="margin-top:34px">OS salva. Imprima as etiquetas dos pares e envie a OS para o cliente pelo WhatsApp.</p>`:''}
   <div class="os-cab" style="margin-top:${S.modal.nova?'10':'38'}px"><div class="os-cab-l">
    <div class="os-tit"><h1>OS ${esc(o.numFmt)}</h1>${o.status==='cancelada'?chip('cancelada'):o.status==='entregue'?chip('entregue'):'<span class="chip">Aberta</span>'}</div>
    <p class="os-cli">${papel()==='dono'&&o.cliente?.tel?`<b class="click lnk" data-cli="${esc(o.cliente.tel)}" title="Ver todas as OS deste cliente">${esc(o.cliente?.nome)}</b>`:`<b>${esc(o.cliente?.nome)}</b>`}<span>${esc(fone(o.cliente?.tel))}</span></p>
@@ -1107,7 +1107,7 @@ function htmlOS(o){
    <a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgEnt))}" target="_blank" rel="noopener" data-env="entrada">${ultEnvio(o,'entrada')?'WhatsApp: enviar OS de novo':'WhatsApp: enviar OS'}</a>
    ${prontos.length?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,msgPr))}" target="_blank" rel="noopener" data-env="pronto">${envPr?'WhatsApp: avisar de novo':'WhatsApp: avisar que está pronto'}</a>`:''}
    ${prevMudada?`<a class="btn wa" href="${esc(waLink(o.cliente?.tel,montarMsg(S.cfg?.msgPrazo||MSG_PRAZO,o)))}" target="_blank" rel="noopener" data-env="prazo">${ultEnvio(o,'prazo',prevMudada.em)?'WhatsApp: avisar nova data de novo':'WhatsApp: avisar nova data'}</a>`:''}
-   ${S.dl?`<button class="btn" data-act="pdfOS">Baixar PDF</button><button class="btn" data-act="pdfEtq">Etiqueta térmica</button><button class="btn" data-act="pdfEtq" data-m="a4">Etiquetas em folha A4</button>`:''}
+   <button class="btn pri" data-act="impEtq" title="Abre a impressão das etiquetas desta OS (uma por par)">Imprimir etiquetas</button>${S.dl?`<button class="btn" data-act="pdfOS">Baixar PDF</button><button class="btn" data-act="pdfEtq">Baixar etiqueta térmica</button><button class="btn" data-act="pdfEtq" data-m="a4">Etiquetas em folha A4</button>`:''}
    <button class="btn" data-act="copiarMsg">Copiar texto da OS</button>${podeEditarOS(o)&&!S.osEd?'<button class="btn" data-act="oeAbrir">Editar OS</button>':''}</div>
    ${htmlModelosOS(o)}
   ${(ultEnvio(o,'entrada')||envPr||(prevMudada&&ultEnvio(o,'prazo',prevMudada.em)))?`<div class="env-carimbos">${carimbo(ultEnvio(o,'entrada'),'OS enviada ao cliente')}${carimbo(envPr,'Cliente avisado que está pronto')}${carimbo(prevMudada&&ultEnvio(o,'prazo',prevMudada.em),'Cliente avisado da nova data')}</div>`:''}
@@ -1273,26 +1273,37 @@ async function pdfOS(o){
 function etqPreview(u){const sg=(u.sigla||siglaDe(u)||'SIG').toUpperCase();const c=u.cor||'#f7c531';
   return `<div class="etqprev"><div class="etqband" style="background:${esc(c)};color:${c==='#f7c531'?'#13213f':'#fff'}"><b>${esc(sg)}</b><span>${esc(u.nome||'Loja')}</span></div><div class="etqbody"><span class="etqnicho"><small>NICHO</small>2</span><b>${esc(sg)}-0012-1</b><div>Cliente · Tênis Branco 42</div><div>Lavagem + Colagem</div><div class="etqfoot"><span>Entrega 16/12</span><span>Par 1/2 · ${u.enviarPadrao?'CENTRAL':'BOX'}</span></div></div></div>`}
 function hexRGB(c){const n=parseInt((c||'#13213f').slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]}
+// Setores da produção (cor do prendedor/lacre colorido) e ordem em que o par passa por eles: lavagem > conserto > pintura
+const SETOR_CAT={'Lavagem':{o:1,tag:'AZUL',nome:'Lavagem'},'Consertos':{o:2,tag:'VERMELHO',nome:'Conserto'},'Pintura':{o:3,tag:'AMARELO',nome:'Pintura'},'Renovação':{o:3,tag:'AMARELO',nome:'Pintura'},'Tingimento de roupa':{o:4,tag:'TERCEIRIZ.',nome:'Terceirizado'}};
+function setorDe(cat){return SETOR_CAT[cat]||{o:9,tag:'',nome:cat||'Outros'}}
+function setoresDoPar(it){const m=new Map();(it.servicos||[]).forEach(s=>{const st=setorDe(s.cat);const k=st.tag||('x'+st.nome);if(!m.has(k))m.set(k,{...st,nomes:[]});m.get(k).nomes.push(s.nome)});return [...m.values()].sort((a,b)=>a.o-b.o)}
 function desenharEtq(d,x,y,w,hh,o,it,i,u,cor){
-  const sg=siglaDe(u)||'';const band=Math.min(9,hh*.24);const ui=uv(it,u);
+  const sg=siglaDe(u)||'';const band=Math.min(7.5,hh*.2);const ui=uv(it,u);
   if(cor){const [r,g,b]=hexRGB(u.cor||'#f7c531');d.setFillColor(r,g,b)}else d.setFillColor(0,0,0);
   d.rect(x,y,w,band,'F');const claro=cor&&(u.cor||'#f7c531')==='#f7c531';d.setTextColor(claro?19:255,claro?33:255,claro?63:255);
   d.setFont('helvetica','bold');d.setFontSize(band*2.2);d.text(sg,x+2,y+band*.78);d.setFontSize(7);d.text(d.splitTextToSize((u.nome||'').toUpperCase(),w*.55)[0]||'',x+w-2,y+band*.66,{align:'right'});
   d.setTextColor(0);const nq=Math.min(12,hh*.32),nx0=x+w-nq-1,ny0=y+band+1.2;const ni=nicho(o);
   if(ni!==''){d.setDrawColor(0);d.setLineWidth(.6);d.rect(nx0,ny0,nq,nq);d.setLineWidth(.2);d.setFont('helvetica','bold');d.setFontSize(4.6);d.text('NICHO',nx0+nq/2,ny0+2.4,{align:'center'});d.setFontSize(nq*2.1);d.text(ni,nx0+nq/2,ny0+nq-1.2,{align:'center'})}
-  const wl=ni!==''?w-nq-5:w-4;d.setFont('helvetica','bold');let cy=y+band+6.2;d.setFontSize(Math.min(16,w*.24));d.text(it.lacre||`${o.numFmt}-${i+1}`,x+2,cy);
-  cy+=4.6;d.setFontSize(8.5);d.text(d.splitTextToSize(o.cliente?.nome||'',wl)[0]||'',x+2,cy);
-  cy+=3.8;d.setFont('helvetica','normal');d.setFontSize(7.5);d.text(d.splitTextToSize(descItem(it),wl)[0]||'',x+2,cy);
-  cy+=3.6;const cab=Math.max(1,Math.floor((y+hh-6-cy)/3.2)+1);let sv=d.splitTextToSize(it.servicos.map(s=>s.nome).join(' + '),w-4);if(sv.length>cab){sv=sv.slice(0,cab);sv[cab-1]=sv[cab-1].replace(/.{0,3}$/,'...')}d.text(sv,x+2,cy,{lineHeightFactor:1.15});
-  d.setFont('helvetica','bold');d.setFontSize(8.5);d.text(`Entrega ${brCurto(it.prev)}`,x+2,y+hh-2.2);d.setFontSize(7.5);d.text(`Par ${i+1}/${o.itens.length}${vaiCentral(it,u)?' · CENTRAL':' · BOX'}`,x+w-2,y+hh-2.2,{align:'right'})}
-async function pdfEtq(o,modo){
+  const wl=ni!==''?w-nq-5:w-4;const fimNicho=ni!==''?ny0+nq+.8:0;d.setFont('helvetica','bold');let cy=y+band+5.4;d.setFontSize(Math.min(14,w*.22));d.text(d.splitTextToSize(it.lacre||`${o.numFmt}-${i+1}`,wl)[0]||'',x+2,cy);
+  cy+=3.3;d.setFont('helvetica','normal');d.setFontSize(6.3);d.text(d.splitTextToSize([it.lacre&&!String(it.lacre).startsWith(o.numFmt)?o.numFmt:'',o.cliente?.nome||'',descItem(it)].filter(Boolean).join(' · '),wl)[0]||'',x+2,cy);
+  const obs=(it.obs||'').trim(),rodY=y+hh-2.2,obsY=rodY-3.4,lim=(obs?obsY-2.9:rodY-3.2);const gs=setoresDoPar(it);cy+=4.1;let n=0;
+  for(const g of gs){if(cy>lim){break}const ult=n<gs.length-1&&cy+3.9>lim;const nome=ult?`+ ${gs.length-n} setores: ver OS`:g.nomes.join(' + ');
+    if(!ult&&g.tag){d.setFillColor(0,0,0);d.rect(x+2,cy-2.7,13.5,3.4,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(5.2);d.text(g.tag,x+2+6.75,cy-.25,{align:'center'});d.setTextColor(0)}
+    const tx=g.tag&&!ult?x+17:x+2,lw=(cy<fimNicho?x+wl+2:x+w-2)-tx;d.setFont('helvetica','bold');d.setFontSize(7.4);d.text(d.splitTextToSize(nome,lw)[0]||'',tx,cy);cy+=3.9;n++;if(ult)break}
+  if(obs){d.setFont('helvetica','normal');d.setFontSize(6.3);d.text(d.splitTextToSize('Obs: '+obs,w-4)[0]||'',x+2,obsY)}
+  d.setFont('helvetica','bold');d.setFontSize(8);d.text(`Entrega ${brCurto(it.prev)}`,x+2,rodY);d.setFontSize(7);d.text(`Par ${i+1}/${o.itens.length}${vaiCentral(it,u)?' · CENTRAL':' · BOX'}`,x+w-2,rodY,{align:'right'})}
+async function pdfEtq(o,modo,imprimir){
   const J=await carregarPDF();const u=S.unid[o.unidade]||{};
   if(modo==='a4'){const d=new J({unit:'mm',format:'a4'});const W=70,H=37.125;o.itens.forEach((it,i)=>{const k=i%24;if(i&&k===0)d.addPage();const c=k%3,r=Math.floor(k/3);
       d.setDrawColor(200);d.setLineDashPattern([1,1],0);d.rect(c*W,r*H,W,H);d.setLineDashPattern([],0);desenharEtq(d,c*W+2,r*H+2,W-4,H-4,o,it,i,u,true)});
     await baixar(`Etiquetas A4 OS ${o.numFmt}.pdf`,d.output('blob'));return}
   const d=new J({unit:'mm',format:[60,40],orientation:'landscape'});
   o.itens.forEach((it,i)=>{if(i)d.addPage([60,40],'landscape');desenharEtq(d,1,1,58,38,o,it,i,u,false)});
+  if(imprimir)return imprimirPDF(d.output('blob'));
   await baixar(`Etiquetas OS ${o.numFmt}.pdf`,d.output('blob'))}
+// Imprime direto (abre a janela de impressão do navegador com o PDF da etiqueta; escolha a impressora térmica uma vez e ela fica salva)
+function imprimirPDF(blob){const url=URL.createObjectURL(blob);let f=document.getElementById('frImp');if(f)f.remove();f=document.createElement('iframe');f.id='frImp';f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';f.src=url;
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url,'_blank')}};document.body.appendChild(f);setTimeout(()=>URL.revokeObjectURL(url),120000)}
 
 /* ============ ORDENS ============ */
 function vOrdens(){
@@ -1924,6 +1935,7 @@ function cfgMarcas(){const l=Object.entries(S.marcas||{}).sort((a,b)=>a[1].nome.
    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:10px">${at.map(([k,m])=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(m.nome)} <button class="btn s" data-act="renMarca" data-k="${esc(k)}" title="Corrigir nome">✎</button><button class="btn s r" data-act="offMarca" data-k="${esc(k)}" title="Desativar">×</button></span>`).join('')||'<p class="empty">Nenhuma marca.</p>'}</div>
    ${ina.length?`<p class="note" style="margin-top:12px">Desativadas: ${ina.map(([k,m])=>`<button class="btn s" data-act="onMarca" data-k="${esc(k)}">${esc(m.nome)} ↺</button>`).join(' ')}</p>`:''}</div>`}
 function cfgGeral(){const c=S.cfg||{};return `<div class="card"><div class="grid"><label>CNPJ padrão (usado quando a unidade não tiver)<input id="gCnpj" value="${esc(c.cnpj||'')}"></label><label>Instagram<input id="gInsta" value="${esc(c.instagram||'')}"></label></div>
+ <label class="chk ${c.etqAuto?'on':''}" style="margin-top:12px"><input type="checkbox" id="gEtqAuto"${c.etqAuto?' checked':''}> Imprimir as etiquetas dos pares assim que a OS for salva</label><p class="note" style="margin:4px 0 0">Abre a janela de impressão sozinha, uma etiqueta 60x40 mm por par, com os serviços na ordem lavagem, conserto, pintura e a cor do prendedor de cada setor.</p>
  <label class="chk ${c.lacreManual?'on':''}" style="margin-top:12px"><input type="checkbox" id="gLacre"${c.lacreManual?' checked':''}> Usamos lacres de plástico já numerados de fábrica (a atendente digita o número do lacre de cada par)</label><p class="note" style="margin:4px 0 0"><b>Desligado (recomendado):</b> o sistema cria o código de cada par sozinho (ex.: CTU-0012-1) e ele sai impresso na etiqueta. Ninguém digita nada. <b>Ligado:</b> só serve se as lojas comprarem lacres numerados (aqueles de plástico, tipo os de malote) e quiserem usar o número deles como código do par. Aí a Nova OS ganha o campo "Lacre nº" em cada par.</p>
  <label style="margin-top:10px">Condições gerais (impressas no PDF da OS)<textarea id="gCond" rows="8">${esc(c.condicoes||'')}</textarea></label><p><button class="btn p" data-act="salvarGeral">Salvar</button></p></div>`}
 async function resolverNomes(){if(!S.user)return;const ids=Object.keys(S.usu);if(!ids.length)return;const ps=await S.user.profiles(ids);ids.forEach(id=>{S.names[id]=ps[id]?.name||'Pessoa sem nome visível';const el=document.querySelector(`[data-nome="${CSS.escape(id)}"]`);if(el)el.textContent=S.names[id]})}
@@ -1958,6 +1970,7 @@ document.addEventListener('click',async e=>{
    case'receberEntregar':{const id=S.modal.id;S.payForm.valor=fmtIn(saldo(S.os[id]));if(await receber(id)){await sleep(400);await entregar(id,true)}break}
    case'entregar':entregar(S.modal.id,!!a.dataset.force);break;
    case'pdfOS':pdfOS(S.os[S.modal.id]).catch(()=>toast('Não foi possível gerar o PDF.'));break;
+   case'impEtq':pdfEtq(S.os[S.modal.id],'',true).catch(e=>{console.error(e);toast('Não foi possível gerar as etiquetas.')});break;
    case'pdfEtq':pdfEtq(S.os[S.modal.id],a.dataset.m).catch(()=>toast('Não foi possível gerar as etiquetas.'));break;
    case'copiarMsg':{const o=S.os[S.modal.id];try{await navigator.clipboard.writeText(montarMsg(tplEntrada(),o));toast('Texto copiado.')}catch(_){toast('Não foi possível copiar.')}break}
    case'pedirNF':{const o=S.os[S.modal.id];w('os/'+o.id,{nf:{...(o.nf||{}),precisa:true,status:'pendente'}},'update');break}
@@ -2146,7 +2159,7 @@ document.addEventListener('click',async e=>{
    case'salvarPerm':{const f=S.permForm;if(!f)break;const perm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,[...f[k]]]));if(PAPEIS_PERM.some(([k])=>!perm[k].length)){toast('Cada perfil precisa de pelo menos uma tela.');break}
      if(await w('cfg/geral',{...(S.cfg||{}),permissoes:perm})){S.permForm=null;toast('Permissões salvas.');renderAll()}break}
    case'permPadrao':{S.permForm=Object.fromEntries(PAPEIS_PERM.map(([k])=>[k,new Set(PERM_PAD[k])]));renderAll();break}
-   case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value,lacreManual:!!$('#gLacre')?.checked}))toast('Dados salvos.');break;
+   case'salvarGeral':if(await w('cfg/geral',{...(S.cfg||{}),cnpj:$('#gCnpj').value.trim(),instagram:$('#gInsta').value.trim(),condicoes:$('#gCond').value,lacreManual:!!$('#gLacre')?.checked,etqAuto:!!$('#gEtqAuto')?.checked}))toast('Dados salvos.');break;
    case'verSenhaUsu':{const el=document.querySelector('[data-un=senha]');if(el){S.usuNovo=S.usuNovo||{};S.usuNovo.senha=el.value}S.usuVer=!S.usuVer;renderAll();break}
    case'criarUsu':{const f=S.usuNovo||(S.usuNovo={});document.querySelectorAll('[data-un]').forEach(el=>f[el.dataset.un]=el.value);f.unidades=[...document.querySelectorAll('[data-unl]:checked')].map(x=>x.value);f.nome=f.nome||'';f.email=f.email||'';f.senha=f.senha||'';if(f.nome.trim().length<2){toast('Informe o nome.');break}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())){toast('Confira o e-mail.');break}if(f.papel==='atendente'&&!f.unidades.length){toast('Marque pelo menos uma loja da atendente.');break}
      {const r=senhaFraca(f.senha);if(r){toast(r);break}}
