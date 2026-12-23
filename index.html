@@ -83,9 +83,9 @@ th.srt button:focus-visible{outline:2px solid var(--y);outline-offset:-2px;borde
 
 /* Fluxo: colunas vazias estreitas, cheias ocupam o espaço e os cards viram grade */
 .cols-prod{align-items:start}
-.kcards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}.kcards>.kard{margin:0}
+.kcards{display:grid;gap:8px;grid-template-columns:1fr}.kcards>.kard{margin:0}
 .env-ok.env-1l{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin:6px 0 2px;border-radius:8px}
-@media(min-width:1180px){.cols-prod.c5{display:flex;align-items:flex-start}.cols-prod.c5>.col{flex:1 1 0;min-width:0}.cols-prod.c5>.col.vz{flex:0 0 124px}.cols-prod.c5>.col.vz{opacity:.85}.cols-prod.c5>.col.vz h3{font-size:14px;flex-direction:column-reverse;margin:0;hyphens:auto;overflow-wrap:anywhere}.cols-prod.c5>.col.vz .empty{display:none}}
+@media(min-width:1180px){.cols-prod.c5{display:flex;align-items:flex-start}.cols-prod.c5>.col{flex:1 1 0;min-width:0;max-width:460px}.cols-prod.c5>.col.vz{flex:0 0 124px}.cols-prod.c5>.col.vz{opacity:.85}.cols-prod.c5>.col.vz h3{font-size:14px;flex-direction:column-reverse;margin:0;hyphens:auto;overflow-wrap:anywhere}.cols-prod.c5>.col.vz .empty{display:none}}
 </style>
 <style>
 :root{color-scheme:light dark;--y:#f7c531;--n:#13213f;--bg:light-dark(#fbf8ef,#0d1529);--card:light-dark(#fff,#16213d);--ink:light-dark(#13213f,#eef1f8);--mut:light-dark(#5c6681,#9aa6c2);--line:light-dark(#e4dfcf,#2a3658);--red:light-dark(#c8371e,#ff7a5c);--grn:light-dark(#1d7a4a,#5fd39a);--org:light-dark(#b8650a,#ffb35c);--hl:light-dark(#fff4cc,#2b2a17)}
@@ -109,7 +109,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hl)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="tabela.js?v=202612230950"></script>
+<script src="tabela.js?v=202612230955"></script>
 </head>
 <body class="carregando">
 <style>
@@ -836,10 +836,10 @@ tr.al-nv td{background:light-dark(#fdecea,#3a1717)}
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" hidden></div>
 <div id="tip" hidden></div>
-<script src="config.js?v=202612230950"></script>
+<script src="config.js?v=202612230955"></script>
 <script src="vendor/supabase.js"></script>
-<script src="supa.js?v=202612230950"></script>
+<script src="supa.js?v=202612230955"></script>
 
-<script src="app.js?v=202612230950"></script>
+<script src="app.js?v=202612230955"></script>
 </body>
 </html>
