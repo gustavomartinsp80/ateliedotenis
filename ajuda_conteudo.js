@@ -404,7 +404,8 @@ Cada par sai com uma etiqueta. É por ela que a central e o box sabem de quem é
 
 Abra a OS (logo depois de salvar ela já abre) e escolha:
 
-- **Etiqueta térmica:** uma etiqueta 60 × 40 mm por par, para impressora térmica. A faixa de cima sai preta.
+- **Imprimir etiquetas:** abre a janela de impressão com uma etiqueta 60 × 40 mm por par. Escolha a impressora térmica na primeira vez; o navegador guarda a escolha. Para sair sozinho ao salvar a OS, o dono liga em Configurações › Dados gerais a opção **Imprimir as etiquetas dos pares assim que a OS for salva**.
+- **Baixar etiqueta térmica:** uma etiqueta 60 × 40 mm por par, para impressora térmica. A faixa de cima sai preta.
 - **Etiquetas em folha A4:** 24 por folha, com a faixa na cor da loja. Recorte na linha pontilhada.
 
 Para reimprimir, abra a OS em [Ordens](#ordens) ou pela busca e clique de novo.
@@ -423,6 +424,8 @@ Para reimprimir, abra a OS em [Ordens](#ordens) ou pela busca e clique de novo.
 | Faixa colorida (CTU, Center Um) | Sigla e nome da loja de origem. A central bate o olho e sabe de onde veio. |
 | CTU-0012-1 | OS número 0012, par 1. É o código para achar o par na busca. |
 | Cliente, item e serviços | Para conferir na hora de entregar. |
+| AZUL, VERMELHO, AMARELO | O setor de cada serviço, na ordem em que o par passa: azul = lavagem, vermelho = conserto, amarelo = pintura (renovação, brilho, tinta). Coloque no par o prendedor de cada cor que aparece; cada setor tira o seu ao terminar. TERCEIRIZ. = tingimento, que vai para o terceirizado. |
+| Obs | A observação do par, para quem for fazer o serviço ler antes. |
 | NICHO 2 | Último número da OS (00**12** › nicho 2). Quando o par fica pronto, ele é guardado nesse nicho da prateleira de prontos. Veja [Onde guardar o par pronto](nichos). |
 | Entrega 16/12 | Data prometida ao cliente para este par. |
 | Par 1/2 | É o 1º de 2 pares da mesma OS. Evita entregar um e esquecer o outro. |
